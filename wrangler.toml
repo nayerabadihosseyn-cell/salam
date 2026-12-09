@@ -5,7 +5,7 @@ workers_dev = true
 
 [vars]
 LLM_PROVIDER = "workers-ai"
-WORKERS_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 ALLOWED_ORIGINS = "https://nayerabadihosseyn-cell.github.io"
 
 [ai]

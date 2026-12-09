@@ -63,13 +63,18 @@ function validateBody(body) {
 
 async function callWorkersAI(body, env) {
   if (!env.AI || typeof env.AI.run !== "function") throw new Error("Provider is not configured.");
-  const model = String(env.WORKERS_AI_MODEL || "@cf/meta/llama-3.1-8b-instruct").slice(0, 120);
+  const model = String(env.WORKERS_AI_MODEL || "@cf/google/gemma-4-26b-a4b-it").slice(0, 120);
   const result = await env.AI.run(model, {
     messages: makeProviderMessages(body),
     max_tokens: 700,
     temperature: 0.35,
   });
-  const text = typeof result === "string" ? result : result?.response;
+  const text =
+    typeof result === "string"
+      ? result
+      : typeof result?.response === "string"
+        ? result.response
+        : result?.choices?.[0]?.message?.content;
   if (typeof text !== "string" || !text.trim() || text.length > 5000) throw new Error("Provider returned an empty reply.");
   return text.trim();
 }

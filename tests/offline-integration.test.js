@@ -192,6 +192,8 @@ test("Cloudflare deployment enables sampled Worker logs for safe runtime diagnos
   assert.match(config, /\[observability\][\s\S]*?enabled = true/);
   assert.match(config, /\[observability\.logs\][\s\S]*?enabled = true/);
   assert.match(config, /invocation_logs = true/);
+  assert.match(config, /WORKERS_AI_MODEL = "@cf\/google\/gemma-4-26b-a4b-it"/);
+  assert.doesNotMatch(config, /llama-3\.1-8b-instruct/);
 });
 
 test("Cloudflare worker deploy is optional and uses GitHub Actions secrets", () => {
