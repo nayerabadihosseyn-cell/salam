@@ -34,7 +34,7 @@ test("question studio builds topic choices from the curriculum, not a short hard
 
 test("service worker precaches both new offline scripts and uses a fresh cache version", () => {
   const worker = read("service-worker.js");
-  assert.match(worker, /madar-shell-v18/);
+  assert.match(worker, /madar-shell-v19/);
   assert.match(worker, /\.\/curriculum\.js/);
   assert.match(worker, /\.\/question-engine\.js/);
   assert.match(worker, /\.\/visuals\/\$\{topic\}\.svg/);
@@ -85,6 +85,24 @@ test("twelve visual themes are selectable and saved locally", () => {
   assert.match(css, /data-visual-theme="jade"/);
   assert.match(css, /backdrop-filter: blur\(22px\) saturate\(145%\)/);
   assert.match(app, /name: "شیشهٔ سبز"/);
+});
+
+test("labs directory covers all curriculum topics and launches a topic-specific practice", () => {
+  const app = read("app.js");
+  const curriculum = require("../curriculum.js");
+  assert.match(app, /function renderLabTopicCards\(\)/);
+  assert.match(app, /return MadarCurriculum\.topics\s*\.map\(\(topic, index\)/);
+  assert.match(app, /id="labs-search"/);
+  assert.match(app, /id="labs-strand-filter"/);
+  assert.match(app, /data-lab-topic-card/);
+  assert.match(app, /function filterLabTopics\(\)/);
+  assert.match(app, /function openQuestionStudioForTopic\(topicId\)/);
+  assert.match(app, /pendingQuestionTopic = topicId/);
+  assert.match(app, /if \(name === "labs"\) initLabsView\(\)/);
+  assert.match(app, /data-lab-topic/);
+  assert.match(app, /data-topic-id="\$\{topic\.id\}"/);
+  assert.equal(curriculum.topics.length, 13);
+  assert.equal(new Set(curriculum.topics.map((topic) => topic.id)).size, 13);
 });
 
 test("offline feature disclosure accurately distinguishes algorithmic practice from generative AI", () => {

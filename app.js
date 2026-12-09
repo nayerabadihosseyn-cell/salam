@@ -2,6 +2,7 @@ const viewRoot = document.getElementById("view-root");
 const crumb = document.getElementById("current-crumb");
 const toast = document.getElementById("toast");
 let toastTimer;
+let pendingQuestionTopic = null;
 
 const pageNames = {
   home: "نمای کلی",
@@ -262,18 +263,68 @@ function initVisualThemePicker() {
   });
 }
 
+function renderLabTopicCards() {
+  const progress = getStudentProgress().questionStudio.topics || {};
+  const icons = {
+    probability: "◉",
+    "linear-equations": "＝",
+    similarity: "△",
+    "real-numbers": "ℝ",
+    radicals: "√",
+    "absolute-value": "|x|",
+    identities: "x²",
+    "polynomial-division": "÷",
+    "linear-functions": "↗",
+    systems: "⧉",
+    inequalities: "≤",
+    solids: "⬡",
+    sets: "∩",
+  };
+
+  return MadarCurriculum.topics
+    .map((topic, index) => {
+      const stats = progress[topic.id] || { generated: 0, answered: 0, correct: 0 };
+      const completion = Math.min(100, Math.round((stats.answered / 5) * 100));
+      const status =
+        stats.answered === 0
+          ? "هنوز شروع نشده"
+          : stats.answered >= 5
+            ? "۵ پاسخ ثبت شده"
+            : "در حال تمرین";
+      const accuracy = stats.answered ? Math.round((stats.correct / stats.answered) * 100) : 0;
+      return `<article class="lab-topic-card" data-lab-topic-card data-topic-id="${topic.id}" data-topic-title="${escapeHtml(`${topic.title} ${topic.shortTitle} ${topic.strand} ${topic.objectives.join(" ")}`)}">
+        <div class="lab-topic-card-head"><span class="lab-topic-icon" aria-hidden="true">${icons[topic.id] || "✦"}</span><span class="lab-topic-index">مبحث ${faNum(index + 1)}</span></div>
+        <span class="lab-topic-strand">${escapeHtml(topic.strand)}</span>
+        <h3>${escapeHtml(topic.title)}</h3>
+        <p class="lab-topic-objective">${escapeHtml(topic.objectives[0])}</p>
+        <div class="lab-topic-progress-label"><span>${status}</span><b>${faNum(stats.answered)} پاسخ</b></div>
+        <div class="lab-topic-progress" role="progressbar" aria-label="پیشرفت ${escapeHtml(topic.shortTitle)}" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${Math.min(5, stats.answered)}"><i style="width:${completion}%"></i></div>
+        <div class="lab-topic-meta"><span>${faNum(stats.generated)} سؤال ساخته‌شده</span><span>${stats.answered ? `${faNum(accuracy)}٪ درستی` : "شروع سریع و آفلاین"}</span></div>
+        <button class="lab-topic-start" type="button" data-lab-topic="${topic.id}">تمرین این مبحث <span aria-hidden="true">←</span></button>
+      </article>`;
+    })
+    .join("");
+}
+
+function renderLabStrandOptions() {
+  return [...new Set(MadarCurriculum.topics.map((topic) => topic.strand))]
+    .map((strand) => `<option value="${escapeHtml(strand)}">${escapeHtml(strand)}</option>`)
+    .join("");
+}
+
 const pageTemplates = {
   labs: () => `
-    <section class="generic-view">
-      <header class="generic-head"><p class="eyebrow">نقشهٔ کاوش تو · پایهٔ نهم</p><h1>هر مبحث، یک آزمایشگاه تازه</h1><p>مفهوم‌ها را ببین، امتحان کن و با مسیر مخصوص خودت یاد بگیر. آزمایشگاه احتمال اکنون تعاملی است؛ ماژول‌های دیگر در مرحله‌های بعد ساخته می‌شوند.</p></header>
-      <div class="generic-grid">
-        ${card("◉", "مجموعه و احتمال", "با آزمایش و نمودار، فرق پیش‌بینی نظری و نتیجهٔ واقعی را کشف کن.", "آمادهٔ تجربه", "probability")}
-        ${card("△", "هندسه و اندازه‌گیری", "شکل‌ها را بساز و تغییر اندازه‌ها را در مدل‌های پویا ببین.", "در حال طراحی", "geometry")}
-        ${card("x²", "جبر و معادله", "معادلهٔ خط، اتحادها و دستگاه‌ها را قدم‌به‌قدم بررسی کن.", "در برنامه", "algebra")}
-        ${card("√", "عدد و ریشه", "عددهای حقیقی و ریشه‌گیری را با نمایش دیداری تمرین کن.", "در برنامه", "numbers")}
-        ${card("↗", "نامعادله و قدرمطلق", "راه‌حل‌ها را روی محور عددی و نمودار کاوش کن.", "در برنامه", "inequalities")}
-        ${card("✦", "مأموریت‌های ترکیبی", "چند مفهوم را در یک چالش کاربردی به هم پیوند بده.", "در برنامه", "missions")}
+    <section class="generic-view labs-view">
+      <header class="generic-head labs-hero"><p class="eyebrow">نقشهٔ کاوش تو · پایهٔ نهم</p><h1>هر مبحث، یک مسیر برای کشف</h1><p>از میان همهٔ مباحث برنامهٔ درسی انتخاب کن؛ تمرین‌ها با سطح تو سازگار می‌شوند و پیشرفت هر مبحث روی همین دستگاه می‌ماند.</p><div class="labs-summary"><span><b>${faNum(MadarCurriculum.topics.length)}</b> مبحث در نقشه</span><span><b>${faNum(Object.keys(getStudentProgress().questionStudio.topics || {}).length)}</b> مبحث تمرین‌شده</span><span><b>آفلاین</b> و ذخیرهٔ محلی</span></div></header>
+      <div class="labs-feature-grid" aria-label="آزمایشگاه‌های تعاملی آماده">
+        <button class="labs-feature-card labs-feature-prob" type="button" data-view-link="probability"><span class="labs-feature-art" aria-hidden="true">½</span><span class="labs-feature-copy"><small>آزمایشگاه تعاملی</small><strong>احتمال؛ حدس در برابر آزمایش</strong><span>سکه و تاس را اجرا کن و نتیجه را با پیش‌بینی مقایسه کن.</span></span><span class="labs-feature-arrow" aria-hidden="true">←</span></button>
+        <button class="labs-feature-card labs-feature-geo" type="button" data-view-link="geometry"><span class="labs-feature-art" aria-hidden="true">△</span><span class="labs-feature-copy"><small>ابزار رسم پویا</small><strong>هندسه؛ شکل بساز و اندازه بگیر</strong><span>نقطه‌ها را جابه‌جا کن، مختصات و اندازه‌ها را ببین.</span></span><span class="labs-feature-arrow" aria-hidden="true">←</span></button>
       </div>
+      <div class="labs-directory-head"><div><span class="section-kicker">فهرست کامل</span><h2>موضوع بعدی‌ات را انتخاب کن</h2></div><span class="labs-results-count" id="labs-results-count">${faNum(MadarCurriculum.topics.length)} مبحث</span></div>
+      <div class="labs-toolbar"><label class="labs-search"><span aria-hidden="true">⌕</span><span class="visually-hidden">جست‌وجو در مباحث</span><input id="labs-search" type="search" placeholder="جست‌وجوی مبحث یا مهارت…" autocomplete="off"></label><label class="labs-strand-filter"><span class="visually-hidden">فیلتر بر اساس شاخه</span><select id="labs-strand-filter"><option value="all">همهٔ شاخه‌ها</option>${renderLabStrandOptions()}</select></label></div>
+      <div class="labs-topic-grid" id="labs-topic-grid">${renderLabTopicCards()}</div>
+      <p class="labs-empty" id="labs-empty" hidden>مبحثی با این جست‌وجو پیدا نشد؛ عبارت یا شاخهٔ دیگری را امتحان کن.</p>
+      <p class="labs-footnote"><span aria-hidden="true">✦</span> انتخاب مبحث، تمرین وارسی‌شدهٔ همان موضوع را باز می‌کند؛ برای احتمال و هندسه، ابزارهای تعاملی هم در دسترس‌اند.</p>
     </section>`,
   probability: () => `
     <section class="generic-view probability-view">
@@ -1737,6 +1788,12 @@ function syncTopicAtlasSelection() {
 function initQuestionStudio() {
   const topic = document.getElementById("qs-topic");
   if (!topic) return;
+  if (
+    pendingQuestionTopic &&
+    [...topic.options].some((option) => option.value === pendingQuestionTopic)
+  )
+    topic.value = pendingQuestionTopic;
+  pendingQuestionTopic = null;
   topic.addEventListener("change", () => {
     setQuestionAdaptiveMessage();
     syncTopicAtlasSelection();
@@ -2141,6 +2198,43 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
 }
 
+function filterLabTopics() {
+  const search = document.getElementById("labs-search");
+  const strandFilter = document.getElementById("labs-strand-filter");
+  const cards = [...document.querySelectorAll("[data-lab-topic-card]")];
+  const query = (search?.value || "").trim().toLocaleLowerCase("fa");
+  const strand = strandFilter?.value || "all";
+  let visible = 0;
+
+  cards.forEach((card) => {
+    const matchesText = card.dataset.topicTitle.toLocaleLowerCase("fa").includes(query);
+    const topic = MadarCurriculum.topics.find((item) => item.id === card.dataset.topicId);
+    const matchesStrand = strand === "all" || topic?.strand === strand;
+    const show = matchesText && matchesStrand;
+    card.hidden = !show;
+    if (show) visible += 1;
+  });
+
+  const count = document.getElementById("labs-results-count");
+  if (count) count.textContent = `${faNum(visible)} مبحث`;
+  const empty = document.getElementById("labs-empty");
+  if (empty) empty.hidden = visible > 0;
+}
+
+function initLabsView() {
+  const search = document.getElementById("labs-search");
+  const strandFilter = document.getElementById("labs-strand-filter");
+  search?.addEventListener("input", filterLabTopics);
+  strandFilter?.addEventListener("change", filterLabTopics);
+  filterLabTopics();
+}
+
+function openQuestionStudioForTopic(topicId) {
+  if (!MadarQuestionEngine.topics.some((topic) => topic.id === topicId)) return;
+  pendingQuestionTopic = topicId;
+  setView("questions");
+}
+
 function setView(name) {
   const view = pageTemplates[name];
   if (!view) return;
@@ -2158,6 +2252,7 @@ function setView(name) {
     .forEach((item) => item.classList.toggle("active", item.dataset.view === name));
   window.location.hash = name;
   window.scrollTo({ top: 0, behavior: "smooth" });
+  if (name === "labs") initLabsView();
   if (name === "probability") initProbabilityLab();
   if (name === "teacher") initTeacher();
   if (name === "geometry") initGeometryBoard();
@@ -2177,6 +2272,8 @@ document.querySelectorAll("[data-view]").forEach((button) =>
 document.addEventListener("click", (event) => {
   const link = event.target.closest("[data-view-link]");
   if (link) return setView(link.dataset.viewLink);
+  const labTopic = event.target.closest("[data-lab-topic]");
+  if (labTopic) return openQuestionStudioForTopic(labTopic.dataset.labTopic);
   const module = event.target.closest("[data-module]");
   if (module) {
     const name =
