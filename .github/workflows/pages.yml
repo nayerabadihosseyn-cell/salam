@@ -34,7 +34,7 @@ jobs:
       - name: Prepare static site folder
         run: |
           mkdir -p _site
-          cp index.html styles.css graphics.css app.js graphics.js curriculum.js question-engine.js service-worker.js manifest.webmanifest _site/
+          cp index.html styles.css app.js curriculum.js question-engine.js service-worker.js manifest.webmanifest _site/
           cp -R icons visuals _site/
 
       - name: Upload static site files

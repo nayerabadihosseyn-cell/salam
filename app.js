@@ -399,15 +399,6 @@ const pageTemplates = {
         <aside class="geometry-inspector">
           <section class="geometry-side-card"><div class="geometry-side-heading"><div><small>ویژگی‌های شکل</small><strong id="geo-shape-name">مثلث ABC</strong></div><span class="shape-symbol">△</span></div><div class="geometry-measures"><div><small>مساحت</small><strong id="geo-area">—</strong></div><div><small>محیط</small><strong id="geo-perimeter">—</strong></div><div><small>طول ضلع‌ها</small><strong id="geo-sides">—</strong></div></div><p class="measure-unit">واحدها بر اساس فاصلهٔ شبکه محاسبه می‌شوند.</p></section>
           <section class="geometry-side-card selected-point-card"><div class="geometry-side-heading"><div><small>نقطهٔ انتخاب‌شده</small><strong id="geo-selected-name">هیچ‌کدام</strong></div><span class="point-symbol">•</span></div><div class="coordinate-row"><span>مختصات افقی <b id="geo-x">—</b></span><span>مختصات عمودی <b id="geo-y">—</b></span></div><button id="geo-delete-point" class="delete-point" disabled>حذف نقطه</button></section>
-          <section class="geometry-3d-card" aria-labelledby="geometry-3d-title">
-            <div class="geometry-3d-copy"><span class="section-kicker">آزمایش سه‌بعدی</span><strong id="geometry-3d-title">مکعب را از زوایای مختلف ببین</strong><small>شش وجه، دوازده یال و هشت رأس</small></div>
-            <div class="cube-stage" role="img" aria-label="مکعب شیشه‌ای چرخان با شش وجه شماره‌دار">
-              <span class="cube-orbit orbit-horizontal"></span><span class="cube-orbit orbit-vertical"></span><span class="cube-floor"></span>
-              <div class="cube-3d" aria-hidden="true"><span class="cube-face cube-front">۱</span><span class="cube-face cube-back">۲</span><span class="cube-face cube-right">۳</span><span class="cube-face cube-left">۴</span><span class="cube-face cube-top">۵</span><span class="cube-face cube-bottom">۶</span></div>
-              <span class="cube-label cube-label-top">وجه</span><span class="cube-label cube-label-side">حجم</span>
-            </div>
-            <button class="cube-motion-toggle" id="cube-motion-toggle" type="button" aria-pressed="false">توقف چرخش مکعب</button>
-          </section>
           <section class="geometry-discovery"><span>✦</span><div><small>چالش رها</small><strong>چه اتفاقی می‌افتد؟</strong><p>رأس C را بکش و شکل را باریک‌تر کن. محیط و مساحت با هم به یک نسبت تغییر می‌کنند؟</p><button data-action="teacher">از معلم هوشمند بپرس ←</button></div></section>
           <p class="geometry-note">این ابزار نسخهٔ آموزشیِ محدود است، نه جایگزین کامل جئوجبرا.</p>
         </aside>
@@ -637,7 +628,6 @@ function saveStudentProgress(progress) {
     };
   writeProfileStore(store);
   renderHomeProgress();
-  initDepthEffects(document);
   renderActiveProfile();
 }
 
@@ -2151,68 +2141,6 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
 }
 
-function initDepthEffects(root = document) {
-  const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
-  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  if (!finePointer || reducedMotion) return;
-  root
-    .querySelectorAll(
-      ".topic-visual-card, .stat-card, .mission-panel, .geometry-side-card, .question-workspace, .question-builder-panel, .question-stats-panel, .generic-card, .prob-stat, .prob-panel, .quiz-panel, .diagnostic-question, .recommendation-card, .teacher-logic-grid > div, .weekly-panel, .achievement-card, .sim-display, .concept-card, .geometry-board-panel",
-    )
-    .forEach((card) => {
-      if (card.dataset.depthReady) return;
-      card.dataset.depthReady = "true";
-      let pendingFrame = 0;
-      let lastPointerEvent;
-      card.addEventListener("pointermove", (event) => {
-        if (event.pointerType === "touch") return;
-        lastPointerEvent = event;
-        if (pendingFrame) return;
-        pendingFrame = requestAnimationFrame(() => {
-          pendingFrame = 0;
-          const bounds = card.getBoundingClientRect();
-          if (!bounds.width || !bounds.height) return;
-          const horizontal = (lastPointerEvent.clientX - bounds.left) / bounds.width;
-          const vertical = (lastPointerEvent.clientY - bounds.top) / bounds.height;
-          const tiltX = (0.5 - vertical) * 6;
-          const tiltY = (horizontal - 0.5) * 7;
-          card.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
-          card.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
-          card.style.setProperty("--shine-x", `${(horizontal * 100).toFixed(1)}%`);
-          card.style.setProperty("--shine-y", `${(vertical * 100).toFixed(1)}%`);
-        });
-      });
-      card.addEventListener("pointerleave", () => {
-        if (pendingFrame) cancelAnimationFrame(pendingFrame);
-        pendingFrame = 0;
-        card.style.removeProperty("--tilt-x");
-        card.style.removeProperty("--tilt-y");
-        card.style.removeProperty("--shine-x");
-        card.style.removeProperty("--shine-y");
-      });
-    });
-}
-
-function initCubeScene() {
-  const stage = document.querySelector(".cube-stage");
-  const toggle = document.getElementById("cube-motion-toggle");
-  if (!stage || !toggle || toggle.dataset.ready) return;
-  toggle.dataset.ready = "true";
-  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  if (reducedMotion) {
-    stage.classList.add("is-paused");
-    toggle.disabled = true;
-    toggle.textContent = "حرکت طبق تنظیم دستگاه غیرفعال است";
-    toggle.setAttribute("aria-label", "برای دسترس‌پذیری، چرخش خودکار مکعب غیرفعال است");
-    return;
-  }
-  toggle.addEventListener("click", () => {
-    const paused = stage.classList.toggle("is-paused");
-    toggle.setAttribute("aria-pressed", String(paused));
-    toggle.textContent = paused ? "ادامهٔ چرخش مکعب" : "توقف چرخش مکعب";
-  });
-}
-
 function setView(name) {
   const view = pageTemplates[name];
   if (!view) return;
@@ -2223,12 +2151,6 @@ function setView(name) {
     return;
   }
   viewRoot.innerHTML = view();
-  viewRoot.dataset.currentView = name;
-  viewRoot.classList.remove("page-depth-enter");
-  void viewRoot.offsetWidth;
-  viewRoot.classList.add("page-depth-enter");
-  window.setTimeout(() => viewRoot.classList.remove("page-depth-enter"), 900);
-  initDepthEffects(viewRoot);
   currentViewName = name;
   crumb.textContent = pageNames[name] || "فضای یادگیری";
   document
@@ -2238,10 +2160,7 @@ function setView(name) {
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (name === "probability") initProbabilityLab();
   if (name === "teacher") initTeacher();
-  if (name === "geometry") {
-    initGeometryBoard();
-    initCubeScene();
-  }
+  if (name === "geometry") initGeometryBoard();
   if (name === "questions") initQuestionStudio();
   if (name === "progress") renderProgressOverview();
 }
