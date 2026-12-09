@@ -1,0 +1,2099 @@
+const viewRoot = document.getElementById("view-root");
+const crumb = document.getElementById("current-crumb");
+const toast = document.getElementById("toast");
+let toastTimer;
+
+const pageNames = {
+  home: "نمای کلی",
+  labs: "آزمایشگاه‌ها",
+  teacher: "معلم هوشمند",
+  questions: "کارگاه سؤال‌سازی",
+  geometry: "میز رسم پویا",
+  progress: "پیشرفت من",
+  achievements: "نشان‌ها",
+  probability: "آزمایشگاه احتمال",
+};
+
+const pageTemplates = {
+  labs: () => `
+    <section class="generic-view">
+      <header class="generic-head"><p class="eyebrow">نقشهٔ کاوش تو · پایهٔ نهم</p><h1>هر مبحث، یک آزمایشگاه تازه</h1><p>مفهوم‌ها را ببین، امتحان کن و با مسیر مخصوص خودت یاد بگیر. آزمایشگاه احتمال اکنون تعاملی است؛ ماژول‌های دیگر در مرحله‌های بعد ساخته می‌شوند.</p></header>
+      <div class="generic-grid">
+        ${card("◉", "مجموعه و احتمال", "با آزمایش و نمودار، فرق پیش‌بینی نظری و نتیجهٔ واقعی را کشف کن.", "آمادهٔ تجربه", "probability")}
+        ${card("△", "هندسه و اندازه‌گیری", "شکل‌ها را بساز و تغییر اندازه‌ها را در مدل‌های پویا ببین.", "در حال طراحی", "geometry")}
+        ${card("x²", "جبر و معادله", "معادلهٔ خط، اتحادها و دستگاه‌ها را قدم‌به‌قدم بررسی کن.", "در برنامه", "algebra")}
+        ${card("√", "عدد و ریشه", "عددهای حقیقی و ریشه‌گیری را با نمایش دیداری تمرین کن.", "در برنامه", "numbers")}
+        ${card("↗", "نامعادله و قدرمطلق", "راه‌حل‌ها را روی محور عددی و نمودار کاوش کن.", "در برنامه", "inequalities")}
+        ${card("✦", "مأموریت‌های ترکیبی", "چند مفهوم را در یک چالش کاربردی به هم پیوند بده.", "در برنامه", "missions")}
+      </div>
+    </section>`,
+  probability: () => `
+    <section class="generic-view probability-view">
+      <header class="prob-hero">
+        <div class="prob-hero-content">
+          <button class="back-link" data-view-link="labs">← بازگشت به آزمایشگاه‌ها</button>
+          <div class="prob-label"><span>◉</span> آزمایشگاه زنده · مجموعه و احتمال</div>
+          <h1>احتمال؛ از حدس تا <em>آزمایش</em></h1>
+          <p>اول پیش‌بینی کن، بعد آزمایش را اجرا کن و ببین نتیجه چقدر به انتظارمان نزدیک است.</p>
+          <div class="prob-hero-tags"><span>پایهٔ نهم</span><span>آزمایش تعاملی</span><span>پیشرفت ذخیره‌شونده</span></div>
+        </div>
+        <div class="prob-hero-art" aria-hidden="true"><div class="prob-orbit"></div><div class="prob-orbit second"></div><div class="prob-big-coin">½</div><span class="prob-star star-a">✦</span><span class="prob-star star-b">✧</span><span class="prob-formula">P(A) = n(A) / n(S)</span></div>
+      </header>
+
+      <div class="prob-overview">
+        <article class="prob-stat"><span class="prob-stat-icon violet">↻</span><div><small>آزمایش‌های انجام‌شده</small><strong id="prob-exp-count">۰</strong></div><span class="prob-stat-side">روی این دستگاه</span></article>
+        <article class="prob-stat"><span class="prob-stat-icon mint">▦</span><div><small>تعداد پرتاب‌ها و تاس‌ها</small><strong id="prob-trial-count">۰</strong></div><span class="prob-stat-side">مجموع دفعات</span></article>
+        <article class="prob-stat"><span class="prob-stat-icon amber">✦</span><div><small>پاسخ‌های درست</small><strong id="prob-correct-count">۰ <i>/ ۰</i></strong></div><span class="prob-stat-side">تمرین‌های کوتاه</span></article>
+        <article class="prob-stat"><span class="prob-stat-icon rose">◎</span><div><small>پیشرفت این آزمایشگاه</small><strong id="prob-progress-percent">۰٪</strong></div><div class="prob-stat-mini"><i id="prob-progress-fill"></i></div></article>
+      </div>
+
+      <div class="prob-main-grid">
+        <section class="prob-panel sim-panel">
+          <div class="prob-section-head"><div><span class="section-kicker">کاوشگر احتمال</span><h2>بساز، اجرا کن، مقایسه کن</h2></div><span class="live-experiment"><i></i> آمادهٔ آزمایش</span></div>
+          <div class="sim-layout">
+            <div class="sim-controls">
+              <label class="control-label" for="prob-experiment">۱. وسیلهٔ آزمایش</label>
+              <select id="prob-experiment" class="prob-select"><option value="coin">سکهٔ سالم</option><option value="die">تاس سالم</option></select>
+              <label class="control-label" for="prob-event">۲. رویدادی که بررسی می‌کنیم</label>
+              <select id="prob-event" class="prob-select"></select>
+              <label class="control-label" for="prob-trials">۳. چند بار آزمایش کنیم؟</label>
+              <select id="prob-trials" class="prob-select"><option value="10">۱۰ بار · شروع آرام</option><option value="50">۵۰ بار</option><option value="100" selected>۱۰۰ بار</option><option value="500">۵۰۰ بار</option><option value="1000">۱٬۰۰۰ بار</option><option value="5000">۵٬۰۰۰ بار</option></select>
+              <div class="theory-box"><span class="theory-label">پیش‌بینی نظری</span><div><strong id="prob-theory-fraction">۱/۲</strong><span id="prob-theory-percent">۵۰٪</span></div><p id="prob-theory-reason">تعداد حالت‌های مطلوب تقسیم بر تعداد همهٔ حالت‌های ممکن.</p></div>
+              <div class="sim-buttons"><button class="run-button" id="run-prob-sim">اجرای آزمایش <span>↗</span></button><button class="reset-button" id="reset-prob-sim" title="پاک کردن نتایج">↺</button></div>
+            </div>
+            <div class="sim-display">
+              <div class="sim-display-top"><div><span class="section-kicker">نتیجهٔ مشاهده‌شده</span><strong id="sim-event-title">وقتی سکه می‌افتد...</strong></div><span class="sample-count" id="sim-sample-size">هنوز آزمایشی اجرا نشده</span></div>
+              <div class="result-pills" id="result-pills"><span class="result-pill success">رخداد مطلوب <b id="sim-success-count">۰</b></span><span class="result-pill neutral">سایر رخدادها <b id="sim-failure-count">۰</b></span></div>
+              <div class="comparison-box">
+                <div class="comparison-title"><strong>احتمال نظری و تجربی</strong><small>هرچه آزمایش بیشتر، تصویر روشن‌تر</small></div>
+                <div class="compare-row"><span>نظری</span><div class="compare-track"><i id="theory-bar"></i></div><b id="theory-label">۵۰٪</b></div>
+                <div class="compare-row"><span>تجربی</span><div class="compare-track experimental"><i id="observed-bar"></i></div><b id="observed-label">—</b></div>
+                <div class="scale-labels"><span>۰٪</span><span>۲۵٪</span><span>۵۰٪</span><span>۷۵٪</span><span>۱۰۰٪</span></div>
+              </div>
+              <div class="recent-row"><div><span class="section-kicker">آخرین نتیجه‌ها</span><small>هر کاشی، یک بار آزمایش</small></div><div class="recent-outcomes" id="recent-outcomes"><span class="outcome-empty">بعد از اجرا اینجا می‌آیند</span></div></div>
+              <p class="sim-insight" id="sim-insight"><span>✧</span> پیش از اجرا، حدس بزن نتیجهٔ واقعی به پیش‌بینی نزدیک می‌شود یا نه.</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="prob-side-column">
+          <section class="prob-panel concept-panel"><div class="prob-section-head"><div><span class="section-kicker">ایدهٔ اصلی</span><h2>دو جور احتمال</h2></div><span class="concept-glyph">½</span></div><div class="concept-card theoretical"><span class="concept-dot"></span><div><strong>احتمال نظری</strong><p>آنچه با شمردن حالت‌ها پیش‌بینی می‌کنیم.</p></div><b>مطلوب ÷ کل</b></div><div class="concept-card experimental"><span class="concept-dot"></span><div><strong>احتمال تجربی</strong><p>آنچه واقعاً در آزمایش مشاهده می‌کنیم.</p></div><b>رخداد ÷ اجرا</b></div><div class="concept-note"><span>?</span><p>در تعداد کم آزمایش، شانس می‌تواند نتیجه را از پیش‌بینی دور کند. با تکرار بیشتر، نسبت تجربی معمولاً تصویر پایدارتری می‌دهد.</p></div></section>
+          <section class="prob-panel tutor-tip-panel"><div class="mini-avatar"><span class="mini-face">●ᴗ●</span><i>✦</i></div><div><span class="section-kicker">نکته از رها</span><p id="prob-tutor-tip">قبل از اجرا، یک پیش‌بینی بنویس. بعد از آزمایش مقایسه‌اش کن؛ تفاوت این دو بخش مهم یادگیری است.</p></div><button id="show-prob-hint" class="hint-button">راهنمایی <span>↓</span></button><div class="hint-content" id="prob-hint-content" hidden>اگر فقط ۱۰ بار سکه بیندازیم، ممکن است شیر دقیقاً ۵ بار نیاید. این به معنی خراب‌بودن سکه نیست؛ نمونهٔ کوچک نوسان بیشتری دارد.</div></section>
+        </aside>
+      </div>
+
+      <div class="prob-lower-grid">
+        <section class="prob-panel quiz-panel"><div class="prob-section-head"><div><span class="section-kicker">تمرین کوتاه</span><h2>سؤال‌ساز احتمال</h2></div><span class="validated-tag">✓ سؤال‌های وارسی‌شده</span></div><div class="quiz-body"><div class="quiz-count"><span id="quiz-question-number">تمرین ۱</span><span class="difficulty-pill">مناسب پایهٔ نهم</span></div><h3 id="quiz-question">در پرتاب یک تاس سالم، احتمال آمدن عدد زوج چقدر است؟</h3><p class="quiz-subtitle" id="quiz-context">اول تعداد حالت‌های مطلوب و کل حالت‌ها را در نظر بگیر.</p><div class="quiz-options" id="quiz-options"></div><div class="quiz-feedback" id="quiz-feedback" aria-live="polite"></div><div class="quiz-actions"><button class="text-link" id="new-prob-question">سؤال تازه <span>↻</span></button><button class="check-answer-button" id="check-prob-answer" disabled>بررسی پاسخ</button></div></div></section>
+        <section class="prob-panel journey-panel"><div class="prob-section-head"><div><span class="section-kicker">مسیر یادگیری</span><h2>سه گام برای کشف</h2></div><span class="journey-progress" id="journey-progress-label">۰ از ۳</span></div><div class="journey-steps"><div class="journey-step done"><span>۱</span><div><strong>پیش‌بینی کن</strong><small>فکر کن قبل از دیدن نتیجه</small></div><i>✓</i></div><div class="journey-step" id="journey-sim"><span>۲</span><div><strong>آزمایش را اجرا کن</strong><small>نتیجه‌ها را مشاهده و ثبت کن</small></div><i>◌</i></div><div class="journey-step" id="journey-quiz"><span>۳</span><div><strong>فهمت را بسنج</strong><small>یک سؤال را با دقت حل کن</small></div><i>◌</i></div></div><div class="journey-foot"><span class="journey-bar"><i id="journey-bar-fill"></i></span><small id="journey-message">برای شروع، آزمایش را اجرا کن.</small></div></section>
+      </div>
+      <footer class="prob-footer"><span>این آزمایش با شبیه‌سازی رایانه‌ای انجام می‌شود.</span><span>پیشرفت این بخش روی همین دستگاه ذخیره می‌شود · <button data-action="clear-prob-progress">پاک‌کردن پیشرفت</button></span></footer>
+    </section>`,
+  teacher: () => `
+    <section class="generic-view teacher-view">
+      <header class="teacher-hero">
+        <div class="teacher-hero-copy"><span class="teacher-mode"><i></i> مسیرساز تطبیقی · آفلاین</span><h1>معلم هوشمندت اینجاست</h1><p id="teacher-hero-message">با چند پرسش کوتاه، نقطهٔ شروع مناسب خودت را پیدا می‌کنیم.</p><div class="teacher-hero-foot"><span class="teacher-learner-chip"><b id="teacher-profile-avatar">آ</b><span id="teacher-profile-name">دانش‌آموز</span></span><span class="teacher-privacy">پاسخ‌ها روی همین دستگاه می‌مانند</span></div><div class="teacher-avatar-message"><button id="teacher-avatar-speak" type="button" aria-label="پخش پیام آواتار با صدای فارسی محلی">🔊</button><button id="teacher-avatar-stop" type="button" aria-label="توقف صدا" hidden>■</button><p id="teacher-avatar-caption" aria-live="polite">سلام! با چند پرسش کوتاه، مسیر مناسب خودت را پیدا می‌کنیم.</p></div></div>
+        <div class="teacher-avatar-art" aria-hidden="true"><div class="teacher-glow"></div><div class="teacher-avatar-head"><span class="teacher-hair"></span><i></i><i></i><b></b></div><div class="teacher-avatar-body"><span>✦</span></div><span class="teacher-spark t-spark-one">✧</span><span class="teacher-spark t-spark-two">✦</span><span class="teacher-chat-bubble">از کجا شروع کنیم؟</span></div>
+      </header>
+      <div class="teacher-top-grid">
+        <section class="teacher-panel diagnostic-panel"><div class="teacher-section-head"><div><span class="section-kicker">مرحلهٔ اول · تشخیص آغازین</span><h2>سه پرسش کوتاه</h2></div><span id="diagnostic-status" class="diagnostic-status">آماده</span></div><p class="teacher-intro">این یک آزمون کوچک برای انتخاب مسیر بهتر است، نه نمره‌دهی. هر پرسش روی یک مهارت متفاوت تمرکز دارد.</p><div id="diagnostic-question-list" class="diagnostic-question-list"></div><div class="diagnostic-footer"><p id="diagnostic-feedback" aria-live="polite">یک گزینه برای هر پرسش انتخاب کن.</p><div><button id="retake-diagnostic" class="retake-button" hidden>شروع دوباره</button><button id="submit-diagnostic" class="submit-diagnostic">بررسی و ساخت مسیر <span>←</span></button></div></div></section>
+        <aside class="teacher-panel recommendation-panel"><div class="teacher-section-head"><div><span class="section-kicker">مسیر بعدی تو</span><h2>پیشنهاد رها</h2></div><span class="path-spark">✦</span></div><div id="teacher-recommendation"></div><div class="teacher-disclosure"><span>ⓘ</span> این نسخه از قواعد آموزشی و پاسخ‌های وارسی‌شده استفاده می‌کند؛ مدل زبانی مولد هنوز به آن متصل نیست.</div></aside>
+      </div>
+      <section class="teacher-panel teacher-how"><div class="teacher-section-head"><div><span class="section-kicker">چطور شخصی‌سازی می‌شود؟</span><h2>هر قدم از روی شواهد تو</h2></div><span class="feature-badge">نسخهٔ محلی</span></div><div class="teacher-logic-grid"><div><b>۱</b><strong>پاسخ‌ها</strong><small>تشخیص مفهوم‌هایی که نیاز به مرور دارند</small></div><div><b>۲</b><strong>پیشرفت</strong><small>استفاده از آزمایش‌ها و تمرین‌های قبلی همین پروفایل</small></div><div><b>۳</b><strong>پیشنهاد</strong><small>انتخاب مرور، تمرین یا چالش بعدی</small></div></div></section>
+    </section>`,
+  questions: () => `
+    <section class="generic-view question-studio-view">
+      <header class="generic-head question-studio-hero"><p class="eyebrow">کارگاه تمرین · موتور آفلاین وارسی‌شده</p><h1>هر بار، یک سؤال تازه</h1><p>موضوع و سطح را انتخاب کن. سؤال‌ها از الگوهای ریاضی ساخته و پاسخشان پیش از نمایش بررسی می‌شود.</p><span class="question-studio-spark">✦</span></header>
+      <section class="topic-atlas" aria-labelledby="topic-atlas-title">
+        <div class="topic-atlas-heading"><div><span class="section-kicker">اطلس دیداری</span><h2 id="topic-atlas-title">برای کشف کدام مبحث آماده‌ای؟</h2><p>هر کارت یک تصویر و مسیر تمرین ویژهٔ همان مبحث دارد.</p></div><span class="topic-atlas-count">${faNum(MadarQuestionEngine.topics.length)} مبحث</span></div>
+        <div class="topic-atlas-grid" id="qs-topic-atlas">
+          ${MadarQuestionEngine.topics.map((topic) => `<button type="button" class="topic-visual-card" data-atlas-topic="${topic.id}" aria-pressed="false"><span class="topic-visual-image"><img src="./visuals/${topic.id}.svg" alt="" loading="lazy" decoding="async"><span class="topic-visual-number">${faNum(MadarQuestionEngine.topics.indexOf(topic) + 1)}</span></span><span class="topic-visual-copy"><strong>${escapeHtml(topic.shortTitle)}</strong><small>${escapeHtml(topic.strand)}</small></span><span class="topic-visual-arrow" aria-hidden="true">←</span></button>`).join("")}
+        </div>
+      </section>
+      <div class="question-studio-grid">
+        <aside class="question-builder-panel">
+          <div class="builder-title"><span class="builder-icon">✧</span><div><small>سازندهٔ تمرین</small><strong>مسیر سؤال را تنظیم کن</strong></div></div>
+          <label class="builder-label" for="qs-topic">موضوع</label><select id="qs-topic" class="prob-select"><option value="auto">پیشنهاد هوشمند برای من</option>${MadarQuestionEngine.topics.map((topic) => `<option value="${topic.id}">${topic.title}</option>`).join("")}</select>
+          <label class="builder-label" for="qs-difficulty">دشواری</label><select id="qs-difficulty" class="prob-select"><option value="adaptive">متناسب با پیشرفتم</option><option value="easy">آسان</option><option value="standard" selected>معمولی</option><option value="challenge">چالشی</option></select>
+          <div class="adaptive-box"><span>◎</span><p id="qs-adaptive-message">پیشنهاد فعلی بر اساس پایهٔ نهم است؛ با پاسخ‌ها دقیق‌تر می‌شود.</p></div>
+          <button id="qs-generate" class="generate-button">ساخت سؤال تازه <span>✦</span></button>
+          <div class="builder-guarantee"><span>✓</span><span>پاسخ این سؤال با محاسبهٔ قطعی وارسی می‌شود؛ به اینترنت یا API پولی نیاز نیست.</span></div>
+        </aside>
+        <section class="question-workspace">
+          <div class="question-workspace-head"><div><span class="section-kicker">تمرین فعلی</span><strong id="qs-question-number">سؤال ۱</strong></div><div class="question-tags"><span id="qs-topic-tag">احتمال</span><span id="qs-difficulty-tag">معمولی</span></div></div>
+          <div id="qs-question-content" class="question-content"></div>
+          <div class="question-interaction">
+            <div id="qs-options" class="generated-options"></div>
+            <p id="qs-feedback" class="generated-feedback" aria-live="polite"></p>
+            <div id="qs-solution" class="generated-solution" hidden></div>
+            <div class="question-controls"><button id="qs-hint-button" class="question-hint-button">راهنمایی مرحله‌ای <span>↓</span></button><button id="qs-check-button" class="question-check-button" disabled>بررسی پاسخ</button><button id="qs-next-button" class="question-next-button" hidden>سؤال بعدی ↻</button></div>
+          </div>
+        </section>
+        <aside class="question-stats-panel"><div class="teacher-section-head"><div><span class="section-kicker">پیشرفت این پروفایل</span><h2>تمرین‌های تو</h2></div><span class="question-stat-spark">✦</span></div><div class="question-stat-list"><div><span class="question-stat-icon violet">▤</span><span><small>سؤال‌های ساخته‌شده</small><strong id="qs-stat-generated">۰</strong></span></div><div><span class="question-stat-icon mint">✓</span><span><small>پاسخ داده‌شده</small><strong id="qs-stat-answered">۰</strong></span></div><div><span class="question-stat-icon amber">✧</span><span><small>پاسخ درست</small><strong id="qs-stat-correct">۰</strong></span></div></div><div class="question-stats-note" id="qs-performance-note">با هر پاسخ، سطح پیشنهادی دقیق‌تر می‌شود.</div><div class="question-topics-mini" id="qs-topics-mini"><small>موضوع‌های قابل‌تمرین در این نسخه</small></div></aside>
+      </div>
+      <p class="question-engine-note"><span>ⓘ</span> این نسخه موتور الگوریتمیِ آفلاین دارد، نه مدل زبانی مولد؛ تنوع سؤال‌ها کنترل‌شده است تا جواب ریاضی قابل‌وارسی بماند.</p>
+    </section>`,
+  geometry: () => `
+    <section class="generic-view geometry-view">
+      <header class="generic-head geometry-head"><div><p class="eyebrow">میز هندسه · نسخهٔ تعاملی ۱</p><h1>شکل را بساز؛ رابطه را کشف کن</h1><p>نقطه‌ها را بکش و ببین طول ضلع‌ها، محیط و مساحت چطور تغییر می‌کنند.</p></div><span class="geometry-local-badge"><i></i> رسم‌ها روی همین دستگاه می‌مانند</span></header>
+      <div class="geometry-toolbar" role="toolbar" aria-label="ابزارهای رسم">
+        <div class="geometry-tools"><button class="geo-tool active" data-geo-tool="select" title="انتخاب و جابه‌جایی">↖ <span>انتخاب</span></button><button class="geo-tool" data-geo-tool="point" title="افزودن نقطه">• <span>نقطه</span></button><button class="geo-tool" data-geo-tool="segment" title="رسم پاره‌خط">╱ <span>پاره‌خط</span></button><button class="geo-tool" data-geo-tool="circle" title="رسم دایره">◯ <span>دایره</span></button><button class="geo-tool" data-geo-tool="triangle" title="ساخت مثلث">△ <span>مثلث</span></button></div>
+        <div class="geometry-undo"><button id="geo-undo" title="واگرد" aria-label="واگرد">↶</button><button id="geo-reset" title="بازگرداندن شکل نمونه">⟳</button><button id="geo-clear" title="پاک‌کردن صفحه">پاک‌کردن</button></div>
+      </div>
+      <div class="geometry-layout">
+        <section class="geometry-board-panel">
+          <div class="geometry-board-top"><div><strong id="geo-board-title">مثلث ABC</strong><span id="geo-tool-hint">نقطه‌ها را بکش تا اندازه‌ها تغییر کنند.</span></div><span class="board-scale">شبکه: ۱ واحد</span></div>
+          <div class="geometry-board-wrap"><svg id="geometry-canvas" class="geometry-canvas" viewBox="0 0 800 500" role="application" aria-label="صفحهٔ رسم هندسی تعاملی؛ نقطه‌ها را با ماوس یا کلیدهای جهت‌نما جابه‌جا کن">
+            <defs><pattern id="geo-grid-small" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f0eff6" stroke-width="1"/></pattern><pattern id="geo-grid-large" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#geo-grid-small)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#e5e3ef" stroke-width="1.2"/></pattern></defs>
+            <rect class="geo-grid-bg" x="0" y="0" width="800" height="500" fill="url(#geo-grid-large)"/><g id="geo-drawing"></g><g id="geo-point-layer"></g>
+          </svg></div>
+          <div class="geometry-board-footer"><span><i class="drag-hint-dot"></i> نقطه‌ها قابل‌کشیدن‌اند</span><span id="geo-object-count">۳ نقطه · ۱ شکل</span></div>
+        </section>
+        <aside class="geometry-inspector">
+          <section class="geometry-side-card"><div class="geometry-side-heading"><div><small>ویژگی‌های شکل</small><strong id="geo-shape-name">مثلث ABC</strong></div><span class="shape-symbol">△</span></div><div class="geometry-measures"><div><small>مساحت</small><strong id="geo-area">—</strong></div><div><small>محیط</small><strong id="geo-perimeter">—</strong></div><div><small>طول ضلع‌ها</small><strong id="geo-sides">—</strong></div></div><p class="measure-unit">واحدها بر اساس فاصلهٔ شبکه محاسبه می‌شوند.</p></section>
+          <section class="geometry-side-card selected-point-card"><div class="geometry-side-heading"><div><small>نقطهٔ انتخاب‌شده</small><strong id="geo-selected-name">هیچ‌کدام</strong></div><span class="point-symbol">•</span></div><div class="coordinate-row"><span>مختصات افقی <b id="geo-x">—</b></span><span>مختصات عمودی <b id="geo-y">—</b></span></div><button id="geo-delete-point" class="delete-point" disabled>حذف نقطه</button></section>
+          <section class="geometry-discovery"><span>✦</span><div><small>چالش رها</small><strong>چه اتفاقی می‌افتد؟</strong><p>رأس C را بکش و شکل را باریک‌تر کن. محیط و مساحت با هم به یک نسبت تغییر می‌کنند؟</p><button data-action="teacher">از معلم هوشمند بپرس ←</button></div></section>
+          <p class="geometry-note">این ابزار نسخهٔ آموزشیِ محدود است، نه جایگزین کامل جئوجبرا.</p>
+        </aside>
+      </div>
+    </section>`,
+  progress: () => `
+    <section class="generic-view">
+      <header class="generic-head progress-hero"><div><p class="eyebrow">پیشرفت تو · ذخیرهٔ محلی</p><h1>قدم‌هایت را ببین</h1><p>داده‌ها روی همین دستگاه می‌مانند. فعلاً فقط پیشرفت آزمایشگاه احتمال واقعی ثبت می‌شود.</p></div><div class="progress-ring"><strong id="overall-progress">۰٪</strong></div></header>
+      <div class="generic-grid">
+        <article class="generic-card"><span class="feature-badge">آزمایشگاه احتمال</span><div class="card-icon">◉</div><h3>آزمایش‌های انجام‌شده</h3><p>تعداد دفعاتی که سکه یا تاس را شبیه‌سازی کردی.</p><strong class="progress-number" id="progress-exp-total">۰</strong></article>
+        <article class="generic-card"><span class="feature-badge">تمرین کوتاه</span><div class="card-icon">▤</div><h3>پاسخ‌های ثبت‌شده</h3><p>درست و نادرست، برای دیدن مسیر یادگیری تو.</p><strong class="progress-number" id="progress-answers-total">۰</strong></article>
+        <article class="generic-card"><span class="feature-badge">بازخورد</span><div class="card-icon">✓</div><h3>پاسخ‌های درست</h3><p>این آمار فقط از فعالیت‌های واقعی این دستگاه ساخته می‌شود.</p><strong class="progress-number" id="progress-correct-total">۰</strong></article>
+      </div>
+    </section>`,
+  achievements: () => `
+    <section class="generic-view"><header class="generic-head"><p class="eyebrow">نشان‌های یادگیری</p><h1>هر کشف کوچک ارزشمنده</h1><p>نشان‌ها برای تلاش، پشتکار و پیشرفت طراحی می‌شوند؛ نه فقط برای پاسخ‌های سریع و بی‌اشتباه.</p></header><div class="generic-grid">${card("✹", "چهار روز پیوسته", "هر روز یک قدم برای یادگیری برداشتی.", "به‌دست‌آمده", "streak")}${card("⌕", "کاوشگر احتمال", "یک مسیر تازه در احتمال را شروع کردی.", "به‌دست‌آمده", "explorer")}${card("✦", "پرسشگر کنجکاو", "در مسیر گفت‌وگو با معلم هوشمند.", "قفل‌شده", "curious")}</div></section>`,
+};
+
+const PROGRESS_KEY = "madar.student.v1"; // Legacy key, imported once into the first local profile.
+const PROFILES_KEY = "madar.local-profiles.v1";
+let selectedAvatar = "✦";
+let lastProfileTrigger = null;
+let currentViewName = "home";
+const probabilityEvents = {
+  coin: [
+    {
+      id: "heads",
+      label: "آمدن شیر",
+      favorable: [0],
+      total: 2,
+      numerator: 1,
+      denominator: 2,
+      reason: "یک حالت مطلوب از دو حالت هم‌شانس: شیر یا خط.",
+    },
+    {
+      id: "tails",
+      label: "آمدن خط",
+      favorable: [1],
+      total: 2,
+      numerator: 1,
+      denominator: 2,
+      reason: "یک حالت مطلوب از دو حالت هم‌شانس: شیر یا خط.",
+    },
+  ],
+  die: [
+    {
+      id: "even",
+      label: "آمدن عدد زوج",
+      favorable: [2, 4, 6],
+      total: 6,
+      numerator: 3,
+      denominator: 6,
+      reason: "سه عدد زوج (۲، ۴، ۶) از شش وجه تاس.",
+    },
+    {
+      id: "greater4",
+      label: "آمدن عدد بزرگ‌تر از ۴",
+      favorable: [5, 6],
+      total: 6,
+      numerator: 2,
+      denominator: 6,
+      reason: "دو حالت مطلوب (۵ و ۶) از شش وجه تاس.",
+    },
+    {
+      id: "prime",
+      label: "آمدن عدد اول",
+      favorable: [2, 3, 5],
+      total: 6,
+      numerator: 3,
+      denominator: 6,
+      reason: "سه عدد اول (۲، ۳، ۵) از شش وجه تاس.",
+    },
+    {
+      id: "six",
+      label: "آمدن عدد ۶",
+      favorable: [6],
+      total: 6,
+      numerator: 1,
+      denominator: 6,
+      reason: "یک حالت مطلوب (۶) از شش وجه تاس.",
+    },
+    {
+      id: "atMost2",
+      label: "آمدن عدد حداکثر ۲",
+      favorable: [1, 2],
+      total: 6,
+      numerator: 2,
+      denominator: 6,
+      reason: "دو حالت مطلوب (۱ و ۲) از شش وجه تاس.",
+    },
+    {
+      id: "notOne",
+      label: "نیامدن عدد ۱",
+      favorable: [2, 3, 4, 5, 6],
+      total: 6,
+      numerator: 5,
+      denominator: 6,
+      reason: "پنج وجه از شش وجه، عددی غیر از ۱ دارند.",
+    },
+  ],
+};
+
+function defaultGeometryState() {
+  return {
+    points: [
+      { id: "A", x: 190, y: 360 },
+      { id: "B", x: 570, y: 360 },
+      { id: "C", x: 380, y: 150 },
+    ],
+    polygons: [{ points: ["A", "B", "C"] }],
+    segments: [],
+    circles: [],
+  };
+}
+
+const defaultStudentProgress = () => ({
+  profile: { nickname: "آراد" },
+  probability: {
+    experiments: 0,
+    trials: 0,
+    answered: 0,
+    correct: 0,
+    simulationDone: false,
+    quizDone: false,
+  },
+  tutor: { diagnostic: { done: false, score: null, answers: [], completedAt: null } },
+  geometry: defaultGeometryState(),
+  questionStudio: { generated: 0, answered: 0, correct: 0, topics: {} },
+});
+
+function readProfileStore() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(PROFILES_KEY) || "null");
+    if (stored && Array.isArray(stored.profiles) && stored.profiles.length) {
+      const activeId = stored.profiles.some((profile) => profile.id === stored.activeId)
+        ? stored.activeId
+        : stored.profiles[0].id;
+      return { activeId, profiles: stored.profiles };
+    }
+  } catch (_) {
+    /* A malformed store is replaced with a safe local default. */
+  }
+
+  // Migrate progress from the original single-profile prototype without losing it.
+  let legacy = null;
+  try {
+    legacy = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "null");
+  } catch (_) {
+    legacy = null;
+  }
+  const defaults = defaultStudentProgress();
+  const nickname =
+    String(legacy?.profile?.nickname || "آراد")
+      .trim()
+      .slice(0, 24) || "آراد";
+  const id = `local-${Date.now().toString(36)}`;
+  const migratedProgress = { ...defaults.probability, ...(legacy?.probability || {}) };
+  const store = {
+    activeId: id,
+    profiles: [
+      {
+        id,
+        name: nickname,
+        avatar: nickname.slice(0, 1),
+        color: "lilac",
+        createdAt: Date.now(),
+        progress: {
+          probability: migratedProgress,
+          tutor: defaults.tutor,
+          geometry: defaults.geometry,
+          questionStudio: defaults.questionStudio,
+        },
+      },
+    ],
+  };
+  try {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(store));
+  } catch (_) {
+    /* App remains usable without persistence. */
+  }
+  return store;
+}
+
+function writeProfileStore(store) {
+  try {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(store));
+  } catch (_) {
+    showToast("ذخیره‌سازی محلی در این مرورگر در دسترس نیست.");
+  }
+}
+
+function getActiveProfile() {
+  const store = readProfileStore();
+  return store.profiles.find((profile) => profile.id === store.activeId) || store.profiles[0];
+}
+
+function getStudentProgress() {
+  const profile = getActiveProfile();
+  const defaults = defaultStudentProgress();
+  return {
+    profile: { nickname: profile?.name || "دانش‌آموز" },
+    probability: { ...defaults.probability, ...(profile?.progress?.probability || {}) },
+    tutor: {
+      ...defaults.tutor,
+      ...(profile?.progress?.tutor || {}),
+      diagnostic: { ...defaults.tutor.diagnostic, ...(profile?.progress?.tutor?.diagnostic || {}) },
+    },
+    geometry: profile?.progress?.geometry || defaults.geometry,
+    questionStudio: {
+      ...defaults.questionStudio,
+      ...(profile?.progress?.questionStudio || {}),
+      topics: { ...(profile?.progress?.questionStudio?.topics || {}) },
+    },
+  };
+}
+
+function saveStudentProgress(progress) {
+  const store = readProfileStore();
+  const active = store.profiles.find((profile) => profile.id === store.activeId);
+  if (active)
+    active.progress = {
+      ...(active.progress || {}),
+      probability: { ...progress.probability },
+      tutor: { ...progress.tutor, diagnostic: { ...progress.tutor.diagnostic } },
+      geometry: progress.geometry || active.progress?.geometry || defaultGeometryState(),
+      questionStudio: { ...progress.questionStudio, topics: { ...progress.questionStudio.topics } },
+    };
+  writeProfileStore(store);
+  renderHomeProgress();
+  renderActiveProfile();
+}
+
+function faNum(value, digits = 0) {
+  return new Intl.NumberFormat("fa-IR", { maximumFractionDigits: digits }).format(value);
+}
+
+function probabilityPercent(numerator, denominator) {
+  return `${faNum((numerator / denominator) * 100, 1)}٪`;
+}
+
+function renderHomeProgress() {
+  const progress = getStudentProgress().probability;
+  const pct =
+    (progress.simulationDone ? 34 : 0) +
+    (progress.quizDone ? 33 : 0) +
+    (progress.correct > 0 ? 33 : 0);
+  const module = document.querySelector('[data-module="probability"]');
+  if (module) {
+    const fill = module.querySelector(".module-progress i");
+    const meta = module.querySelector(".module-meta");
+    const status = module.querySelector(".module-status");
+    if (fill) fill.style.width = `${pct}%`;
+    if (meta)
+      meta.innerHTML = `${faNum(pct)}٪ تکمیل <b>·</b> ${faNum(progress.experiments)} آزمایش انجام‌شده`;
+    if (status) {
+      status.textContent = progress.simulationDone ? "در حال یادگیری" : "آمادهٔ تجربه";
+      status.className = `module-status ${progress.simulationDone ? "in-progress" : "new-status"}`;
+    }
+  }
+}
+
+function renderProgressOverview() {
+  const data = getStudentProgress().probability;
+  const pct =
+    (data.simulationDone ? 34 : 0) + (data.quizDone ? 33 : 0) + (data.correct > 0 ? 33 : 0);
+  const ring = document.getElementById("overall-progress");
+  if (ring) ring.textContent = `${faNum(pct)}٪`;
+  const exp = document.getElementById("progress-exp-total");
+  const answers = document.getElementById("progress-answers-total");
+  const correct = document.getElementById("progress-correct-total");
+  if (exp) exp.textContent = faNum(data.experiments);
+  if (answers) answers.textContent = faNum(data.answered);
+  if (correct) correct.textContent = faNum(data.correct);
+}
+
+function renderActiveProfile() {
+  const active = getActiveProfile();
+  if (!active) return;
+  const name = active.name || "دانش‌آموز";
+  const welcome = document.getElementById("welcome-name");
+  const sidebarName = document.getElementById("sidebar-profile-name");
+  const topName = document.getElementById("top-profile-name");
+  const sidebarAvatar = document.getElementById("sidebar-avatar");
+  const topAvatar = document.getElementById("top-avatar");
+  if (welcome) welcome.textContent = `سلام ${name}،`;
+  if (sidebarName) sidebarName.textContent = name;
+  if (topName) topName.textContent = name;
+  if (sidebarAvatar) sidebarAvatar.textContent = active.avatar || name.slice(0, 1);
+  if (topAvatar) topAvatar.textContent = active.avatar || name.slice(0, 1);
+  [sidebarAvatar, topAvatar]
+    .filter(Boolean)
+    .forEach((node) => (node.dataset.profileColor = active.color || "lilac"));
+}
+
+function renderProfileList() {
+  const list = document.getElementById("profile-list");
+  if (!list) return;
+  const store = readProfileStore();
+  list.innerHTML = store.profiles
+    .map(
+      (profile) => `
+    <div class="profile-row ${profile.id === store.activeId ? "is-active" : ""}">
+      <button class="profile-select" type="button" data-profile-id="${profile.id}">
+        <span class="profile-modal-avatar ${["lilac", "mint", "peach", "blue"].includes(profile.color) ? profile.color : "lilac"}">${escapeHtml(profile.avatar || profile.name.slice(0, 1))}</span>
+        <span class="profile-row-copy"><strong>${escapeHtml(profile.name)}</strong><small>${profile.id === store.activeId ? "پروفایل فعال" : "پروفایل محلی"}</small></span>
+        ${profile.id === store.activeId ? '<span class="profile-check">✓</span>' : '<span class="profile-switch-arrow">←</span>'}
+      </button>
+      ${store.profiles.length > 1 ? `<button class="delete-profile" type="button" data-delete-profile="${profile.id}" aria-label="حذف پروفایل ${escapeHtml(profile.name)}">×</button>` : ""}
+    </div>`,
+    )
+    .join("");
+}
+
+function escapeHtml(value) {
+  return String(value).replace(
+    /[&<>"']/g,
+    (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char],
+  );
+}
+
+function openProfileModal(trigger) {
+  lastProfileTrigger = trigger || document.activeElement;
+  renderProfileList();
+  const modal = document.getElementById("profile-modal");
+  modal.hidden = false;
+  document.body.classList.add("modal-open");
+  document.getElementById("new-profile-name").focus();
+}
+
+function closeProfileModal() {
+  const modal = document.getElementById("profile-modal");
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  document.body.classList.remove("modal-open");
+  lastProfileTrigger?.focus?.();
+}
+
+function switchProfile(id) {
+  const store = readProfileStore();
+  if (!store.profiles.some((profile) => profile.id === id)) return;
+  store.activeId = id;
+  writeProfileStore(store);
+  closeProfileModal();
+  renderActiveProfile();
+  if (
+    currentViewName === "probability" ||
+    currentViewName === "progress" ||
+    currentViewName === "teacher" ||
+    currentViewName === "geometry" ||
+    currentViewName === "questions"
+  )
+    setView(currentViewName);
+  else renderHomeProgress();
+  showToast(`پروفایل ${getActiveProfile().name} فعال شد.`);
+}
+
+function createLocalProfile(name, avatar) {
+  const cleanName = name.trim().replace(/\s+/g, " ").slice(0, 24);
+  if (cleanName.length < 2) {
+    document
+      .getElementById("new-profile-name")
+      .setCustomValidity("نام باید دست‌کم دو نویسه داشته باشد.");
+    document.getElementById("new-profile-name").reportValidity();
+    return;
+  }
+  const store = readProfileStore();
+  const id = `local-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  const colors = ["lilac", "mint", "peach", "blue"];
+  const profile = {
+    id,
+    name: cleanName,
+    avatar,
+    color: colors[store.profiles.length % colors.length],
+    createdAt: Date.now(),
+    progress: {
+      probability: defaultStudentProgress().probability,
+      tutor: defaultStudentProgress().tutor,
+      geometry: defaultStudentProgress().geometry,
+      questionStudio: defaultStudentProgress().questionStudio,
+    },
+  };
+  store.profiles.push(profile);
+  store.activeId = id;
+  writeProfileStore(store);
+  closeProfileModal();
+  renderActiveProfile();
+  if (
+    currentViewName === "probability" ||
+    currentViewName === "progress" ||
+    currentViewName === "teacher" ||
+    currentViewName === "geometry" ||
+    currentViewName === "questions"
+  )
+    setView(currentViewName);
+  else renderHomeProgress();
+  showToast(`پروفایل ${cleanName} ساخته شد.`);
+}
+
+function deleteLocalProfile(id) {
+  const store = readProfileStore();
+  if (store.profiles.length <= 1) {
+    showToast("باید دست‌کم یک پروفایل روی دستگاه باقی بماند.");
+    return;
+  }
+  const profile = store.profiles.find((item) => item.id === id);
+  if (!profile || !window.confirm(`پروفایل «${profile.name}» و پیشرفت ذخیره‌شدهٔ آن پاک شود؟`))
+    return;
+  store.profiles = store.profiles.filter((item) => item.id !== id);
+  if (store.activeId === id) store.activeId = store.profiles[0].id;
+  writeProfileStore(store);
+  renderProfileList();
+  renderActiveProfile();
+  if (
+    currentViewName === "probability" ||
+    currentViewName === "progress" ||
+    currentViewName === "teacher" ||
+    currentViewName === "geometry" ||
+    currentViewName === "questions"
+  )
+    setView(currentViewName);
+  else renderHomeProgress();
+  showToast("پروفایل و داده‌های محلی آن حذف شد.");
+}
+
+const teacherDiagnosticItems = [
+  {
+    id: "theoretical",
+    title: "احتمال نظری",
+    question: "تاس سالمی ۶ وجه هم‌شانس دارد. احتمال آمدن عدد زوج چقدر است؟",
+    choices: [
+      { id: "one-sixth", text: "۱/۶" },
+      { id: "one-half", text: "۱/۲" },
+      { id: "two-thirds", text: "۲/۳" },
+    ],
+    answer: "one-half",
+    skill: "شمارش حالت‌های مطلوب",
+    explanation: "سه وجه زوج از شش وجه داریم؛ ۳/۶ = ۱/۲.",
+  },
+  {
+    id: "experimental",
+    title: "احتمال تجربی",
+    question: "در ۱۰ پرتاب سکه، شیر ۷ بار آمده است. نسبت تجربیِ شیر چقدر است؟",
+    choices: [
+      { id: "seven-tenths", text: "۷/۱۰" },
+      { id: "one-half", text: "۱/۲" },
+      { id: "seven", text: "۷" },
+    ],
+    answer: "seven-tenths",
+    skill: "خواندن نتیجهٔ آزمایش",
+    explanation: "احتمال تجربی برابر نسبت رخداد به تعداد اجراهاست: ۷/۱۰.",
+  },
+  {
+    id: "many-trials",
+    title: "تکرار آزمایش",
+    question: "اگر آزمایش سکه را خیلی بیشتر تکرار کنیم، چه چیزی معمولاً انتظار داریم؟",
+    choices: [
+      { id: "exact", text: "نتیجه حتماً دقیقاً نصف می‌شود" },
+      { id: "closer", text: "نسبت تجربی معمولاً به ۱/۲ نزدیک‌تر می‌شود" },
+      { id: "unchanged", text: "نسبت همیشه ثابت می‌ماند" },
+    ],
+    answer: "closer",
+    skill: "تفسیر نوسان و تعداد اجرا",
+    explanation:
+      "با افزایش تعداد اجراها، نسبت تجربی معمولاً پایدارتر و به احتمال نظری نزدیک‌تر می‌شود؛ نه اینکه در هر نمونه دقیقاً برابر آن باشد.",
+  },
+];
+
+function renderTeacherQuestions(diagnostic) {
+  const list = document.getElementById("diagnostic-question-list");
+  if (!list) return;
+  const savedAnswers = diagnostic.answers || [];
+  list.innerHTML = teacherDiagnosticItems
+    .map((item, index) => {
+      const savedAnswer = savedAnswers.find((answer) => answer.id === item.id)?.value;
+      const selected = savedAnswer;
+      return `<article class="diagnostic-question" data-question-card="${item.id}">
+      <div class="diagnostic-q-heading"><span>${faNum(index + 1)}</span><div><small>${item.title}</small><strong>${item.question}</strong></div></div>
+      <div class="diagnostic-options">${item.choices.map((choice) => `<button type="button" class="diagnostic-option ${selected === choice.id ? "selected" : ""} ${diagnostic.done && choice.id === item.answer ? "is-correct" : ""}" data-diag-question="${item.id}" data-diag-option="${choice.id}" ${diagnostic.done ? "disabled" : ""}>${choice.text}</button>`).join("")}</div>
+      ${diagnostic.done ? `<p class="diagnostic-explanation">${savedAnswer === item.answer ? "✓ " : "راهنما: "}${item.explanation}</p>` : ""}
+    </article>`;
+    })
+    .join("");
+}
+
+function renderTeacherRecommendation() {
+  const target = document.getElementById("teacher-recommendation");
+  if (!target) return;
+  const state = getStudentProgress();
+  const diagnostic = state.tutor.diagnostic;
+  const probability = state.probability;
+  let headline,
+    detail,
+    reason,
+    actionLabel,
+    action = "start-personal-path",
+    tag;
+  if (!diagnostic.done) {
+    headline = "اول نقطهٔ شروع را پیدا کنیم";
+    detail = "سه پرسش کوتاه را پاسخ بده تا پیشنهاد بعدی بر اساس دانسته‌های خودت باشد.";
+    reason = "هنوز دادهٔ تشخیصی نداریم؛ پس فعلاً دربارهٔ سطح تو حدس نمی‌زنیم.";
+    actionLabel = "رفتن به پرسش‌ها";
+    action = "start-diagnostic";
+    tag = "آمادهٔ سنجش";
+  } else if (diagnostic.score <= 1) {
+    headline = "از پایه و با تصویر شروع کنیم";
+    detail = "یک مرور کوتاه دربارهٔ حالت‌های مطلوب و کل، بعد آزمایش سکه و تاس.";
+    reason = `در تشخیص ${faNum(diagnostic.score)} از ۳ پاسخ درست بود؛ مرور مفاهیم پایه می‌تواند کمک کند.`;
+    actionLabel = "شروع آزمایش احتمال";
+    tag = "مسیر مرور";
+  } else if (
+    state.questionStudio.answered >= 3 &&
+    state.questionStudio.correct / state.questionStudio.answered < 0.55
+  ) {
+    headline = "روی مهارت‌هایی که سخت‌ترند کار کنیم";
+    detail =
+      "از سؤال‌ساز یک تمرین کوتاه با راهنمایی مرحله‌ای بگیر؛ پیشنهاد موضوع از عملکرد همین پروفایل می‌آید.";
+    reason = `در ${faNum(state.questionStudio.answered)} تمرین اخیر، نسبت پاسخ درست ${faNum((state.questionStudio.correct / state.questionStudio.answered) * 100)}٪ بوده است.`;
+    actionLabel = "رفتن به سؤال‌ساز";
+    action = "open-question-studio";
+    tag = "تمرین هدفمند";
+  } else if (!probability.simulationDone) {
+    headline = "حالا پیش‌بینی را آزمایش کنیم";
+    detail =
+      "مفهوم‌ها را تا حد خوبی می‌شناسی؛ یک شبیه‌سازی اجرا کن و نتیجه را با پیش‌بینی‌ات مقایسه کن.";
+    reason = `در تشخیص ${faNum(diagnostic.score)} از ۳ پاسخ درست بود و هنوز آزمایشی در این پروفایل ثبت نشده است.`;
+    actionLabel = "رفتن به آزمایشگاه";
+    tag = "مسیر تجربه";
+  } else if (probability.answered && probability.correct / probability.answered < 0.7) {
+    headline = "یک تمرین دیگر، با راهنمایی";
+    detail = "برای محکم‌شدن درک احتمال، تمرین کوتاه را با راهنمایی مرحله‌ای دوباره انجام بده.";
+    reason = `درصد پاسخ‌های درست فعلی ${faNum((probability.correct / probability.answered) * 100)}٪ است؛ پیشنهاد بر اساس پاسخ‌های ثبت‌شدهٔ همین پروفایل است.`;
+    actionLabel = "تمرین دوباره";
+    tag = "مسیر تمرین";
+  } else if (diagnostic.score === 3) {
+    headline = "آمادهٔ چالش مقایسه‌ای هستی";
+    detail =
+      "چند رویداد با احتمال‌های متفاوت را اجرا کن و توضیح بده چرا نتیجهٔ هر بار با پیش‌بینی فرق می‌کند.";
+    reason = "هر سه مهارت تشخیصی درست پاسخ داده شده و در این پروفایل آزمایش هم انجام شده است.";
+    actionLabel = "بازکردن آزمایشگاه";
+    tag = "مسیر چالش";
+  } else {
+    headline = "یادگیری را با تمرین ادامه بده";
+    detail = "یک رویداد تازه انتخاب کن، احتمال نظری‌اش را پیش‌بینی کن و سپس آن را بیازما.";
+    reason = "این پیشنهاد از نتیجهٔ تشخیص و تجربهٔ ثبت‌شدهٔ احتمال ساخته شده است.";
+    actionLabel = "ادامهٔ تمرین";
+    tag = "مسیر تمرین";
+  }
+  target.innerHTML = `<div class="recommendation-card"><span class="recommendation-tag">${tag}</span><div class="recommendation-illustration">✦</div><h3>${headline}</h3><p>${detail}</p><div class="recommendation-why"><span>◎</span>${reason}</div><button class="recommendation-action" data-action="${action}">${actionLabel}<span>←</span></button></div>`;
+  const heroMessage = document.getElementById("teacher-hero-message");
+  if (heroMessage)
+    heroMessage.textContent = diagnostic.done
+      ? `آزمون آغازینت ${faNum(diagnostic.score)} از ۳ شد؛ مسیر را با هم و بر اساس همین نتیجه می‌چینیم.`
+      : "با سه پرسش کوتاه، نقطهٔ شروع مناسب خودت را پیدا می‌کنیم.";
+  const avatarCaption = document.getElementById("teacher-avatar-caption");
+  if (avatarCaption)
+    avatarCaption.textContent = `${state.profile.nickname}، ${headline}. ${detail}`;
+}
+
+function stopTeacherAvatar() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  document.querySelector(".teacher-avatar-art")?.classList.remove("is-speaking");
+  const stop = document.getElementById("teacher-avatar-stop");
+  if (stop) stop.hidden = true;
+}
+
+function speakTeacherAvatar() {
+  const caption = document.getElementById("teacher-avatar-caption");
+  if (!caption) return;
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    showToast("صدای گفتاری در این مرورگر پشتیبانی نمی‌شود؛ متن راهنما همچنان در دسترس است.");
+    return;
+  }
+  const voices = window.speechSynthesis.getVoices();
+  const voice = voices.find((item) => /^fa(-|$)/i.test(item.lang) && item.localService !== false);
+  if (!voice) {
+    showToast(
+      "صدای فارسیِ محلی روی این دستگاه پیدا نشد؛ پیام آواتار به‌صورت متنی نمایش داده می‌شود.",
+    );
+    return;
+  }
+  stopTeacherAvatar();
+  const utterance = new window.SpeechSynthesisUtterance(caption.textContent);
+  utterance.voice = voice;
+  utterance.lang = voice.lang || "fa-IR";
+  utterance.rate = 0.9;
+  utterance.pitch = 1.04;
+  const art = document.querySelector(".teacher-avatar-art");
+  const stop = document.getElementById("teacher-avatar-stop");
+  art?.classList.add("is-speaking");
+  if (stop) stop.hidden = false;
+  utterance.onend = stopTeacherAvatar;
+  utterance.onerror = () => {
+    stopTeacherAvatar();
+    showToast("پخش صدا انجام نشد؛ متن پیام همچنان قابل‌خواندن است.");
+  };
+  window.speechSynthesis.speak(utterance);
+}
+
+function initTeacher() {
+  const profile = getActiveProfile();
+  const name = document.getElementById("teacher-profile-name");
+  const avatar = document.getElementById("teacher-profile-avatar");
+  if (name) name.textContent = profile.name;
+  if (avatar) avatar.textContent = profile.avatar || profile.name.slice(0, 1);
+  const progress = getStudentProgress();
+  const diagnostic = progress.tutor.diagnostic;
+  renderTeacherQuestions(diagnostic);
+  renderTeacherRecommendation();
+  const status = document.getElementById("diagnostic-status");
+  const feedback = document.getElementById("diagnostic-feedback");
+  const submit = document.getElementById("submit-diagnostic");
+  const retake = document.getElementById("retake-diagnostic");
+  document.getElementById("teacher-avatar-speak").onclick = speakTeacherAvatar;
+  document.getElementById("teacher-avatar-stop").onclick = stopTeacherAvatar;
+  if (diagnostic.done) {
+    status.textContent = `${faNum(diagnostic.score)} از ۳`;
+    status.classList.add("complete");
+    feedback.textContent = "نتیجه ذخیره شد؛ این فقط راهنمای مسیر یادگیری است، نه نمرهٔ رسمی.";
+    submit.disabled = true;
+    submit.textContent = "تشخیص ثبت شد";
+    retake.hidden = false;
+  } else {
+    status.textContent = "آماده";
+    status.classList.remove("complete");
+    feedback.textContent = "برای ساخت مسیر، به هر سه پرسش پاسخ بده.";
+    submit.disabled = false;
+    submit.innerHTML = "بررسی و ساخت مسیر <span>←</span>";
+    retake.hidden = true;
+  }
+  document.getElementById("submit-diagnostic").onclick = () => {
+    const answers = teacherDiagnosticItems.map((item) => ({
+      id: item.id,
+      value:
+        document.querySelector(`[data-diag-question="${item.id}"].selected`)?.dataset.diagOption ||
+        null,
+    }));
+    if (answers.some((answer) => !answer.value)) {
+      feedback.textContent =
+        "برای اینکه مسیر دقیق‌تری بسازیم، لطفاً برای هر سه پرسش یک گزینه انتخاب کن.";
+      feedback.className = "diagnostic-feedback warning";
+      return;
+    }
+    const score = answers.reduce(
+      (total, answer, index) =>
+        total + (answer.value === teacherDiagnosticItems[index].answer ? 1 : 0),
+      0,
+    );
+    const updated = getStudentProgress();
+    updated.tutor.diagnostic = {
+      done: true,
+      score,
+      answers,
+      completedAt: new Date().toISOString(),
+    };
+    saveStudentProgress(updated);
+    renderTeacherQuestions(updated.tutor.diagnostic);
+    renderTeacherRecommendation();
+    status.textContent = `${faNum(score)} از ۳`;
+    status.classList.add("complete");
+    feedback.textContent = "نتیجه ثبت شد؛ حالا پیشنهاد شخصی‌ات را ببین.";
+    feedback.className = "diagnostic-feedback";
+    submit.disabled = true;
+    submit.textContent = "تشخیص ثبت شد";
+    retake.hidden = false;
+  };
+  document.getElementById("retake-diagnostic").onclick = () => {
+    const updated = getStudentProgress();
+    updated.tutor.diagnostic = defaultStudentProgress().tutor.diagnostic;
+    saveStudentProgress(updated);
+    initTeacher();
+    document
+      .querySelector(".diagnostic-panel")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  document.getElementById("diagnostic-question-list").onclick = (event) => {
+    const option = event.target.closest("[data-diag-option]");
+    if (!option || option.disabled) return;
+    const group = option.closest(".diagnostic-question");
+    group
+      .querySelectorAll(".diagnostic-option")
+      .forEach((button) => button.classList.remove("selected"));
+    option.classList.add("selected");
+    const feedbackNode = document.getElementById("diagnostic-feedback");
+    feedbackNode.textContent = "خوبه؛ اگر آماده‌ای، پاسخ‌ها را بررسی کن.";
+    feedbackNode.className = "diagnostic-feedback";
+  };
+}
+
+let geometryState = null;
+let geometryTool = "select";
+let geometryPendingPoints = [];
+let geometryUndoStack = [];
+let geometrySelectedPoint = null;
+let geometryDraggedPoint = null;
+let geometryDragSaved = false;
+let geoSuppressClick = false;
+const geoUnit = 100;
+const cloneData = (value) => JSON.parse(JSON.stringify(value));
+
+function setGeometryTool(tool) {
+  geometryTool = tool;
+  geometryPendingPoints = [];
+  document
+    .querySelectorAll("[data-geo-tool]")
+    .forEach((button) => button.classList.toggle("active", button.dataset.geoTool === tool));
+  const hints = {
+    select: "نقطه‌ها را بکش تا اندازه‌ها تغییر کنند.",
+    point: "روی صفحه کلیک کن تا نقطه‌ای بسازی.",
+    segment: "دو نقطه را انتخاب کن تا پاره‌خط ساخته شود.",
+    circle: "مرکز و سپس نقطه‌ای روی محیط دایره را انتخاب کن.",
+    triangle: "سه نقطه را انتخاب کن تا مثلث ساخته شود.",
+  };
+  const hint = document.getElementById("geo-tool-hint");
+  if (hint) hint.textContent = hints[tool] || "";
+}
+
+function saveGeometryUndo() {
+  if (!geometryState) return;
+  geometryUndoStack.push(cloneData(geometryState));
+  if (geometryUndoStack.length > 30) geometryUndoStack.shift();
+  const undo = document.getElementById("geo-undo");
+  if (undo) undo.disabled = geometryUndoStack.length === 0;
+}
+
+function saveGeometryProgress() {
+  const progress = getStudentProgress();
+  progress.geometry = cloneData(geometryState);
+  saveStudentProgress(progress);
+}
+
+function geoPoint(id) {
+  return geometryState?.points.find((point) => point.id === id);
+}
+function geoDistance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+function geometryCoordinate(event) {
+  const canvas = document.getElementById("geometry-canvas");
+  const rect = canvas.getBoundingClientRect();
+  const width = rect.width || 800;
+  const height = rect.height || 500;
+  const rawX = ((event.clientX - rect.left) / width) * 800;
+  const rawY = ((event.clientY - rect.top) / height) * 500;
+  return {
+    x: Math.max(20, Math.min(780, Math.round(rawX / 20) * 20)),
+    y: Math.max(20, Math.min(480, Math.round(rawY / 20) * 20)),
+  };
+}
+
+function nextGeometryLabel() {
+  const used = new Set(geometryState.points.map((point) => point.id));
+  for (let i = 0; i < 26; i++) {
+    const label = String.fromCharCode(65 + i);
+    if (!used.has(label)) return label;
+  }
+  return `P${geometryState.points.length + 1}`;
+}
+
+function addGeometryPoint(position) {
+  saveGeometryUndo();
+  const point = { id: nextGeometryLabel(), x: position.x, y: position.y };
+  geometryState.points.push(point);
+  geometrySelectedPoint = point.id;
+  renderGeometryBoard();
+  saveGeometryProgress();
+  return point.id;
+}
+
+function geometryObjectCount() {
+  const state = geometryState;
+  const pieces = [];
+  if (state.points.length) pieces.push(`${faNum(state.points.length)} نقطه`);
+  if (state.polygons.length) pieces.push(`${faNum(state.polygons.length)} چندضلعی`);
+  if (state.segments.length) pieces.push(`${faNum(state.segments.length)} پاره‌خط`);
+  if (state.circles.length) pieces.push(`${faNum(state.circles.length)} دایره`);
+  return pieces.join(" · ") || "صفحه خالی است";
+}
+
+function renderGeometryBoard() {
+  const drawing = document.getElementById("geo-drawing");
+  const pointLayer = document.getElementById("geo-point-layer");
+  if (!drawing || !pointLayer || !geometryState) return;
+  let markup = "";
+  geometryState.polygons.forEach((polygon, index) => {
+    const points = polygon.points.map((id) => geoPoint(id)).filter(Boolean);
+    if (points.length >= 3)
+      markup += `<polygon class="geo-polygon ${geometryState.activeObject?.type === "polygon" && geometryState.activeObject.index === index ? "active-object" : ""}" points="${points.map((point) => `${point.x},${point.y}`).join(" ")}"/>`;
+  });
+  geometryState.segments.forEach((segment, index) => {
+    const a = geoPoint(segment.a),
+      b = geoPoint(segment.b);
+    if (a && b)
+      markup += `<line class="geo-segment ${geometryState.activeObject?.type === "segment" && geometryState.activeObject.index === index ? "active-object" : ""}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
+  });
+  geometryState.circles.forEach((circle, index) => {
+    const center = geoPoint(circle.center),
+      rim = geoPoint(circle.rim);
+    if (center && rim)
+      markup += `<circle class="geo-circle ${geometryState.activeObject?.type === "circle" && geometryState.activeObject.index === index ? "active-object" : ""}" cx="${center.x}" cy="${center.y}" r="${Math.max(2, geoDistance(center, rim))}"/>`;
+  });
+  drawing.innerHTML = markup;
+  pointLayer.innerHTML = geometryState.points
+    .map(
+      (point) =>
+        `<g class="geo-point-group ${geometrySelectedPoint === point.id ? "selected" : ""}" data-point-id="${escapeHtml(point.id)}" role="button" tabindex="0" aria-label="نقطهٔ ${escapeHtml(point.id)}، جابه‌جایی با کلیدهای جهت‌نما"><circle cx="${point.x}" cy="${point.y}" r="${geometrySelectedPoint === point.id ? 8 : 6}"/><text x="${point.x + 10}" y="${point.y - 10}">${escapeHtml(point.id)}</text></g>`,
+    )
+    .join("");
+  renderGeometryInspector();
+  const count = document.getElementById("geo-object-count");
+  if (count) count.textContent = geometryObjectCount();
+  const undo = document.getElementById("geo-undo");
+  if (undo) undo.disabled = geometryUndoStack.length === 0;
+}
+
+function renderGeometryInspector() {
+  const state = geometryState;
+  const shapeName = document.getElementById("geo-shape-name");
+  const boardTitle = document.getElementById("geo-board-title");
+  if (!state) return;
+  const active = state.activeObject || {
+    type: state.polygons.length ? "polygon" : state.circles.length ? "circle" : "segment",
+    index: 0,
+  };
+  let name = "بدون شکل",
+    area = "—",
+    perimeter = "—",
+    sides = "—";
+  if (active.type === "polygon" && state.polygons[active.index]) {
+    const ids = state.polygons[active.index].points;
+    const points = ids.map(geoPoint).filter(Boolean);
+    name = `${points.length === 3 ? "مثلث" : "چندضلعی"} ${ids.join("")}`;
+    if (points.length >= 3) {
+      const lengths = points.map(
+        (point, index) => geoDistance(point, points[(index + 1) % points.length]) / geoUnit,
+      );
+      const signedArea =
+        points.reduce(
+          (sum, point, index) =>
+            sum +
+            point.x * points[(index + 1) % points.length].y -
+            points[(index + 1) % points.length].x * point.y,
+          0,
+        ) / 2;
+      area = `${faNum(Math.abs(signedArea) / (geoUnit * geoUnit), 2)} واحد²`;
+      perimeter = `${faNum(
+        lengths.reduce((sum, length) => sum + length, 0),
+        2,
+      )} واحد`;
+      sides = lengths.map((length) => faNum(length, 1)).join(" · ");
+    }
+  } else if (active.type === "circle" && state.circles[active.index]) {
+    const circle = state.circles[active.index],
+      center = geoPoint(circle.center),
+      rim = geoPoint(circle.rim);
+    if (center && rim) {
+      const radius = geoDistance(center, rim) / geoUnit;
+      name = `دایره با مرکز ${circle.center}`;
+      area = `${faNum(Math.PI * radius * radius, 2)} واحد²`;
+      perimeter = `${faNum(2 * Math.PI * radius, 2)} واحد`;
+      sides = `شعاع: ${faNum(radius, 1)} واحد`;
+    }
+  } else if (active.type === "segment" && state.segments[active.index]) {
+    const segment = state.segments[active.index],
+      a = geoPoint(segment.a),
+      b = geoPoint(segment.b);
+    if (a && b) {
+      name = `پاره‌خط ${segment.a}${segment.b}`;
+      perimeter = `${faNum(geoDistance(a, b) / geoUnit, 2)} واحد`;
+      sides = "۱ پاره‌خط";
+      area = "—";
+    }
+  } else if (state.polygons.length) {
+    state.activeObject = { type: "polygon", index: state.polygons.length - 1 };
+    return renderGeometryInspector();
+  } else if (state.circles.length) {
+    state.activeObject = { type: "circle", index: state.circles.length - 1 };
+    return renderGeometryInspector();
+  } else if (state.segments.length) {
+    state.activeObject = { type: "segment", index: state.segments.length - 1 };
+    return renderGeometryInspector();
+  }
+  if (shapeName) shapeName.textContent = name;
+  if (boardTitle) boardTitle.textContent = name;
+  document.getElementById("geo-area").textContent = area;
+  document.getElementById("geo-perimeter").textContent = perimeter;
+  document.getElementById("geo-sides").textContent = sides;
+  const point = state.points.find((item) => item.id === geometrySelectedPoint);
+  document.getElementById("geo-selected-name").textContent = point
+    ? `نقطهٔ ${point.id}`
+    : "هیچ‌کدام";
+  document.getElementById("geo-x").textContent = point ? faNum(point.x / geoUnit, 1) : "—";
+  document.getElementById("geo-y").textContent = point ? faNum((500 - point.y) / geoUnit, 1) : "—";
+  document.getElementById("geo-delete-point").disabled = !point;
+}
+
+function persistNewGeometryObject(type, object) {
+  saveGeometryUndo();
+  geometryState[type].push(object);
+  geometryState.activeObject = {
+    type: type === "polygons" ? "polygon" : type === "circles" ? "circle" : "segment",
+    index: geometryState[type].length - 1,
+  };
+  geometryPendingPoints = [];
+  renderGeometryBoard();
+  saveGeometryProgress();
+}
+
+function handleGeometryCanvasClick(event) {
+  if (!geometryState || geometryDraggedPoint) return;
+  if (geoSuppressClick) {
+    geoSuppressClick = false;
+    return;
+  }
+  const targetPoint = event.target.closest("[data-point-id]")?.dataset.pointId || null;
+  const position = geometryCoordinate(event);
+  if (geometryTool === "select") {
+    geometrySelectedPoint = targetPoint;
+    renderGeometryBoard();
+    return;
+  }
+  if (geometryTool === "point") {
+    if (!targetPoint) addGeometryPoint(position);
+    else {
+      geometrySelectedPoint = targetPoint;
+      renderGeometryBoard();
+    }
+    return;
+  }
+  let pointId = targetPoint;
+  if (!pointId) pointId = addGeometryPoint(position);
+  else {
+    geometrySelectedPoint = pointId;
+    renderGeometryBoard();
+  }
+  if (geometryTool === "segment") {
+    if (!geometryPendingPoints.length) {
+      geometryPendingPoints = [pointId];
+      document.getElementById("geo-tool-hint").textContent =
+        `نقطهٔ ${pointId} انتخاب شد؛ نقطهٔ دوم را بزن.`;
+    } else if (geometryPendingPoints[0] !== pointId)
+      persistNewGeometryObject("segments", { a: geometryPendingPoints[0], b: pointId });
+  } else if (geometryTool === "circle") {
+    if (!geometryPendingPoints.length) {
+      geometryPendingPoints = [pointId];
+      document.getElementById("geo-tool-hint").textContent =
+        `مرکز ${pointId} انتخاب شد؛ نقطه‌ای روی محیط را بزن.`;
+    } else if (geometryPendingPoints[0] !== pointId)
+      persistNewGeometryObject("circles", { center: geometryPendingPoints[0], rim: pointId });
+  } else if (geometryTool === "triangle") {
+    if (!geometryPendingPoints.includes(pointId)) geometryPendingPoints.push(pointId);
+    document.getElementById("geo-tool-hint").textContent =
+      `${faNum(geometryPendingPoints.length)} از ۳ نقطه انتخاب شد.`;
+    if (geometryPendingPoints.length === 3)
+      persistNewGeometryObject("polygons", { points: [...geometryPendingPoints] });
+  }
+}
+
+function initGeometryBoard() {
+  const canvas = document.getElementById("geometry-canvas");
+  if (!canvas) return;
+  const progress = getStudentProgress();
+  geometryState = cloneData(progress.geometry || defaultGeometryState());
+  if (!geometryState.activeObject) geometryState.activeObject = { type: "polygon", index: 0 };
+  geometryUndoStack = [];
+  geometryPendingPoints = [];
+  geometrySelectedPoint = null;
+  geometryDraggedPoint = null;
+  geometryDragSaved = false;
+  geoSuppressClick = false;
+  setGeometryTool("select");
+  renderGeometryBoard();
+  document
+    .querySelectorAll("[data-geo-tool]")
+    .forEach((button) => (button.onclick = () => setGeometryTool(button.dataset.geoTool)));
+  canvas.onclick = handleGeometryCanvasClick;
+  canvas.onpointerdown = (event) => {
+    const point = event.target.closest("[data-point-id]");
+    if (geometryTool !== "select" || !point) return;
+    geometrySelectedPoint = point.dataset.pointId;
+    geometryDraggedPoint = geometrySelectedPoint;
+    geometryDragSaved = false;
+    geoSuppressClick = false;
+    try {
+      canvas.setPointerCapture(event.pointerId);
+    } catch (_) {
+      /* Pointer capture is optional. */
+    }
+    renderGeometryBoard();
+  };
+  canvas.onpointermove = (event) => {
+    if (!geometryDraggedPoint) return;
+    const point = geoPoint(geometryDraggedPoint);
+    if (!point) return;
+    const position = geometryCoordinate(event);
+    if (point.x === position.x && point.y === position.y) return;
+    geoSuppressClick = true;
+    if (!geometryDragSaved) {
+      saveGeometryUndo();
+      geometryDragSaved = true;
+    }
+    point.x = position.x;
+    point.y = position.y;
+    renderGeometryBoard();
+  };
+  const finishDrag = () => {
+    if (geometryDraggedPoint) {
+      geometryDraggedPoint = null;
+      if (geometryDragSaved) saveGeometryProgress();
+      geometryDragSaved = false;
+    }
+  };
+  canvas.onpointerup = finishDrag;
+  canvas.onpointercancel = finishDrag;
+  document.getElementById("geo-undo").onclick = () => {
+    const previous = geometryUndoStack.pop();
+    if (previous) {
+      geometryState = previous;
+      geometrySelectedPoint = null;
+      geometryPendingPoints = [];
+      renderGeometryBoard();
+      saveGeometryProgress();
+    }
+  };
+  document.getElementById("geo-reset").onclick = () => {
+    saveGeometryUndo();
+    geometryState = defaultGeometryState();
+    geometryState.activeObject = { type: "polygon", index: 0 };
+    geometrySelectedPoint = null;
+    geometryPendingPoints = [];
+    renderGeometryBoard();
+    saveGeometryProgress();
+  };
+  document.getElementById("geo-clear").onclick = () => {
+    saveGeometryUndo();
+    geometryState = { points: [], polygons: [], segments: [], circles: [], activeObject: null };
+    geometrySelectedPoint = null;
+    geometryPendingPoints = [];
+    renderGeometryBoard();
+    saveGeometryProgress();
+  };
+  document.getElementById("geo-delete-point").onclick = () => {
+    if (!geometrySelectedPoint) return;
+    saveGeometryUndo();
+    const id = geometrySelectedPoint;
+    geometryState.points = geometryState.points.filter((point) => point.id !== id);
+    geometryState.polygons = geometryState.polygons.filter((shape) => !shape.points.includes(id));
+    geometryState.segments = geometryState.segments.filter(
+      (segment) => segment.a !== id && segment.b !== id,
+    );
+    geometryState.circles = geometryState.circles.filter(
+      (circle) => circle.center !== id && circle.rim !== id,
+    );
+    geometrySelectedPoint = null;
+    geometryPendingPoints = [];
+    geometryState.activeObject = null;
+    renderGeometryBoard();
+    saveGeometryProgress();
+  };
+  canvas.onkeydown = (event) => {
+    const pointId =
+      event.target.closest("[data-point-id]")?.dataset.pointId || geometrySelectedPoint;
+    if (event.key === "Delete" && geometrySelectedPoint) {
+      document.getElementById("geo-delete-point").click();
+      return;
+    }
+    const shifts = {
+      ArrowLeft: [-20, 0],
+      ArrowRight: [20, 0],
+      ArrowUp: [0, -20],
+      ArrowDown: [0, 20],
+    };
+    if (pointId && shifts[event.key]) {
+      event.preventDefault();
+      saveGeometryUndo();
+      const point = geoPoint(pointId);
+      const [dx, dy] = shifts[event.key];
+      point.x = Math.max(20, Math.min(780, point.x + dx));
+      point.y = Math.max(20, Math.min(480, point.y + dy));
+      geometrySelectedPoint = pointId;
+      renderGeometryBoard();
+      saveGeometryProgress();
+    }
+  };
+}
+
+let currentGeneratedQuestion = null;
+let selectedGeneratedAnswer = null;
+let generatedQuestionAttempts = 0;
+let generatedQuestionHintIndex = 0;
+let generatedQuestionAnswered = false;
+
+const questionTopicNames = Object.fromEntries(
+  MadarQuestionEngine.topics.map((topic) => [topic.id, topic.shortTitle]),
+);
+
+const probabilityQuestionVariants = [
+  {
+    text: "در پرتاب یک تاس سالم، احتمال آمدن عدد اول چقدر است؟",
+    n: 3,
+    d: 6,
+    reason: "سه عدد اولِ ۲، ۳ و ۵ از شش وجه تاس هستند.",
+  },
+  {
+    text: "در پرتاب یک تاس سالم، احتمال آمدن عددی بزرگ‌تر از ۴ چقدر است؟",
+    n: 2,
+    d: 6,
+    reason: "دو حالت مطلوب، ۵ و ۶، از شش وجه تاس داریم.",
+  },
+  {
+    text: "در پرتاب یک تاس سالم، احتمال نیامدن عدد ۱ چقدر است؟",
+    n: 5,
+    d: 6,
+    reason: "پنج وجه از شش وجه، عددی غیر از ۱ دارند.",
+  },
+  {
+    text: "در پرتاب یک تاس سالم، احتمال آمدن عدد زوج چقدر است؟",
+    n: 3,
+    d: 6,
+    reason: "سه حالت مطلوب، ۲ و ۴ و ۶، از شش حالت هم‌شانس داریم.",
+  },
+  {
+    text: "در پرتاب یک سکهٔ سالم، احتمال آمدن شیر چقدر است؟",
+    n: 1,
+    d: 2,
+    reason: "یک حالت مطلوب از دو حالت هم‌شانس داریم.",
+  },
+  {
+    text: "در پرتاب یک تاس سالم، احتمال آمدن عدد حداکثر ۲ چقدر است؟",
+    n: 2,
+    d: 6,
+    reason: "دو حالت مطلوب، ۱ و ۲، از شش وجه تاس داریم.",
+  },
+];
+
+function greatestCommonDivisor(a, b) {
+  return b ? greatestCommonDivisor(b, a % b) : Math.abs(a);
+}
+function reducedFraction(n, d) {
+  const gcd = greatestCommonDivisor(n, d) || 1;
+  return `${n / gcd}/${d / gcd}`;
+}
+function shuffleArray(values) {
+  return [...values].sort(() => Math.random() - 0.5);
+}
+
+function resolveQuestionTopic(choice, progress) {
+  if (choice !== "auto") return choice;
+  const topic = MadarQuestionEngine.recommendTopic(progress.questionStudio.topics || {});
+  if (progress.tutor.diagnostic.done && progress.questionStudio.generated === 0) {
+    if (progress.tutor.diagnostic.score === 3) return "similarity";
+    if (progress.tutor.diagnostic.score <= 1) return "probability";
+  }
+  return topic;
+}
+
+function resolveQuestionDifficulty(choice, progress) {
+  if (choice !== "adaptive") return choice;
+  const diagnostic = progress.tutor.diagnostic;
+  if (diagnostic.done && diagnostic.score <= 1) return "easy";
+  if (progress.questionStudio.answered >= 3) {
+    const accuracy = progress.questionStudio.correct / progress.questionStudio.answered;
+    if (accuracy < 0.55) return "easy";
+    if (accuracy >= 0.85) return "challenge";
+  }
+  if (diagnostic.done && diagnostic.score === 3) return "challenge";
+  return "standard";
+}
+
+function numericOptions(correct, distractors) {
+  const values = [Number(correct)];
+  [
+    ...distractors,
+    Number(correct) + 2,
+    Number(correct) - 2,
+    Number(correct) + 3,
+    Number(correct) - 3,
+  ].forEach((value) => {
+    if (Number.isFinite(value) && !values.includes(value) && values.length < 4) values.push(value);
+  });
+  return shuffleArray(values).map((value) => ({ value: String(value), label: faNum(value) }));
+}
+
+function createGeneratedQuestion(topic, difficulty) {
+  return MadarQuestionEngine.generate(topic, difficulty);
+}
+
+function renderQuestionStudioStats() {
+  const stats = getStudentProgress().questionStudio;
+  document.getElementById("qs-stat-generated").textContent = faNum(stats.generated);
+  document.getElementById("qs-stat-answered").textContent = faNum(stats.answered);
+  document.getElementById("qs-stat-correct").textContent = faNum(stats.correct);
+  const note = document.getElementById("qs-performance-note");
+  if (stats.answered === 0) note.textContent = "با هر پاسخ، سطح پیشنهادی دقیق‌تر می‌شود.";
+  else {
+    const accuracy = stats.correct / stats.answered;
+    note.textContent =
+      accuracy < 0.55
+        ? "پیشنهاد بعدی: مرور آسان‌تر و راهنمایی بیشتر."
+        : accuracy >= 0.85
+          ? "عملکرد عالی؛ آمادهٔ سؤال چالشی‌تری."
+          : "پیشنهاد بعدی: تمرین هم‌سطح برای تثبیت.";
+  }
+}
+
+function setQuestionAdaptiveMessage() {
+  const progress = getStudentProgress();
+  const topic = resolveQuestionTopic(document.getElementById("qs-topic").value, progress);
+  const difficulty = resolveQuestionDifficulty(
+    document.getElementById("qs-difficulty").value,
+    progress,
+  );
+  document.getElementById("qs-adaptive-message").textContent =
+    `${questionTopicNames[topic]} · سطح ${difficulty === "easy" ? "آسان" : difficulty === "challenge" ? "چالشی" : "معمولی"}، بر اساس سابقهٔ همین پروفایل.`;
+}
+
+function renderGeneratedQuestion(question) {
+  document.getElementById("qs-topic-tag").textContent = questionTopicNames[question.topic];
+  document.getElementById("qs-difficulty-tag").textContent =
+    question.difficulty === "easy"
+      ? "آسان"
+      : question.difficulty === "challenge"
+        ? "چالشی"
+        : "معمولی";
+  const progress = getStudentProgress().questionStudio;
+  document.getElementById("qs-question-number").textContent = `سؤال ${faNum(progress.generated)}`;
+  document.getElementById("qs-question-content").innerHTML =
+    `<h2>${question.prompt}</h2><p>${question.context}</p>`;
+  document.getElementById("qs-options").innerHTML = question.options
+    .map(
+      (option) =>
+        `<button type="button" class="generated-option" data-question-answer="${escapeHtml(option.value)}">${escapeHtml(option.label)}</button>`,
+    )
+    .join("");
+  document.getElementById("qs-feedback").textContent = "";
+  document.getElementById("qs-feedback").className = "generated-feedback";
+  document.getElementById("qs-solution").hidden = true;
+  document.getElementById("qs-solution").innerHTML = "";
+  document.getElementById("qs-check-button").disabled = true;
+  document.getElementById("qs-check-button").hidden = false;
+  document.getElementById("qs-next-button").hidden = true;
+  document.getElementById("qs-hint-button").disabled = false;
+  document.getElementById("qs-hint-button").innerHTML = "راهنمایی مرحله‌ای <span>↓</span>";
+  generatedQuestionHintIndex = 0;
+  generatedQuestionAttempts = 0;
+  generatedQuestionAnswered = false;
+  selectedGeneratedAnswer = null;
+  document.getElementById("qs-options").onclick = (event) => {
+    const option = event.target.closest("[data-question-answer]");
+    if (!option || option.disabled) return;
+    document
+      .querySelectorAll(".generated-option")
+      .forEach((button) => button.classList.remove("selected"));
+    option.classList.add("selected");
+    selectedGeneratedAnswer = option.dataset.questionAnswer;
+    document.getElementById("qs-check-button").disabled = false;
+  };
+}
+
+function generateStudioQuestion() {
+  const progress = getStudentProgress();
+  const topic = resolveQuestionTopic(document.getElementById("qs-topic").value, progress);
+  const difficulty = resolveQuestionDifficulty(
+    document.getElementById("qs-difficulty").value,
+    progress,
+  );
+  currentGeneratedQuestion = createGeneratedQuestion(topic, difficulty);
+  progress.questionStudio.generated += 1;
+  progress.questionStudio.topics[topic] ||= { generated: 0, answered: 0, correct: 0 };
+  progress.questionStudio.topics[topic].generated += 1;
+  saveStudentProgress(progress);
+  renderGeneratedQuestion(currentGeneratedQuestion);
+  renderQuestionStudioStats();
+  setQuestionAdaptiveMessage();
+}
+
+function checkGeneratedAnswer() {
+  if (!currentGeneratedQuestion || !selectedGeneratedAnswer || generatedQuestionAnswered) return;
+  const feedback = document.getElementById("qs-feedback");
+  const correct = MadarQuestionEngine.isCorrect(currentGeneratedQuestion, selectedGeneratedAnswer);
+  if (!correct && generatedQuestionAttempts === 0) {
+    generatedQuestionAttempts++;
+    feedback.textContent = "هنوز درست نیست؛ یک راهنمایی بگیر و دوباره تلاش کن.";
+    feedback.className = "generated-feedback retry";
+    [...document.querySelectorAll(".generated-option")]
+      .find((button) => button.dataset.questionAnswer === selectedGeneratedAnswer)
+      ?.classList.add("incorrect");
+    selectedGeneratedAnswer = null;
+    document.querySelectorAll(".generated-option").forEach((button) => {
+      button.classList.remove("selected", "incorrect");
+    });
+    document.getElementById("qs-check-button").disabled = true;
+    return;
+  }
+  generatedQuestionAnswered = true;
+  const progress = getStudentProgress();
+  progress.questionStudio.answered += 1;
+  const topicStats = (progress.questionStudio.topics[currentGeneratedQuestion.topic] ||= {
+    generated: 0,
+    answered: 0,
+    correct: 0,
+  });
+  topicStats.answered += 1;
+  if (correct) {
+    progress.questionStudio.correct += 1;
+    topicStats.correct += 1;
+  }
+  saveStudentProgress(progress);
+  const correctOption = [...document.querySelectorAll(".generated-option")].find(
+    (button) => button.dataset.questionAnswer === currentGeneratedQuestion.answer,
+  );
+  correctOption?.classList.add("correct");
+  document.querySelectorAll(".generated-option").forEach((button) => (button.disabled = true));
+  feedback.textContent = correct
+    ? "آفرین، پاسخ درست است!"
+    : "پاسخ درست را بررسی کن؛ مرحله‌به‌مرحله حلش می‌کنیم.";
+  feedback.className = `generated-feedback ${correct ? "correct-feedback" : "wrong-feedback"}`;
+  const solution = document.getElementById("qs-solution");
+  solution.hidden = false;
+  solution.innerHTML = `<strong>راه‌حل وارسی‌شده</strong><ol>${currentGeneratedQuestion.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>`;
+  document.getElementById("qs-check-button").hidden = true;
+  document.getElementById("qs-next-button").hidden = false;
+  document.getElementById("qs-hint-button").disabled = true;
+  renderQuestionStudioStats();
+  setQuestionAdaptiveMessage();
+}
+
+function syncTopicAtlasSelection() {
+  const selectedTopic = document.getElementById("qs-topic")?.value;
+  document.querySelectorAll("[data-atlas-topic]").forEach((card) => {
+    const selected = selectedTopic === card.dataset.atlasTopic;
+    card.classList.toggle("selected", selected);
+    card.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function initQuestionStudio() {
+  const topic = document.getElementById("qs-topic");
+  if (!topic) return;
+  topic.addEventListener("change", () => {
+    setQuestionAdaptiveMessage();
+    syncTopicAtlasSelection();
+  });
+  document.getElementById("qs-topic-atlas")?.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-atlas-topic]");
+    if (!card) return;
+    topic.value = card.dataset.atlasTopic;
+    syncTopicAtlasSelection();
+    generateStudioQuestion();
+    document
+      .getElementById("qs-question-content")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  document.getElementById("qs-difficulty").addEventListener("change", setQuestionAdaptiveMessage);
+  document.getElementById("qs-generate").addEventListener("click", generateStudioQuestion);
+  document.getElementById("qs-check-button").addEventListener("click", checkGeneratedAnswer);
+  document.getElementById("qs-next-button").addEventListener("click", generateStudioQuestion);
+  document.getElementById("qs-hint-button").addEventListener("click", () => {
+    if (!currentGeneratedQuestion || generatedQuestionAnswered) return;
+    const feedback = document.getElementById("qs-feedback");
+    const hint =
+      currentGeneratedQuestion.hints[
+        Math.min(generatedQuestionHintIndex, currentGeneratedQuestion.hints.length - 1)
+      ];
+    feedback.textContent = `راهنمایی ${faNum(Math.min(generatedQuestionHintIndex + 1, currentGeneratedQuestion.hints.length))}: ${hint}`;
+    feedback.className = "generated-feedback hint-feedback";
+    generatedQuestionHintIndex++;
+    if (generatedQuestionHintIndex >= currentGeneratedQuestion.hints.length)
+      document.getElementById("qs-hint-button").innerHTML = "همهٔ راهنمایی‌ها نمایش داده شد";
+  });
+  const topicsMini = document.getElementById("qs-topics-mini");
+  if (topicsMini)
+    topicsMini.innerHTML = `<small>موضوع‌های قابل‌تمرین · ${faNum(MadarQuestionEngine.topics.length)} مبحث</small>${MadarQuestionEngine.topics.map((item) => `<span>${escapeHtml(item.shortTitle)}</span>`).join("")}`;
+  renderQuestionStudioStats();
+  setQuestionAdaptiveMessage();
+  syncTopicAtlasSelection();
+  generateStudioQuestion();
+}
+
+function initProfileControls() {
+  const form = document.getElementById("create-profile-form");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = document.getElementById("new-profile-name");
+    input.setCustomValidity("");
+    createLocalProfile(input.value, selectedAvatar);
+    if (!document.getElementById("profile-modal").hidden) input.focus();
+    else {
+      form.reset();
+      selectedAvatar = "✦";
+      document
+        .querySelectorAll(".avatar-choice")
+        .forEach((button, index) => button.classList.toggle("selected", index === 0));
+    }
+  });
+  document
+    .getElementById("new-profile-name")
+    .addEventListener("input", (event) => event.target.setCustomValidity(""));
+  document.querySelectorAll(".avatar-choice").forEach((button) =>
+    button.addEventListener("click", () => {
+      selectedAvatar = button.dataset.avatarValue;
+      document
+        .querySelectorAll(".avatar-choice")
+        .forEach((item) => item.classList.toggle("selected", item === button));
+    }),
+  );
+  document.addEventListener("click", (event) => {
+    const profile = event.target.closest("[data-profile-id]");
+    if (profile) {
+      switchProfile(profile.dataset.profileId);
+      return;
+    }
+    const remove = event.target.closest("[data-delete-profile]");
+    if (remove) {
+      deleteLocalProfile(remove.dataset.deleteProfile);
+      return;
+    }
+    if (event.target.closest("[data-close-profile]") || event.target.id === "profile-modal")
+      closeProfileModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeProfileModal();
+  });
+}
+
+function card(icon, title, description, badge, action) {
+  return `<article class="generic-card"><span class="feature-badge">${badge}</span><div class="card-icon">${icon}</div><h3>${title}</h3><p>${description}</p><button data-action="${action}">جزئیات بیشتر</button></article>`;
+}
+
+function getEventConfig(experiment, eventId) {
+  return (
+    probabilityEvents[experiment].find((item) => item.id === eventId) ||
+    probabilityEvents[experiment][0]
+  );
+}
+
+function renderEventChoices() {
+  const experimentNode = document.getElementById("prob-experiment");
+  const eventNode = document.getElementById("prob-event");
+  if (!experimentNode || !eventNode) return;
+  const experiment = experimentNode.value;
+  eventNode.innerHTML = probabilityEvents[experiment]
+    .map((item) => `<option value="${item.id}">${item.label}</option>`)
+    .join("");
+  renderTheory();
+}
+
+function renderTheory() {
+  const experimentNode = document.getElementById("prob-experiment");
+  const eventNode = document.getElementById("prob-event");
+  if (!experimentNode || !eventNode) return;
+  const experiment = experimentNode.value;
+  const event = getEventConfig(experiment, eventNode.value);
+  const fraction = document.getElementById("prob-theory-fraction");
+  const percent = document.getElementById("prob-theory-percent");
+  const reason = document.getElementById("prob-theory-reason");
+  const title = document.getElementById("sim-event-title");
+  const theoryBar = document.getElementById("theory-bar");
+  const theoryLabel = document.getElementById("theory-label");
+  if (fraction) fraction.textContent = `${faNum(event.numerator)}/${faNum(event.denominator)}`;
+  if (percent) percent.textContent = probabilityPercent(event.numerator, event.denominator);
+  if (reason) reason.textContent = event.reason;
+  if (title) title.textContent = event.label;
+  if (theoryBar) theoryBar.style.width = `${(event.numerator / event.denominator) * 100}%`;
+  if (theoryLabel) theoryLabel.textContent = probabilityPercent(event.numerator, event.denominator);
+  resetCurrentSimulation(false);
+}
+
+function updateProbabilityStats() {
+  const data = getStudentProgress().probability;
+  const experiments = document.getElementById("prob-exp-count");
+  const trials = document.getElementById("prob-trial-count");
+  const correct = document.getElementById("prob-correct-count");
+  const pctNode = document.getElementById("prob-progress-percent");
+  const fill = document.getElementById("prob-progress-fill");
+  if (!experiments) return;
+  const pct =
+    (data.simulationDone ? 34 : 0) + (data.quizDone ? 33 : 0) + (data.correct > 0 ? 33 : 0);
+  experiments.textContent = faNum(data.experiments);
+  trials.textContent = faNum(data.trials);
+  correct.innerHTML = `${faNum(data.correct)} <i>/ ${faNum(data.answered)}</i>`;
+  pctNode.textContent = `${faNum(pct)}٪`;
+  fill.style.width = `${pct}%`;
+  const journeySim = document.getElementById("journey-sim");
+  const journeyQuiz = document.getElementById("journey-quiz");
+  const journeyLabel = document.getElementById("journey-progress-label");
+  const journeyFill = document.getElementById("journey-bar-fill");
+  const journeyMessage = document.getElementById("journey-message");
+  const completeSteps = 1 + (data.simulationDone ? 1 : 0) + (data.quizDone ? 1 : 0);
+  if (data.simulationDone) journeySim?.classList.add("complete");
+  if (data.quizDone) journeyQuiz?.classList.add("complete");
+  journeyLabel.textContent = `${faNum(completeSteps)} از ۳`;
+  journeyFill.style.width = `${(completeSteps / 3) * 100}%`;
+  journeyMessage.textContent =
+    completeSteps === 3
+      ? "آفرین؛ این مسیر را کامل کردی!"
+      : data.simulationDone
+        ? "حالا یک سؤال کوتاه را حل کن."
+        : "برای شروع، آزمایش را اجرا کن.";
+}
+
+let latestProbabilityRun = null;
+function resetCurrentSimulation(clearInsight = true) {
+  latestProbabilityRun = null;
+  const successCount = document.getElementById("sim-success-count");
+  const failureCount = document.getElementById("sim-failure-count");
+  const observedBar = document.getElementById("observed-bar");
+  const observedLabel = document.getElementById("observed-label");
+  const sampleSize = document.getElementById("sim-sample-size");
+  const recent = document.getElementById("recent-outcomes");
+  const insight = document.getElementById("sim-insight");
+  if (!successCount) return;
+  successCount.textContent = "۰";
+  failureCount.textContent = "۰";
+  observedBar.style.width = "0%";
+  observedLabel.textContent = "—";
+  sampleSize.textContent = "هنوز آزمایشی اجرا نشده";
+  recent.innerHTML = '<span class="outcome-empty">بعد از اجرا اینجا می‌آیند</span>';
+  if (clearInsight)
+    insight.innerHTML =
+      "<span>✧</span> پیش از اجرا، حدس بزن نتیجهٔ واقعی به پیش‌بینی نزدیک می‌شود یا نه.";
+}
+
+function runProbabilitySimulation() {
+  const experiment = document.getElementById("prob-experiment").value;
+  const event = getEventConfig(experiment, document.getElementById("prob-event").value);
+  const count = Number(document.getElementById("prob-trials").value);
+  let successes = 0;
+  const outcomes = [];
+  for (let i = 0; i < count; i++) {
+    const result =
+      experiment === "coin" ? Math.floor(Math.random() * 2) : Math.floor(Math.random() * 6) + 1;
+    const isSuccess = event.favorable.includes(result);
+    if (isSuccess) successes++;
+    outcomes.push({ result, isSuccess });
+  }
+  const ratio = successes / count;
+  latestProbabilityRun = { count, successes, ratio, outcomes, experiment, event };
+  document.getElementById("sim-success-count").textContent = faNum(successes);
+  document.getElementById("sim-failure-count").textContent = faNum(count - successes);
+  document.getElementById("sim-sample-size").textContent = `${faNum(count)} بار آزمایش شد`;
+  document.getElementById("observed-bar").style.width = `${ratio * 100}%`;
+  document.getElementById("observed-label").textContent = probabilityPercent(successes, count);
+  const visible = outcomes.slice(-12);
+  document.getElementById("recent-outcomes").innerHTML = visible
+    .map((outcome) => {
+      const label =
+        experiment === "coin" ? (outcome.result === 0 ? "ش" : "خ") : faNum(outcome.result);
+      return `<span class="outcome-tile ${outcome.isSuccess ? "hit" : ""}" title="${outcome.isSuccess ? "رخداد مطلوب" : "سایر رخدادها"}">${label}</span>`;
+    })
+    .join("");
+  const theoretical = event.numerator / event.denominator;
+  const diff = Math.abs(ratio - theoretical);
+  const insight = document.getElementById("sim-insight");
+  if (count < 50)
+    insight.innerHTML = `<span>✧</span> در نمونهٔ کوچک ${faNum(count)}تایی، نوسان طبیعی است. دوباره اجرا کن و مقایسه را ادامه بده.`;
+  else if (diff < 0.06)
+    insight.innerHTML = `<span>✓</span> نتیجهٔ این بار به پیش‌بینی نظری نزدیک است؛ اجرای دیگر می‌تواند تصویر را روشن‌تر کند.`;
+  else
+    insight.innerHTML = `<span>↗</span> این بار فاصله بیشتر است. شانس در نمونه‌های محدود اثر دارد؛ آزمایش را با دفعات بیشتر تکرار کن.`;
+
+  const progress = getStudentProgress();
+  progress.probability.experiments += 1;
+  progress.probability.trials += count;
+  progress.probability.simulationDone = true;
+  saveStudentProgress(progress);
+  updateProbabilityStats();
+}
+
+const probabilityQuestionBank = [
+  {
+    key: "even",
+    prompt: "در پرتاب یک تاس سالم، احتمال آمدن عدد زوج چقدر است؟",
+    context: "عددهای زوج روی تاس را مشخص کن و آن‌ها را با کل وجه‌ها مقایسه کن.",
+    n: 1,
+    d: 2,
+    explain: "سه وجه زوج از شش وجه داریم؛ پس ۳/۶ ساده می‌شود به ۱/۲.",
+  },
+  {
+    key: "greater4",
+    prompt: "در پرتاب یک تاس سالم، احتمال آمدن عددی بزرگ‌تر از ۴ چقدر است؟",
+    context: "حالت‌های مطلوب ۵ و ۶ هستند.",
+    n: 1,
+    d: 3,
+    explain: "دو حالت مطلوب از شش حالت داریم: ۲/۶ = ۱/۳.",
+  },
+  {
+    key: "six",
+    prompt: "در پرتاب یک تاس سالم، احتمال آمدن عدد ۶ چقدر است؟",
+    context: "چند وجه از شش وجه، عدد ۶ دارند؟",
+    n: 1,
+    d: 6,
+    explain: "فقط یک وجه از شش وجه، عدد ۶ دارد؛ پس احتمال ۱/۶ است.",
+  },
+  {
+    key: "prime",
+    prompt: "در پرتاب یک تاس سالم، احتمال آمدن عدد اول چقدر است؟",
+    context: "عددهای اول روی تاس را به یاد بیاور: ۲، ۳ و ۵.",
+    n: 1,
+    d: 2,
+    explain: "سه عدد اول از شش وجه داریم: ۳/۶ = ۱/۲.",
+  },
+  {
+    key: "notOne",
+    prompt: "در پرتاب یک تاس سالم، احتمال نیامدن عدد ۱ چقدر است؟",
+    context: "از شش وجه، فقط یک وجه عدد ۱ است؛ بقیه را بشمار.",
+    n: 5,
+    d: 6,
+    explain: "پنج وجه از شش وجه عددی غیر از ۱ دارند؛ پس احتمال ۵/۶ است.",
+  },
+  {
+    key: "coin",
+    prompt: "در پرتاب یک سکهٔ سالم، احتمال آمدن شیر چقدر است؟",
+    context: "سکه دو روی هم‌شانس دارد.",
+    n: 1,
+    d: 2,
+    explain: "یک حالت مطلوب از دو حالت ممکن داریم: ۱/۲.",
+  },
+];
+let currentProbabilityQuestion = null;
+let selectedProbabilityAnswer = null;
+let probabilityQuestionAttempts = 0;
+
+function makeNewProbabilityQuestion() {
+  let candidates = probabilityQuestionBank.filter(
+    (item) => item.key !== currentProbabilityQuestion?.key,
+  );
+  currentProbabilityQuestion = candidates[Math.floor(Math.random() * candidates.length)];
+  selectedProbabilityAnswer = null;
+  probabilityQuestionAttempts = 0;
+  document.getElementById("quiz-question").textContent = currentProbabilityQuestion.prompt;
+  document.getElementById("quiz-context").textContent = currentProbabilityQuestion.context;
+  const progress = getStudentProgress().probability;
+  document.getElementById("quiz-question-number").textContent =
+    `تمرین ${faNum(progress.answered + 1)}`;
+  document.getElementById("quiz-feedback").textContent = "";
+  document.getElementById("check-prob-answer").disabled = true;
+  document.getElementById("check-prob-answer").textContent = "بررسی پاسخ";
+  const choices = ["1/6", "1/3", "1/2", "2/3", "5/6"];
+  document.getElementById("quiz-options").innerHTML = choices
+    .map((value) => {
+      const localized = value.replace(/[0-9]/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
+      return `<button class="quiz-option" type="button" data-quiz-answer="${value}">${localized}</button>`;
+    })
+    .join("");
+}
+
+function submitProbabilityAnswer() {
+  if (
+    !currentProbabilityQuestion ||
+    !selectedProbabilityAnswer ||
+    !document.getElementById("check-prob-answer")
+  )
+    return;
+  const feedback = document.getElementById("quiz-feedback");
+  const correct = `${currentProbabilityQuestion.n}/${currentProbabilityQuestion.d}`;
+  if (selectedProbabilityAnswer === correct) {
+    const progress = getStudentProgress();
+    progress.probability.answered += 1;
+    progress.probability.correct += 1;
+    progress.probability.quizDone = true;
+    saveStudentProgress(progress);
+    document.querySelectorAll(".quiz-option").forEach((button) => (button.disabled = true));
+    document.querySelector(`[data-quiz-answer="${correct}"]`)?.classList.add("correct-answer");
+    feedback.className = "quiz-feedback success-feedback";
+    feedback.textContent = `درست است! ${currentProbabilityQuestion.explain}`;
+    document.getElementById("check-prob-answer").disabled = true;
+    document.getElementById("check-prob-answer").textContent = "آفرین!";
+    updateProbabilityStats();
+    return;
+  }
+  probabilityQuestionAttempts++;
+  const selected = document.querySelector(`[data-quiz-answer="${selectedProbabilityAnswer}"]`);
+  selected?.classList.add("wrong-answer");
+  feedback.className = "quiz-feedback retry-feedback";
+  if (probabilityQuestionAttempts === 1) {
+    feedback.textContent = `هنوز نه؛ یک بار دیگر فکر کن. راهنما: ${currentProbabilityQuestion.context}`;
+    selectedProbabilityAnswer = null;
+    document.querySelectorAll(".quiz-option").forEach((button) => {
+      button.classList.remove("selected", "wrong-answer");
+      button.disabled = false;
+    });
+    document.getElementById("check-prob-answer").disabled = true;
+    document.getElementById("check-prob-answer").textContent = "تلاش دوباره";
+  } else {
+    const progress = getStudentProgress();
+    progress.probability.answered += 1;
+    progress.probability.quizDone = true;
+    saveStudentProgress(progress);
+    document.querySelectorAll(".quiz-option").forEach((button) => (button.disabled = true));
+    document.querySelector(`[data-quiz-answer="${correct}"]`)?.classList.add("correct-answer");
+    feedback.className = "quiz-feedback explained-feedback";
+    feedback.textContent = `پاسخ درست ${correct.replace(/[0-9]/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)])} است. ${currentProbabilityQuestion.explain}`;
+    document.getElementById("check-prob-answer").disabled = true;
+    document.getElementById("check-prob-answer").textContent = "پاسخ ثبت شد";
+    updateProbabilityStats();
+  }
+}
+
+function initProbabilityLab() {
+  const experiment = document.getElementById("prob-experiment");
+  if (!experiment) return;
+  experiment.addEventListener("change", renderEventChoices);
+  document.getElementById("prob-event").addEventListener("change", renderTheory);
+  document.getElementById("run-prob-sim").addEventListener("click", runProbabilitySimulation);
+  document
+    .getElementById("reset-prob-sim")
+    .addEventListener("click", () => resetCurrentSimulation());
+  document
+    .getElementById("new-prob-question")
+    .addEventListener("click", makeNewProbabilityQuestion);
+  document.getElementById("check-prob-answer").addEventListener("click", submitProbabilityAnswer);
+  document.getElementById("show-prob-hint").addEventListener("click", () => {
+    const hint = document.getElementById("prob-hint-content");
+    hint.hidden = !hint.hidden;
+    document.getElementById("show-prob-hint").innerHTML = hint.hidden
+      ? "راهنمایی <span>↓</span>"
+      : "بستن راهنما <span>↑</span>";
+  });
+  document.getElementById("quiz-options").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-quiz-answer]");
+    if (!button || button.disabled) return;
+    document.querySelectorAll(".quiz-option").forEach((item) => item.classList.remove("selected"));
+    button.classList.add("selected");
+    selectedProbabilityAnswer = button.dataset.quizAnswer;
+    document.getElementById("check-prob-answer").disabled = false;
+    document.getElementById("check-prob-answer").textContent = "بررسی پاسخ";
+  });
+  document.getElementById("quiz-options").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && event.target.matches("[data-quiz-answer]")) event.target.click();
+  });
+  renderEventChoices();
+  makeNewProbabilityQuestion();
+  updateProbabilityStats();
+}
+
+function showToast(message) {
+  toast.querySelector("p").textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+}
+
+function setView(name) {
+  const view = pageTemplates[name];
+  if (!view) return;
+  if (currentViewName === "teacher") stopTeacherAvatar();
+  if (name === "home") {
+    window.location.hash = "home";
+    window.location.reload();
+    return;
+  }
+  viewRoot.innerHTML = view();
+  currentViewName = name;
+  crumb.textContent = pageNames[name] || "فضای یادگیری";
+  document
+    .querySelectorAll(".nav-item")
+    .forEach((item) => item.classList.toggle("active", item.dataset.view === name));
+  window.location.hash = name;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (name === "probability") initProbabilityLab();
+  if (name === "teacher") initTeacher();
+  if (name === "geometry") initGeometryBoard();
+  if (name === "questions") initQuestionStudio();
+  if (name === "progress") renderProgressOverview();
+}
+
+document.querySelectorAll("[data-view]").forEach((button) =>
+  button.addEventListener("click", () => {
+    if (button.dataset.view === "home") {
+      window.location.hash = "home";
+      window.location.reload();
+    } else setView(button.dataset.view);
+  }),
+);
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("[data-view-link]");
+  if (link) return setView(link.dataset.viewLink);
+  const module = event.target.closest("[data-module]");
+  if (module) {
+    const name =
+      module.dataset.module === "geometry"
+        ? "geometry"
+        : module.dataset.module === "probability"
+          ? "probability"
+          : "labs";
+    setView(name);
+    return;
+  }
+  const action = event.target.closest("[data-action]")?.dataset.action;
+  if (!action) return;
+  if (action === "probability") {
+    setView("probability");
+    return;
+  }
+  if (action === "profile") {
+    openProfileModal(event.target.closest('[data-action="profile"]'));
+    return;
+  }
+  if (action === "start-diagnostic") {
+    document
+      .querySelector(".diagnostic-panel")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector(".diagnostic-question .diagnostic-option")?.focus();
+    return;
+  }
+  if (action === "start-personal-path") {
+    setView("probability");
+    return;
+  }
+  if (action === "open-question-studio") {
+    setView("questions");
+    return;
+  }
+  if (action === "teacher") {
+    setView("teacher");
+    return;
+  }
+  if (action === "clear-prob-progress") {
+    if (window.confirm("پیشرفت آزمایشگاه احتمال از این دستگاه پاک شود؟")) {
+      const progress = getStudentProgress();
+      progress.probability = defaultStudentProgress().probability;
+      saveStudentProgress(progress);
+      setView("probability");
+      showToast("پیشرفت این آزمایشگاه پاک شد.");
+    }
+    return;
+  }
+  const messages = {
+    "start-path": "مسیر شخصی‌سازی‌شده در مرحلهٔ بعد فعال می‌شود؛ فعلاً نقشهٔ تجربه آماده است.",
+    "tutor-chat": "معلم هوشمند در مرحلهٔ پیاده‌سازی است؛ این بخش فعلاً پیش‌نمایش رابط است.",
+    "start-mission": "مأموریت احتمال به‌زودی تعاملی می‌شود.",
+    streak: "آفرین! پیوستگی تمرین در نسخهٔ نهایی روی پروفایل محلی ثبت می‌شود.",
+    profile: "پروفایل فعلی نمایشی است؛ حساب محلی در مرحلهٔ بعد ساخته می‌شود.",
+    notifications: "فعلاً اعلان تازه‌ای نداری.",
+    tip: "نکتهٔ امروز: قبل از محاسبه، همهٔ حالت‌های ممکن را مشخص کن.",
+    week: "نمایش هفتگی در نسخهٔ بعدی به داده‌های واقعی متصل می‌شود.",
+    "avatar-preview":
+      "آواتار دوبعدی، صدای اختیاری و زیرنویس در مرحلهٔ معلم هوشمند پیاده‌سازی می‌شوند.",
+    "learn-validation":
+      "پاسخ‌ها باید با قواعد محاسباتی بررسی شوند؛ مدل زبانی به‌تنهایی مرجع ریاضی نیست.",
+    "question-flow":
+      "جریان انتخاب مبحث، دشواری و نوع سؤال طراحی شده؛ موتور تولید در مرحلهٔ بعد ساخته می‌شود.",
+    tool: "ابزار رسم انتخاب شد؛ بوم پویا در مرحلهٔ محیط هندسه پیاده‌سازی می‌شود.",
+    "ar-preview": "برای AR همیشه نمای سه‌بعدی جایگزین در نظر می‌گیریم.",
+    "geometry-preview": "بوم رسم هنوز نمایشی است؛ موتور هندسی در مرحلهٔ بعد اضافه می‌شود.",
+    diag: "مرحلهٔ تشخیص اولیه در نقشهٔ معلم هوشمند قرار دارد.",
+    path: "ساخت مسیر شخصی با نقشهٔ درسی و پیشرفت محلی انجام خواهد شد.",
+    hints: "راهنمایی‌ها باید گام‌به‌گام باشند، نه افشای فوری پاسخ.",
+    review: "گزارش مرور و مهارت‌ها در مرحلهٔ پیشرفت ساخته می‌شود.",
+    skills: "آمار فعلی صرفاً دادهٔ نمونه برای طراحی رابط است.",
+    continue: "پیشرفت واقعی پس از ساخت ذخیره‌ساز محلی ثبت می‌شود.",
+    probability: "آزمایشگاه احتمال در نقشهٔ ماژول‌های آموزشی است.",
+    algebra: "ماژول جبر در نقشهٔ محتوایی پایهٔ نهم قرار دارد.",
+    numbers: "ماژول عدد و ریشه در نقشهٔ محتوایی پایهٔ نهم قرار دارد.",
+    inequalities: "مبحث نامعادله در نقشهٔ محتوایی پایهٔ نهم قرار دارد.",
+    missions: "مأموریت‌های ترکیبی پس از ساخت ماژول‌های اصلی اضافه می‌شوند.",
+    explorer: "نشان‌های تعاملی به پیشرفت واقعی متصل خواهند شد.",
+    curious: "با کنجکاوی ادامه بده؛ این نشان هنوز قفل است.",
+  };
+  showToast(messages[action] || "این بخش در نقشهٔ ساخت پروژه قرار دارد.");
+});
+
+let deferredInstallPrompt = null;
+let offlineShellReady = false;
+
+function updateOfflineStatus() {
+  const node = document.getElementById("offline-status");
+  if (!node) return;
+  const text = node.querySelector("span");
+  if (!navigator.onLine) {
+    node.classList.add("is-offline");
+    text.textContent = offlineShellReady
+      ? "آفلاین · نسخهٔ ذخیره‌شده آماده است"
+      : "آفلاین · بارگذاری نخستین نیازمند اینترنت است";
+  } else {
+    node.classList.remove("is-offline");
+    text.textContent = offlineShellReady ? "نسخهٔ آفلاین آماده است" : "نسخهٔ وب در حال آماده‌سازی";
+  }
+}
+
+async function initOfflineShell() {
+  updateOfflineStatus();
+  if (!("serviceWorker" in navigator)) {
+    const label = document.querySelector("#offline-status span");
+    if (label) label.textContent = "ذخیرهٔ محلی فعال · نصب در این مرورگر پشتیبانی نمی‌شود";
+    return;
+  }
+  try {
+    await navigator.serviceWorker.register("./service-worker.js", { scope: "./" });
+    await navigator.serviceWorker.ready;
+    offlineShellReady = true;
+    updateOfflineStatus();
+  } catch (error) {
+    const label = document.querySelector("#offline-status span");
+    if (label) label.textContent = "برای اجرای آفلاین، برنامه را از HTTPS یا localhost باز کن";
+  }
+}
+
+function initInstallPrompt() {
+  const button = document.getElementById("install-app");
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    button.hidden = false;
+  });
+  button.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) {
+      showToast("در منوی مرورگر گزینهٔ «افزودن به صفحهٔ اصلی» یا «نصب برنامه» را انتخاب کن.");
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    button.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => {
+    button.hidden = true;
+    showToast("مدار به دستگاهت اضافه شد؛ حالا می‌توانی آن را مستقل باز کنی.");
+  });
+  window.addEventListener("online", updateOfflineStatus);
+  window.addEventListener("offline", updateOfflineStatus);
+}
+
+// Use the device's Persian calendar where supported; no external date service is required.
+const dateNode = document.getElementById("today-date");
+if (dateNode) {
+  try {
+    dateNode.textContent = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    }).format(new Date());
+  } catch (_) {
+    /* Keep the static fallback text. */
+  }
+}
+
+initProfileControls();
+initInstallPrompt();
+initOfflineShell();
+readProfileStore(); // Initialize or migrate the first local profile.
+renderActiveProfile();
+if (window.location.hash && pageTemplates[window.location.hash.slice(1)])
+  setView(window.location.hash.slice(1));
+renderHomeProgress();
