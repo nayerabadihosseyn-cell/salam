@@ -34,7 +34,7 @@ test("question studio builds topic choices from the curriculum, not a short hard
 
 test("service worker precaches both new offline scripts and uses a fresh cache version", () => {
   const worker = read("service-worker.js");
-  assert.match(worker, /madar-shell-v6/);
+  assert.match(worker, /madar-shell-v7/);
   assert.match(worker, /\.\/curriculum\.js/);
   assert.match(worker, /\.\/question-engine\.js/);
   assert.match(worker, /\.\/visuals\/\$\{topic\}\.svg/);
@@ -82,6 +82,9 @@ test("twelve visual themes are selectable and saved locally", () => {
   assert.match(app, /localStorage\.setItem\("madar\.visual-theme\.v1"/);
   assert.match(css, /html\[data-visual-theme\]/);
   assert.match(css, /\.theme-choice\.is-selected/);
+  assert.match(css, /data-visual-theme="jade"/);
+  assert.match(css, /backdrop-filter: blur\(22px\) saturate\(145%\)/);
+  assert.match(app, /name: "شیشهٔ سبز"/);
 });
 
 test("offline feature disclosure accurately distinguishes algorithmic practice from generative AI", () => {

@@ -43,16 +43,21 @@ const visualThemes = [
   },
   {
     id: "jade",
-    name: "یشم سبز",
-    description: "طبیعی و متعادل",
-    accent: "#27846f",
-    deep: "#1d6556",
-    secondary: "#83bd72",
-    paper: "#f1f8f3",
-    wash: "#e0f1e4",
-    ink: "#213b32",
-    hero: "linear-gradient(125deg,#1d5448,#399778)",
-    pattern: "radial-gradient(circle at 82% 12%,rgba(131,189,114,.18),transparent 26rem)",
+    name: "شیشهٔ سبز",
+    description: "شفاف، زمردی و مشکی",
+    accent: "#72ffad",
+    deep: "#1b9c62",
+    secondary: "#2de0b5",
+    paper: "#07120e",
+    wash: "#103321",
+    ink: "#e5fff0",
+    surface: "rgba(8, 27, 19, 0.72)",
+    line: "rgba(142, 255, 192, 0.22)",
+    muted: "#a6c9b3",
+    hero: "linear-gradient(125deg,#030907,#0a3925 58%,#126047)",
+    pattern:
+      "radial-gradient(circle at 83% 12%,rgba(48,255,145,.2),transparent 28rem),radial-gradient(circle at 8% 83%,rgba(28,210,157,.12),transparent 23rem)",
+    isGlass: true,
   },
   {
     id: "sunset",
@@ -184,15 +189,15 @@ function applyVisualTheme(themeId, persist = false) {
   document.documentElement.style.setProperty("--theme-ink", theme.ink);
   document.documentElement.style.setProperty(
     "--theme-surface",
-    theme.id === "midnight" ? "#252338" : "#ffffff",
+    theme.surface || (theme.id === "midnight" ? "#252338" : "#ffffff"),
   );
   document.documentElement.style.setProperty(
     "--theme-line",
-    theme.id === "midnight" ? "#45415d" : "#e9e7f1",
+    theme.line || (theme.id === "midnight" ? "#45415d" : "#e9e7f1"),
   );
   document.documentElement.style.setProperty(
     "--theme-muted",
-    theme.id === "midnight" ? "#b8b1cd" : "#85879d",
+    theme.muted || (theme.id === "midnight" ? "#b8b1cd" : "#85879d"),
   );
   document.documentElement.style.setProperty("--theme-hero", theme.hero);
   document.documentElement.style.setProperty("--theme-pattern", theme.pattern);
