@@ -9394,3 +9394,61 @@ html[data-visual-theme="jade"] .tutor-engine-badge {
     min-height: 39px;
   }
 }
+
+.tutor-llm-optin {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 10px 0 13px;
+  padding: 11px 12px;
+  border: 1px solid var(--theme-line, #e9e7f1);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--theme-accent, #7556e8) 4%, var(--theme-surface, #fff));
+  cursor: pointer;
+}
+
+.tutor-llm-optin input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+  accent-color: var(--theme-accent, #7556e8);
+}
+
+.tutor-llm-optin input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--theme-accent, #7556e8) 35%, transparent);
+  outline-offset: 2px;
+}
+
+.tutor-llm-optin span {
+  display: grid;
+  gap: 4px;
+}
+
+.tutor-llm-optin strong {
+  color: var(--theme-ink, #28253e);
+  font-size: 9px;
+}
+
+.tutor-llm-optin small {
+  color: var(--theme-muted, #85879d);
+  font-size: 8px;
+  line-height: 1.8;
+}
+
+.tutor-llm-optin input:disabled + span {
+  opacity: 0.68;
+}
+
+html[data-visual-theme="jade"] .tutor-llm-optin {
+  border-color: rgba(142, 255, 192, 0.2);
+  background: rgba(8, 28, 18, 0.92);
+}
+
+html[data-visual-theme="jade"] .tutor-llm-optin strong {
+  color: #e5fff0;
+}
+
+html[data-visual-theme="jade"] .tutor-llm-optin small {
+  color: #b5d8c1;
+}

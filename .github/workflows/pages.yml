@@ -32,10 +32,15 @@ jobs:
           enablement: true
 
       - name: Prepare static site folder
+        env:
+          MADAR_LLM_ENDPOINT: ${{ vars.MADAR_LLM_ENDPOINT }}
         run: |
           mkdir -p _site
-          cp index.html styles.css app.js curriculum.js question-engine.js tutor-engine.js service-worker.js manifest.webmanifest _site/
+          cp index.html styles.css app.js curriculum.js question-engine.js tutor-engine.js llm-config.js llm-client.js service-worker.js manifest.webmanifest _site/
           cp -R icons visuals _site/
+          if [ -n "$MADAR_LLM_ENDPOINT" ]; then
+            python3 -c 'import json, os; print("window.MADAR_LLM_ENDPOINT = " + json.dumps(os.environ["MADAR_LLM_ENDPOINT"]) + ";")' > _site/llm-config.js
+          fi
 
       - name: Upload static site files
         uses: actions/upload-pages-artifact@v3

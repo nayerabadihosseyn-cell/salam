@@ -390,16 +390,17 @@ const pageTemplates = {
   teacher: () => `
     <section class="generic-view teacher-view">
       <header class="teacher-hero">
-        <div class="teacher-hero-copy"><span class="teacher-mode"><i></i> مسیرساز تطبیقی · آفلاین</span><h1>راهنمای تمرینت اینجاست</h1><p id="teacher-hero-message">با چند پرسش کوتاه، نقطهٔ شروع مناسب خودت را پیدا می‌کنیم.</p><div class="teacher-hero-foot"><span class="teacher-learner-chip"><b id="teacher-profile-avatar">آ</b><span id="teacher-profile-name">دانش‌آموز</span></span><span class="teacher-privacy">پاسخ‌ها روی همین دستگاه می‌مانند</span></div><div class="teacher-avatar-message"><button id="teacher-avatar-speak" type="button" aria-label="پخش پیام آواتار با صدای فارسی محلی">🔊</button><button id="teacher-avatar-stop" type="button" aria-label="توقف صدا" hidden>■</button><p id="teacher-avatar-caption" aria-live="polite">سلام! با چند پرسش کوتاه، مسیر مناسب خودت را پیدا می‌کنیم.</p></div></div>
+        <div class="teacher-hero-copy"><span class="teacher-mode"><i></i> مسیرساز تطبیقی · آفلاین</span><h1>راهنمای تمرینت اینجاست</h1><p id="teacher-hero-message">با چند پرسش کوتاه، نقطهٔ شروع مناسب خودت را پیدا می‌کنیم.</p><div class="teacher-hero-foot"><span class="teacher-learner-chip"><b id="teacher-profile-avatar">آ</b><span id="teacher-profile-name">دانش‌آموز</span></span><span class="teacher-privacy">دادهٔ پروفایل محلی است؛ چت آنلاین اختیاری است</span></div><div class="teacher-avatar-message"><button id="teacher-avatar-speak" type="button" aria-label="پخش پیام آواتار با صدای فارسی محلی">🔊</button><button id="teacher-avatar-stop" type="button" aria-label="توقف صدا" hidden>■</button><p id="teacher-avatar-caption" aria-live="polite">سلام! با چند پرسش کوتاه، مسیر مناسب خودت را پیدا می‌کنیم.</p></div></div>
         <div class="teacher-avatar-art" aria-hidden="true"><div class="teacher-glow"></div><div class="teacher-avatar-head"><span class="teacher-hair"></span><i></i><i></i><b></b></div><div class="teacher-avatar-body"><span>✦</span></div><span class="teacher-spark t-spark-one">✧</span><span class="teacher-spark t-spark-two">✦</span><span class="teacher-chat-bubble">از کجا شروع کنیم؟</span></div>
       </header>
       <div class="teacher-top-grid">
         <section class="teacher-panel diagnostic-panel"><div class="teacher-section-head"><div><span class="section-kicker">مرحلهٔ اول · تشخیص آغازین</span><h2>سه پرسش کوتاه</h2></div><span id="diagnostic-status" class="diagnostic-status">آماده</span></div><p class="teacher-intro">این یک آزمون کوچک برای انتخاب مسیر بهتر است، نه نمره‌دهی. هر پرسش روی یک مهارت متفاوت تمرکز دارد.</p><div id="diagnostic-question-list" class="diagnostic-question-list"></div><div class="diagnostic-footer"><p id="diagnostic-feedback" aria-live="polite">یک گزینه برای هر پرسش انتخاب کن.</p><div><button id="retake-diagnostic" class="retake-button" hidden>شروع دوباره</button><button id="submit-diagnostic" class="submit-diagnostic">بررسی و ساخت مسیر <span>←</span></button></div></div></section>
-        <aside class="teacher-panel recommendation-panel"><div class="teacher-section-head"><div><span class="section-kicker">مسیر بعدی تو</span><h2>پیشنهاد رها</h2></div><span class="path-spark">✦</span></div><div id="teacher-recommendation"></div><div class="teacher-disclosure"><span>ⓘ</span> این نسخه از قواعد آموزشی و پاسخ‌های وارسی‌شده استفاده می‌کند؛ مدل زبانی مولد هنوز به آن متصل نیست.</div></aside>
+        <aside class="teacher-panel recommendation-panel"><div class="teacher-section-head"><div><span class="section-kicker">مسیر بعدی تو</span><h2>پیشنهاد رها</h2></div><span class="path-spark">✦</span></div><div id="teacher-recommendation"></div><div class="teacher-disclosure"><span>ⓘ</span> پیشنهاد مسیر با قواعد آموزشی ساخته می‌شود؛ گفت‌وگوی LLM جداگانه، با انتخاب تو و فقط پس از پیکربندی اتصال امن فعال است.</div></aside>
       </div>
       <section class="teacher-panel tutor-chat-panel" aria-labelledby="tutor-chat-title">
-        <div class="teacher-section-head"><div><span class="section-kicker">راهنمای محاوره‌ای · روی همین دستگاه</span><h2 id="tutor-chat-title">دربارهٔ یادگیری‌ات بپرس</h2></div><span class="tutor-engine-badge"><i></i> آفلاین و قاعده‌محور</span></div>
-        <p class="tutor-chat-intro">این نسخه از نقشهٔ درسی و کارنامهٔ همین پروفایل استفاده می‌کند. پاسخ‌ها مرحله‌ای‌اند و مدل زبانی مولد به آن متصل نیست.</p>
+        <div class="teacher-section-head"><div><span class="section-kicker">راهنمای محاوره‌ای</span><h2 id="tutor-chat-title">دربارهٔ یادگیری‌ات بپرس</h2></div><span class="tutor-engine-badge" id="tutor-engine-status"><i></i><span id="tutor-engine-status-text">پاسخ‌گوی آفلاین آماده</span></span></div>
+        <p class="tutor-chat-intro">حالت آفلاین همیشه در دسترس است. برای پاسخ LLM، اتصال آنلاین را خودت روشن کن؛ اگر اتصال شکست بخورد، راهنمای آفلاین پاسخ می‌دهد.</p>
+        <label class="tutor-llm-optin"><input id="tutor-llm-optin" type="checkbox"><span><strong>استفاده از راهنمای LLM آنلاین</strong><small id="tutor-llm-notice">با روشن‌کردن این گزینه، پیام و حداکثر ۸ پیام اخیر گفت‌وگو به سرویس هوش مصنوعی ارسال می‌شوند. نام و کارنامهٔ پروفایل ارسال نمی‌شوند. فقط پیام‌های آموزشی بنویس.</small></span></label>
         <div id="tutor-chat-log" class="tutor-chat-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="گفت‌وگو با راهنمای آموزشی"></div>
         <div class="tutor-prompt-row" aria-label="پرسش‌های پیشنهادی">
           <button type="button" data-tutor-prompt="احتمال را توضیح بده">احتمال را توضیح بده</button>
@@ -689,8 +690,9 @@ function normalizeTutorConversation(entries) {
     .slice(-40)
     .map((entry) => ({
       role: entry.role,
-      text: entry.text.slice(0, 500),
+      text: entry.text.slice(0, 2000),
       at: entry.at,
+      ...(entry.source === "llm" ? { source: "llm" } : {}),
       ...(MadarCurriculum.get(entry.topicId) ? { topicId: entry.topicId } : {}),
       ...(entry.action?.type === "practice" && MadarCurriculum.get(entry.action.topicId)
         ? { action: { type: "practice", topicId: entry.action.topicId } }
@@ -1499,7 +1501,7 @@ function createTutorMessageNode(entry) {
   article.className = `tutor-chat-message ${entry.role === "user" ? "is-user" : "is-assistant"}`;
   const speaker = document.createElement("span");
   speaker.className = "tutor-chat-speaker";
-  speaker.textContent = entry.role === "user" ? "تو" : "راهنمای آموزشی آفلاین";
+  speaker.textContent = entry.role === "user" ? "تو" : entry.source === "llm" ? "راهنمای LLM" : "راهنمای آموزشی آفلاین";
   const body = document.createElement("p");
   body.textContent = entry.text;
   article.append(speaker, body);
@@ -1548,34 +1550,77 @@ function appendTutorMessage(entry) {
   log.scrollTop = log.scrollHeight;
 }
 
-function sendTutorChatMessage(rawMessage) {
+function saveTutorConversationForProfile(profileId, conversation) {
+  const store = readProfileStore();
+  const profile = store.profiles.find((item) => item.id === profileId);
+  if (!profile) return;
+  profile.progress = profile.progress || {};
+  profile.progress.tutor = profile.progress.tutor || defaultStudentProgress().tutor;
+  profile.progress.tutor.conversation = normalizeTutorConversation(conversation);
+  writeProfileStore(store);
+}
+
+async function sendTutorChatMessage(rawMessage) {
   const message = String(rawMessage || "").trim().slice(0, 300);
   if (!message) return;
   const progress = getStudentProgress();
-  const response = MadarTutorEngine.respond(message, progress, progress.tutor.conversation);
+  const profileId = getActiveProfile().id;
+  const history = normalizeTutorConversation(progress.tutor.conversation);
+  const response = MadarTutorEngine.respond(message, progress, history);
   const userEntry = {
     role: "user",
     text: message,
     at: Date.now(),
     ...(response.topicId ? { topicId: response.topicId } : {}),
   };
+  const input = document.getElementById("tutor-chat-input");
+  const submit = document.querySelector("#tutor-chat-form button[type='submit']");
+  const promptButtons = [...document.querySelectorAll("[data-tutor-prompt]")];
+  const llmOptIn = document.getElementById("tutor-llm-optin")?.checked === true;
+  if (input) input.value = "";
+  if (input) input.disabled = true;
+  if (submit) submit.disabled = true;
+  promptButtons.forEach((button) => (button.disabled = true));
+  appendTutorMessage(userEntry);
+
+  let reply = response.text;
+  let source = "offline";
+  const status = document.getElementById("tutor-engine-status-text");
+  if (llmOptIn && MadarLLMClient.isConfigured()) {
+    if (status) status.textContent = "در حال دریافت پاسخ از LLM…";
+    try {
+      const topic = response.topicId ? MadarCurriculum.get(response.topicId) : null;
+      const context = topic
+        ? `Topic: ${topic.title}. Learning goals: ${(topic.objectives || []).join("; ")}. Guidance: ${topic.guidance || ""}`
+        : "";
+      reply = await MadarLLMClient.chat({ message, history, context });
+      source = "llm";
+    } catch (_) {
+      reply = `به سرویس LLM وصل نشدم؛ پاسخ آفلاین: ${response.text}`;
+      if (status) status.textContent = "اتصال LLM ناموفق · پاسخ آفلاین";
+      showToast("ارتباط با LLM برقرار نشد؛ پاسخ آفلاین نمایش داده شد.");
+    }
+  } else if (llmOptIn) {
+    if (status) status.textContent = "نشانی سرویس LLM تنظیم نشده · پاسخ آفلاین";
+    showToast("اتصال آنلاین هنوز راه‌اندازی نشده؛ پاسخ آفلاین نمایش داده شد.");
+  }
+
   const assistantEntry = {
     role: "assistant",
-    text: response.text,
+    text: reply,
     at: Date.now(),
+    ...(source === "llm" ? { source } : {}),
     ...(response.topicId ? { topicId: response.topicId } : {}),
     ...(response.action ? { action: response.action } : {}),
   };
-  progress.tutor.conversation = normalizeTutorConversation([
-    ...(progress.tutor.conversation || []),
-    userEntry,
-    assistantEntry,
-  ]);
-  saveStudentProgress(progress);
-  appendTutorMessage(userEntry);
-  appendTutorMessage(assistantEntry);
-  const input = document.getElementById("tutor-chat-input");
-  if (input) input.value = "";
+  const conversation = normalizeTutorConversation([...history, userEntry, assistantEntry]);
+  saveTutorConversationForProfile(profileId, conversation);
+  if (getActiveProfile().id === profileId && currentViewName === "teacher") appendTutorMessage(assistantEntry);
+  if (input?.isConnected) input.disabled = false;
+  if (submit?.isConnected) submit.disabled = false;
+  promptButtons.filter((button) => button.isConnected).forEach((button) => (button.disabled = false));
+  if (status && source === "llm") status.textContent = "پاسخ از LLM آنلاین";
+  else if (status && !llmOptIn) status.textContent = "پاسخ‌گوی آفلاین آماده";
 }
 
 function initTutorChat(progress) {
@@ -1583,6 +1628,16 @@ function initTutorChat(progress) {
   const form = document.getElementById("tutor-chat-form");
   const input = document.getElementById("tutor-chat-input");
   const log = document.getElementById("tutor-chat-log");
+  const llmToggle = document.getElementById("tutor-llm-optin");
+  const status = document.getElementById("tutor-engine-status-text");
+  if (llmToggle) {
+    llmToggle.disabled = !MadarLLMClient.isConfigured();
+    llmToggle.setAttribute("aria-describedby", "tutor-llm-notice");
+  }
+  if (status && !MadarLLMClient.isConfigured()) status.textContent = "آفلاین آماده · اتصال LLM راه‌اندازی نشده";
+  llmToggle?.addEventListener("change", () => {
+    if (status) status.textContent = llmToggle.checked ? "ارسال آنلاین با اجازهٔ تو" : "پاسخ‌گوی آفلاین آماده";
+  });
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
     sendTutorChatMessage(input?.value);

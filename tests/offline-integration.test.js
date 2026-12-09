@@ -8,16 +8,20 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
-test("browser loads curriculum and question engine before the application shell", () => {
+test("browser loads offline engines and LLM client before the application shell", () => {
   const html = read("index.html");
   const curriculumScript = html.indexOf('<script src="curriculum.js"></script>');
   const engineScript = html.indexOf('<script src="question-engine.js"></script>');
   const tutorScript = html.indexOf('<script src="tutor-engine.js"></script>');
+  const configScript = html.indexOf('<script src="llm-config.js"></script>');
+  const clientScript = html.indexOf('<script src="llm-client.js"></script>');
   const appScript = html.indexOf('<script src="app.js"></script>');
   assert.ok(curriculumScript >= 0);
   assert.ok(engineScript > curriculumScript);
   assert.ok(tutorScript > engineScript);
-  assert.ok(appScript > tutorScript);
+  assert.ok(configScript > tutorScript);
+  assert.ok(clientScript > configScript);
+  assert.ok(appScript > clientScript);
 });
 
 test("question studio builds topic choices from the curriculum, not a short hard-coded subset", () => {
@@ -36,13 +40,18 @@ test("question studio builds topic choices from the curriculum, not a short hard
 
 test("service worker precaches both new offline scripts and uses a fresh cache version", () => {
   const worker = read("service-worker.js");
-  assert.match(worker, /madar-shell-v24/);
+  assert.match(worker, /madar-shell-v25/);
   assert.match(worker, /\.\/curriculum\.js/);
   assert.match(worker, /\.\/question-engine\.js/);
   assert.match(worker, /\.\/tutor-engine\.js/);
+  assert.match(worker, /\.\/llm-config\.js/);
+  assert.match(worker, /\.\/llm-client\.js/);
   assert.match(worker, /\.\/visuals\/\$\{topic\}\.svg/);
   for (const file of ["curriculum.js", "question-engine.js", "tutor-engine.js"]) {
     assert.ok(fs.statSync(path.join(root, file)).size > 1000);
+  }
+  for (const file of ["llm-config.js", "llm-client.js"]) {
+    assert.ok(fs.statSync(path.join(root, file)).size > 100);
   }
 });
 
@@ -178,20 +187,24 @@ test("home activity summary is data-driven and primary controls expose keyboard 
   assert.match(readme, /## دسترس‌پذیری و شفافیت داده/);
 });
 
-test("offline tutoring chat is per-profile, curriculum-aware, and never calls a remote model", () => {
+test("offline and opt-in LLM tutoring are profile-local, curriculum-aware, and privacy-disclosed", () => {
   const app = read("app.js");
   const worker = read("service-worker.js");
   const readme = read("README.md");
   assert.match(app, /function normalizeTutorConversation\(entries\)/);
   assert.match(app, /function sendTutorChatMessage\(rawMessage\)/);
-  assert.match(app, /progress\.tutor\.conversation = normalizeTutorConversation/);
+  assert.match(app, /saveTutorConversationForProfile\(profileId, conversation\)/);
   assert.match(app, /initTutorChat\(progress\)/);
-  assert.match(app, /MadarTutorEngine\.respond\(message, progress, progress\.tutor\.conversation\)/);
+  assert.match(app, /MadarTutorEngine\.respond\(message, progress, history\)/);
+  assert.match(app, /MadarLLMClient\.chat\(\{ message, history, context \}\)/);
+  assert.match(app, /id="tutor-llm-optin" type="checkbox"/);
+  assert.match(app, /حداکثر ۸ پیام اخیر گفت‌وگو به سرویس هوش مصنوعی ارسال می‌شوند/);
+  assert.match(app, /نام و کارنامهٔ پروفایل ارسال نمی‌شوند/);
   assert.match(app, /id="tutor-chat-log" class="tutor-chat-log" role="log" aria-live="polite"/);
   assert.match(app, /id="tutor-chat-form"/);
-  assert.match(app, /این نسخه از نقشهٔ درسی و کارنامهٔ همین پروفایل استفاده می‌کند/);
   assert.match(worker, /\.\/tutor-engine\.js/);
   assert.match(readme, /مرحلهٔ ۱۰: هستهٔ راهنمای آموزشی تطبیقی/);
+  assert.match(readme, /اتصال LLM از طریق endpoint سمت‌سرور انجام می‌شود/);
   const engine = read("tutor-engine.js");
   assert.match(engine, /function detectTopic\(message\)/);
   assert.match(engine, /function detectIntent\(message\)/);
