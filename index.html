@@ -71,6 +71,17 @@
             <span>فضای یادگیری</span><b>/</b><strong id="current-crumb">نمای کلی</strong>
           </div>
           <div class="top-actions">
+            <button
+              class="theme-switch-button"
+              id="open-theme-picker"
+              type="button"
+              aria-haspopup="dialog"
+              aria-controls="visual-theme-dialog"
+              aria-label="انتخاب ظاهر سایت"
+            >
+              <span class="theme-switch-glyph" aria-hidden="true">◉</span
+              ><span class="theme-switch-label" id="current-theme-name">ظاهر سایت</span>
+            </button>
             <span class="offline-chip" id="offline-status" aria-live="polite"
               ><i></i><span>آفلاین‌سازی در حال آماده‌سازی</span></span
             >
@@ -328,6 +339,32 @@
         </div>
       </main>
     </div>
+    <dialog class="theme-dialog" id="visual-theme-dialog" aria-labelledby="theme-dialog-title">
+      <div class="theme-dialog-head">
+        <div>
+          <span class="section-kicker">شخصی‌سازی فضای یادگیری</span>
+          <h2 id="theme-dialog-title">رنگ‌وبوی مدار را انتخاب کن</h2>
+          <p>هر زمان خواستی می‌توانی ظاهر سایت را عوض کنی.</p>
+        </div>
+        <button
+          class="theme-dialog-close"
+          type="button"
+          data-close-theme-dialog
+          aria-label="بستن انتخاب پوسته"
+        >
+          ×
+        </button>
+      </div>
+      <div
+        class="theme-choice-grid"
+        id="theme-choice-grid"
+        role="group"
+        aria-label="۱۲ پوستهٔ گرافیکی"
+      ></div>
+      <p class="theme-dialog-footnote">
+        <span aria-hidden="true">✓</span> انتخابت روی همین دستگاه ذخیره می‌شود.
+      </p>
+    </dialog>
     <div class="profile-modal-backdrop" id="profile-modal" hidden>
       <section
         class="profile-modal"

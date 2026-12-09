@@ -14,6 +14,249 @@ const pageNames = {
   probability: "آزمایشگاه احتمال",
 };
 
+const visualThemes = [
+  {
+    id: "orbit",
+    name: "مدار بنفش",
+    description: "آرام و خیال‌انگیز",
+    accent: "#7556e8",
+    deep: "#4c378f",
+    secondary: "#47b99a",
+    paper: "#f5f4fb",
+    wash: "#eee9ff",
+    ink: "#25213e",
+    hero: "linear-gradient(125deg,#342766,#725bc0)",
+    pattern: "radial-gradient(circle at 86% 8%,rgba(151,119,255,.16),transparent 28rem)",
+  },
+  {
+    id: "ocean",
+    name: "اقیانوس آبی",
+    description: "خنک و متمرکز",
+    accent: "#287fae",
+    deep: "#205b80",
+    secondary: "#44b8c5",
+    paper: "#f0f7fa",
+    wash: "#dff2f7",
+    ink: "#1d3545",
+    hero: "linear-gradient(125deg,#17435f,#268ab0)",
+    pattern: "radial-gradient(circle at 12% 4%,rgba(67,184,197,.17),transparent 27rem)",
+  },
+  {
+    id: "jade",
+    name: "یشم سبز",
+    description: "طبیعی و متعادل",
+    accent: "#27846f",
+    deep: "#1d6556",
+    secondary: "#83bd72",
+    paper: "#f1f8f3",
+    wash: "#e0f1e4",
+    ink: "#213b32",
+    hero: "linear-gradient(125deg,#1d5448,#399778)",
+    pattern: "radial-gradient(circle at 82% 12%,rgba(131,189,114,.18),transparent 26rem)",
+  },
+  {
+    id: "sunset",
+    name: "غروب کهربایی",
+    description: "گرم و پرانرژی",
+    accent: "#bc6d31",
+    deep: "#854c29",
+    secondary: "#e5ae4d",
+    paper: "#fbf5ee",
+    wash: "#f8e8d3",
+    ink: "#453225",
+    hero: "linear-gradient(125deg,#7a412f,#d98148)",
+    pattern: "radial-gradient(circle at 90% 6%,rgba(229,174,77,.2),transparent 27rem)",
+  },
+  {
+    id: "rose",
+    name: "رز صورتی",
+    description: "نرم و دوستانه",
+    accent: "#be5f83",
+    deep: "#853d64",
+    secondary: "#e79c93",
+    paper: "#fbf3f7",
+    wash: "#f7e3ed",
+    ink: "#432c3a",
+    hero: "linear-gradient(125deg,#6d365b,#bd6488)",
+    pattern: "radial-gradient(circle at 9% 5%,rgba(231,156,147,.2),transparent 28rem)",
+  },
+  {
+    id: "midnight",
+    name: "نیمه‌شب",
+    description: "تیره و چشم‌نواز",
+    accent: "#a994ff",
+    deep: "#7963dc",
+    secondary: "#53d3bc",
+    paper: "#191827",
+    wash: "#302b48",
+    ink: "#f3efff",
+    hero: "linear-gradient(125deg,#171527,#403568)",
+    pattern: "radial-gradient(circle at 85% 10%,rgba(122,99,220,.24),transparent 28rem)",
+  },
+  {
+    id: "sand",
+    name: "کاغذ و جوهر",
+    description: "مینیمال و کتابی",
+    accent: "#7c6951",
+    deep: "#554736",
+    secondary: "#b38852",
+    paper: "#f7f3ea",
+    wash: "#eee5d5",
+    ink: "#342f28",
+    hero: "linear-gradient(125deg,#514637,#847357)",
+    pattern: "radial-gradient(circle at 10% 5%,rgba(179,136,82,.13),transparent 25rem)",
+  },
+  {
+    id: "glacier",
+    name: "یخچالی",
+    description: "روشن و شفاف",
+    accent: "#4f78b8",
+    deep: "#36598f",
+    secondary: "#76b9d5",
+    paper: "#f3f7fc",
+    wash: "#e1edfa",
+    ink: "#26354b",
+    hero: "linear-gradient(125deg,#304c78,#5e8fc0)",
+    pattern: "radial-gradient(circle at 85% 10%,rgba(118,185,213,.2),transparent 27rem)",
+  },
+  {
+    id: "citrus",
+    name: "مرکبات",
+    description: "شاد و درخشان",
+    accent: "#9c841f",
+    deep: "#6d5a19",
+    secondary: "#e6a642",
+    paper: "#fbf9ed",
+    wash: "#f5efca",
+    ink: "#3c371f",
+    hero: "linear-gradient(125deg,#665521,#a58a28)",
+    pattern: "radial-gradient(circle at 12% 4%,rgba(230,166,66,.18),transparent 27rem)",
+  },
+  {
+    id: "berry",
+    name: "تمشکی",
+    description: "جسور و خلاق",
+    accent: "#9b4f9d",
+    deep: "#68356e",
+    secondary: "#dc789d",
+    paper: "#f8f2f9",
+    wash: "#efe1f2",
+    ink: "#3a2940",
+    hero: "linear-gradient(125deg,#512d64,#9753a0)",
+    pattern: "radial-gradient(circle at 87% 7%,rgba(220,120,157,.17),transparent 27rem)",
+  },
+  {
+    id: "forest",
+    name: "جنگل",
+    description: "عمیق و آرام",
+    accent: "#47765c",
+    deep: "#31563f",
+    secondary: "#a1b86b",
+    paper: "#f2f6ef",
+    wash: "#e3ecd9",
+    ink: "#29392c",
+    hero: "linear-gradient(125deg,#2b4938,#547a55)",
+    pattern: "radial-gradient(circle at 8% 4%,rgba(161,184,107,.17),transparent 28rem)",
+  },
+  {
+    id: "coral",
+    name: "مرجان",
+    description: "زنده و بازیگوش",
+    accent: "#c85d53",
+    deep: "#8e3e3e",
+    secondary: "#e9a557",
+    paper: "#fcf3f0",
+    wash: "#f9e3db",
+    ink: "#472e2c",
+    hero: "linear-gradient(125deg,#793a42,#cd6556)",
+    pattern: "radial-gradient(circle at 90% 5%,rgba(233,165,87,.19),transparent 27rem)",
+  },
+];
+
+function applyVisualTheme(themeId, persist = false) {
+  const theme = visualThemes.find((item) => item.id === themeId) || visualThemes[0];
+  document.documentElement.dataset.visualTheme = theme.id;
+  document.documentElement.style.setProperty("--theme-accent", theme.accent);
+  document.documentElement.style.setProperty("--theme-deep", theme.deep);
+  document.documentElement.style.setProperty("--theme-secondary", theme.secondary);
+  document.documentElement.style.setProperty("--theme-paper", theme.paper);
+  document.documentElement.style.setProperty("--theme-wash", theme.wash);
+  document.documentElement.style.setProperty("--theme-ink", theme.ink);
+  document.documentElement.style.setProperty(
+    "--theme-surface",
+    theme.id === "midnight" ? "#252338" : "#ffffff",
+  );
+  document.documentElement.style.setProperty(
+    "--theme-line",
+    theme.id === "midnight" ? "#45415d" : "#e9e7f1",
+  );
+  document.documentElement.style.setProperty(
+    "--theme-muted",
+    theme.id === "midnight" ? "#b8b1cd" : "#85879d",
+  );
+  document.documentElement.style.setProperty("--theme-hero", theme.hero);
+  document.documentElement.style.setProperty("--theme-pattern", theme.pattern);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.paper);
+  const currentName = document.getElementById("current-theme-name");
+  if (currentName) currentName.textContent = theme.name;
+  document.querySelectorAll("[data-visual-theme-choice]").forEach((button) => {
+    const selected = button.dataset.visualThemeChoice === theme.id;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  if (persist) {
+    try {
+      localStorage.setItem("madar.visual-theme.v1", theme.id);
+    } catch (_) {
+      showToast("پوسته برای این نشست فعال شد؛ ذخیره‌سازی محلی در این مرورگر در دسترس نیست.");
+    }
+  }
+  return theme;
+}
+
+function initVisualThemePicker() {
+  const dialog = document.getElementById("visual-theme-dialog");
+  const grid = document.getElementById("theme-choice-grid");
+  const openButton = document.getElementById("open-theme-picker");
+  if (!dialog || !grid || !openButton) return;
+  grid.innerHTML = visualThemes
+    .map(
+      (theme, index) => `
+    <button class="theme-choice" type="button" data-visual-theme-choice="${theme.id}" aria-pressed="false">
+      <span class="theme-preview" aria-hidden="true"><i></i><b></b><em></em><small>${faNum(index + 1)}</small></span>
+      <span class="theme-choice-copy"><strong>${escapeHtml(theme.name)}</strong><small>${escapeHtml(theme.description)}</small></span>
+      <span class="theme-choice-check" aria-hidden="true">✓</span>
+    </button>`,
+    )
+    .join("");
+  let savedTheme = "orbit";
+  try {
+    savedTheme = localStorage.getItem("madar.visual-theme.v1") || "orbit";
+  } catch (_) {
+    /* The default visual theme remains available without storage. */
+  }
+  applyVisualTheme(savedTheme);
+  openButton.addEventListener("click", () => {
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    grid.querySelector('[aria-pressed="true"]')?.focus();
+  });
+  grid.addEventListener("click", (event) => {
+    const choice = event.target.closest("[data-visual-theme-choice]");
+    if (!choice) return;
+    applyVisualTheme(choice.dataset.visualThemeChoice, true);
+    showToast(
+      `ظاهر «${visualThemes.find((item) => item.id === choice.dataset.visualThemeChoice)?.name}» فعال شد.`,
+    );
+  });
+  dialog
+    .querySelector("[data-close-theme-dialog]")
+    ?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+}
+
 const pageTemplates = {
   labs: () => `
     <section class="generic-view">
@@ -2090,6 +2333,7 @@ if (dateNode) {
 }
 
 initProfileControls();
+initVisualThemePicker();
 initInstallPrompt();
 initOfflineShell();
 readProfileStore(); // Initialize or migrate the first local profile.

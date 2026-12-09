@@ -34,7 +34,7 @@ test("question studio builds topic choices from the curriculum, not a short hard
 
 test("service worker precaches both new offline scripts and uses a fresh cache version", () => {
   const worker = read("service-worker.js");
-  assert.match(worker, /madar-shell-v5/);
+  assert.match(worker, /madar-shell-v6/);
   assert.match(worker, /\.\/curriculum\.js/);
   assert.match(worker, /\.\/question-engine\.js/);
   assert.match(worker, /\.\/visuals\/\$\{topic\}\.svg/);
@@ -67,6 +67,21 @@ test("visual atlas has a dedicated accessible illustration for each curriculum t
     assert.match(svg, /<desc/);
     assert.match(app, new RegExp(`visuals/\\$\\{topic\\.id\\}\\.svg`));
   }
+});
+
+test("twelve visual themes are selectable and saved locally", () => {
+  const app = read("app.js");
+  const index = read("index.html");
+  const css = read("styles.css");
+  const themeBlock = app.split("const visualThemes = [")[1]?.split("];", 1)[0] || "";
+  const ids = [...themeBlock.matchAll(/\bid: "([a-z-]+)"/g)].map((match) => match[1]);
+  assert.equal(ids.length, 12);
+  assert.equal(new Set(ids).size, 12);
+  assert.match(index, /id="visual-theme-dialog"/);
+  assert.match(index, /id="theme-choice-grid"/);
+  assert.match(app, /localStorage\.setItem\("madar\.visual-theme\.v1"/);
+  assert.match(css, /html\[data-visual-theme\]/);
+  assert.match(css, /\.theme-choice\.is-selected/);
 });
 
 test("offline feature disclosure accurately distinguishes algorithmic practice from generative AI", () => {
