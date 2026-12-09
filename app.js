@@ -2189,10 +2189,39 @@ const cloneData = (value) => JSON.parse(JSON.stringify(value));
 
 let geoView = { x: 0, y: 0, w: 800, h: 500 };
 
+function getGeoAdaptiveStep() {
+  const zoom = 800 / Math.max(1, geoView.w);
+  const raw = 90 / (100 * zoom);
+  const steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
+  return steps.find((s) => s >= raw) || 50;
+}
+
 function applyGeoViewBox() {
   const canvas = document.getElementById("geometry-canvas");
   if (!canvas) return;
   canvas.setAttribute("viewBox", `${geoView.x.toFixed(1)} ${geoView.y.toFixed(1)} ${geoView.w.toFixed(1)} ${geoView.h.toFixed(1)}`);
+  const step = getGeoAdaptiveStep();
+  const large = step * 100;
+  const small = large / 5;
+  const patSmall = canvas.querySelector("#geo-grid-small");
+  const patLarge = canvas.querySelector("#geo-grid-large");
+  if (patSmall) {
+    patSmall.setAttribute("width", small);
+    patSmall.setAttribute("height", small);
+    const p = patSmall.querySelector("path");
+    if (p) p.setAttribute("d", `M ${small} 0 L 0 0 0 ${small}`);
+  }
+  if (patLarge) {
+    patLarge.setAttribute("width", large);
+    patLarge.setAttribute("height", large);
+    const r = patLarge.querySelector("rect");
+    const p = patLarge.querySelector("path");
+    if (r) {
+      r.setAttribute("width", large);
+      r.setAttribute("height", large);
+    }
+    if (p) p.setAttribute("d", `M ${large} 0 L 0 0 0 ${large}`);
+  }
   const bg = canvas.querySelector(".geo-grid-bg");
   if (bg) {
     bg.setAttribute("x", geoView.x - 200);
@@ -2313,18 +2342,21 @@ function renderGeometryAxesAndGraphs() {
   const graphLayer = document.getElementById("geo-graph-layer");
   if (!axesLayer || !graphLayer || !geometryState) return;
   if (geometryState.showAxes) {
-    const xMin = Math.floor((geoView.x - 400) / 100) - 1;
-    const xMax = Math.ceil((geoView.x + geoView.w - 400) / 100) + 1;
-    const yMin = Math.floor((250 - (geoView.y + geoView.h)) / 100) - 1;
-    const yMax = Math.ceil((250 - geoView.y) / 100) + 1;
+    const step = getGeoAdaptiveStep();
+    const zoom = 800 / Math.max(1, geoView.w);
+    const fontSize = (11 / zoom).toFixed(1);
+    const xMin = Math.floor((geoView.x - 400) / (100 * step)) * step - step;
+    const xMax = Math.ceil((geoView.x + geoView.w - 400) / (100 * step)) * step + step;
+    const yMin = Math.floor((250 - (geoView.y + geoView.h)) / (100 * step)) * step - step;
+    const yMax = Math.ceil((250 - geoView.y) / (100 * step)) * step + step;
     let axes = `<line class="geo-axis" x1="${geoView.x - 100}" y1="250" x2="${geoView.x + geoView.w + 100}" y2="250"/><line class="geo-axis" x1="400" y1="${geoView.y - 100}" x2="400" y2="${geoView.y + geoView.h + 100}"/>`;
-    for (let x = xMin; x <= xMax; x++) {
-      if (x === 0) continue;
-      axes += `<text class="geo-axis-label" x="${400 + x * 100}" y="266">${faNum(x)}</text>`;
+    for (let x = xMin; x <= xMax; x = Number((x + step).toFixed(4))) {
+      if (Math.abs(x) < 1e-6) continue;
+      axes += `<text class="geo-axis-label" style="font-size:${fontSize}px" x="${400 + x * 100}" y="${250 + 16 / zoom}">${faNum(x)}</text>`;
     }
-    for (let y = yMin; y <= yMax; y++) {
-      if (y === 0) continue;
-      axes += `<text class="geo-axis-label" x="412" y="${250 - y * 100}">${faNum(y)}</text>`;
+    for (let y = yMin; y <= yMax; y = Number((y + step).toFixed(4))) {
+      if (Math.abs(y) < 1e-6) continue;
+      axes += `<text class="geo-axis-label" style="font-size:${fontSize}px" x="${400 + 14 / zoom}" y="${250 - y * 100}">${faNum(y)}</text>`;
     }
     axesLayer.innerHTML = axes;
   } else {
