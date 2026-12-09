@@ -34,7 +34,7 @@ test("question studio builds topic choices from the curriculum, not a short hard
 
 test("service worker precaches both new offline scripts and uses a fresh cache version", () => {
   const worker = read("service-worker.js");
-  assert.match(worker, /madar-shell-v19/);
+  assert.match(worker, /madar-shell-v20/);
   assert.match(worker, /\.\/curriculum\.js/);
   assert.match(worker, /\.\/question-engine\.js/);
   assert.match(worker, /\.\/visuals\/\$\{topic\}\.svg/);
@@ -103,6 +103,28 @@ test("labs directory covers all curriculum topics and launches a topic-specific 
   assert.match(app, /data-topic-id="\$\{topic\.id\}"/);
   assert.equal(curriculum.topics.length, 13);
   assert.equal(new Set(curriculum.topics.map((topic) => topic.id)).size, 13);
+});
+
+test("progress dashboard uses per-profile activity and real answers across all curriculum topics", () => {
+  const app = read("app.js");
+  const css = read("styles.css");
+  const readme = read("README.md");
+  assert.match(app, /activity: Array\.isArray\(profile\?\.progress\?\.activity\)/);
+  assert.match(app, /activity: \(progress\.activity \|\| \[\]\)\.slice\(-400\)/);
+  assert.match(app, /function recordLearningActivity\(progress, entry\)/);
+  assert.match(app, /kind: "simulation", topic: "probability", amount: count/);
+  assert.match(app, /kind: "probability-quiz", topic: "probability", correct: true/);
+  assert.match(app, /kind: "probability-quiz", topic: "probability", correct: false/);
+  assert.match(app, /kind: "question",\s+topic: currentGeneratedQuestion\.topic,\s+correct/);
+  assert.match(app, /MadarCurriculum\.topics\.map\(\(topic\) =>/);
+  assert.match(app, /id="progress-topic-filter"/);
+  assert.match(app, /id="progress-week-bars"/);
+  assert.match(app, /id="progress-recent-list"/);
+  assert.match(app, /calculateLearningStreak\(progress\.activity\)/);
+  assert.match(app, /if \(!overallProgressNode\) return/);
+  assert.match(css, /\.progress-week-bars/);
+  assert.match(css, /@media \(max-width: 680px\)/);
+  assert.match(readme, /مرحلهٔ ۸: داشبورد پیشرفت یادگیری/);
 });
 
 test("offline feature disclosure accurately distinguishes algorithmic practice from generative AI", () => {

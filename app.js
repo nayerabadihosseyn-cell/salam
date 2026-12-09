@@ -456,13 +456,23 @@ const pageTemplates = {
       </div>
     </section>`,
   progress: () => `
-    <section class="generic-view">
-      <header class="generic-head progress-hero"><div><p class="eyebrow">پیشرفت تو · ذخیرهٔ محلی</p><h1>قدم‌هایت را ببین</h1><p>داده‌ها روی همین دستگاه می‌مانند. فعلاً فقط پیشرفت آزمایشگاه احتمال واقعی ثبت می‌شود.</p></div><div class="progress-ring"><strong id="overall-progress">۰٪</strong></div></header>
-      <div class="generic-grid">
-        <article class="generic-card"><span class="feature-badge">آزمایشگاه احتمال</span><div class="card-icon">◉</div><h3>آزمایش‌های انجام‌شده</h3><p>تعداد دفعاتی که سکه یا تاس را شبیه‌سازی کردی.</p><strong class="progress-number" id="progress-exp-total">۰</strong></article>
-        <article class="generic-card"><span class="feature-badge">تمرین کوتاه</span><div class="card-icon">▤</div><h3>پاسخ‌های ثبت‌شده</h3><p>درست و نادرست، برای دیدن مسیر یادگیری تو.</p><strong class="progress-number" id="progress-answers-total">۰</strong></article>
-        <article class="generic-card"><span class="feature-badge">بازخورد</span><div class="card-icon">✓</div><h3>پاسخ‌های درست</h3><p>این آمار فقط از فعالیت‌های واقعی این دستگاه ساخته می‌شود.</p><strong class="progress-number" id="progress-correct-total">۰</strong></article>
+    <section class="generic-view progress-view">
+      <header class="progress-dashboard-hero">
+        <div class="progress-dashboard-copy"><p class="eyebrow">پیشرفت تو · پروفایل محلی</p><h1>مسیر یادگیری‌ات را ببین</h1><p>آمار واقعی تمرین‌ها و آزمایش‌های همین پروفایل؛ داده‌ها روی همین دستگاه می‌مانند.</p><span class="progress-local-badge"><i></i> خصوصی و آفلاین</span></div>
+        <div class="progress-score-card"><span>پوشش مسیر ۱۳ مبحث</span><strong id="overall-progress">۰٪</strong><div class="progress-score-track"><i id="progress-overall-fill"></i></div><small id="progress-score-caption">با هر پاسخ، این مسیر دقیق‌تر می‌شود.</small></div>
+      </header>
+      <div class="progress-kpi-grid">
+        <article class="progress-kpi"><span class="progress-kpi-icon">◈</span><div><small>مبحث‌های شروع‌شده</small><strong id="progress-topic-count">۰ از ۱۳</strong></div></article>
+        <article class="progress-kpi"><span class="progress-kpi-icon mint">▤</span><div><small>پاسخ‌های ثبت‌شده</small><strong id="progress-answers-total">۰</strong></div></article>
+        <article class="progress-kpi"><span class="progress-kpi-icon amber">✓</span><div><small>دقت تمرین</small><strong id="progress-accuracy">—</strong></div></article>
+        <article class="progress-kpi"><span class="progress-kpi-icon rose">✹</span><div><small>روزهای پیوسته</small><strong id="progress-streak">۰ روز</strong></div></article>
       </div>
+      <div class="progress-insights-grid">
+        <section class="progress-panel activity-panel"><div class="progress-panel-head"><div><span class="section-kicker">هفت روز اخیر</span><h2>ریتم تمرین</h2></div><span id="progress-week-total" class="progress-panel-chip">۰ فعالیت</span></div><div id="progress-week-bars" class="progress-week-bars" role="img" aria-label="نمودار فعالیت هفت روز اخیر"></div><p class="progress-caption" id="progress-week-caption">از این نسخه به بعد، روزهای تمرین‌شده ثبت می‌شوند.</p></section>
+        <aside class="progress-panel next-step-panel"><div class="progress-panel-head"><div><span class="section-kicker">پیشنهاد بعدی</span><h2>یک قدم مناسب</h2></div><span class="next-step-spark">✦</span></div><div id="progress-recommendation"></div><button id="progress-recommend-button" class="progress-recommend-button" type="button" data-lab-topic="probability">رفتن به تمرین پیشنهادی <span aria-hidden="true">←</span></button></aside>
+      </div>
+      <section class="progress-panel progress-topics-panel"><div class="progress-panel-head"><div><span class="section-kicker">نقشهٔ مهارت‌ها</span><h2>۱۳ مبحث، یک مسیر</h2><p>درستی‌ها و پاسخ‌های هر موضوع از تاریخچهٔ همین پروفایل خوانده می‌شوند.</p></div><label class="progress-filter-label"><span class="visually-hidden">فیلتر موضوع‌ها</span><select id="progress-topic-filter"><option value="all">همهٔ مبحث‌ها</option><option value="started">شروع‌شده</option><option value="unseen">شروع‌نشده</option><option value="review">نیازمند مرور</option><option value="steady">تثبیت‌شده</option></select></label></div><div id="progress-topic-list" class="progress-topic-list"></div></section>
+      <section class="progress-panel recent-activity-panel"><div class="progress-panel-head"><div><span class="section-kicker">ثبت‌های تازه</span><h2>آخرین فعالیت‌ها</h2></div><span class="progress-panel-chip">ذخیرهٔ محلی</span></div><div id="progress-recent-list" class="progress-recent-list"></div></section>
     </section>`,
   achievements: () => `
     <section class="generic-view"><header class="generic-head"><p class="eyebrow">نشان‌های یادگیری</p><h1>هر کشف کوچک ارزشمنده</h1><p>نشان‌ها برای تلاش، پشتکار و پیشرفت طراحی می‌شوند؛ نه فقط برای پاسخ‌های سریع و بی‌اشتباه.</p></header><div class="generic-grid">${card("✹", "چهار روز پیوسته", "هر روز یک قدم برای یادگیری برداشتی.", "به‌دست‌آمده", "streak")}${card("⌕", "کاوشگر احتمال", "یک مسیر تازه در احتمال را شروع کردی.", "به‌دست‌آمده", "explorer")}${card("✦", "پرسشگر کنجکاو", "در مسیر گفت‌وگو با معلم هوشمند.", "قفل‌شده", "curious")}</div></section>`,
@@ -578,6 +588,7 @@ const defaultStudentProgress = () => ({
   tutor: { diagnostic: { done: false, score: null, answers: [], completedAt: null } },
   geometry: defaultGeometryState(),
   questionStudio: { generated: 0, answered: 0, correct: 0, topics: {} },
+  activity: [],
 });
 
 function readProfileStore() {
@@ -663,6 +674,11 @@ function getStudentProgress() {
       ...(profile?.progress?.questionStudio || {}),
       topics: { ...(profile?.progress?.questionStudio?.topics || {}) },
     },
+    activity: Array.isArray(profile?.progress?.activity)
+      ? profile.progress.activity
+          .filter((item) => Number.isFinite(item?.at) && Number.isFinite(new Date(item.at).getTime()))
+          .slice(-400)
+      : [],
   };
 }
 
@@ -676,10 +692,17 @@ function saveStudentProgress(progress) {
       tutor: { ...progress.tutor, diagnostic: { ...progress.tutor.diagnostic } },
       geometry: progress.geometry || active.progress?.geometry || defaultGeometryState(),
       questionStudio: { ...progress.questionStudio, topics: { ...progress.questionStudio.topics } },
+      activity: (progress.activity || []).slice(-400),
     };
   writeProfileStore(store);
   renderHomeProgress();
   renderActiveProfile();
+  if (currentViewName === "progress") renderProgressOverview();
+}
+
+function recordLearningActivity(progress, entry) {
+  const activity = Array.isArray(progress.activity) ? progress.activity : [];
+  progress.activity = [...activity, { ...entry, at: Date.now() }].slice(-400);
 }
 
 function faNum(value, digits = 0) {
@@ -711,19 +734,194 @@ function renderHomeProgress() {
   }
 }
 
-function renderProgressOverview() {
-  const data = getStudentProgress().probability;
-  const pct =
-    (data.simulationDone ? 34 : 0) + (data.quizDone ? 33 : 0) + (data.correct > 0 ? 33 : 0);
-  const ring = document.getElementById("overall-progress");
-  if (ring) ring.textContent = `${faNum(pct)}٪`;
-  const exp = document.getElementById("progress-exp-total");
-  const answers = document.getElementById("progress-answers-total");
-  const correct = document.getElementById("progress-correct-total");
-  if (exp) exp.textContent = faNum(data.experiments);
-  if (answers) answers.textContent = faNum(data.answered);
-  if (correct) correct.textContent = faNum(data.correct);
+function getProgressTopicRows(progress = getStudentProgress()) {
+  return MadarCurriculum.topics.map((topic) => {
+    const stored = progress.questionStudio.topics[topic.id] || {};
+    const stats = {
+      generated: Number(stored.generated) || 0,
+      answered: Number(stored.answered) || 0,
+      correct: Number(stored.correct) || 0,
+    };
+    if (topic.id === "probability") {
+      stats.answered += progress.probability.answered;
+      stats.correct += progress.probability.correct;
+    }
+    const accuracy = stats.answered ? stats.correct / stats.answered : null;
+    const state =
+      stats.answered === 0
+        ? "unseen"
+        : stats.answered >= 5 && accuracy >= 0.8
+          ? "steady"
+          : stats.answered >= 2 && accuracy < 0.6
+            ? "review"
+            : "started";
+    return { ...topic, ...stats, accuracy, state };
+  });
 }
+
+function renderProgressTopicList() {
+  const list = document.getElementById("progress-topic-list");
+  if (!list) return;
+  const filter = document.getElementById("progress-topic-filter")?.value || "all";
+  const rows = getProgressTopicRows().filter((topic) => filter === "all" || topic.state === filter);
+  list.innerHTML = rows.length
+    ? rows
+        .map((topic) => {
+          const percent = topic.accuracy === null ? 0 : Math.round(topic.accuracy * 100);
+          const answerProgress = Math.min(100, Math.round((topic.answered / 5) * 100));
+          const stateLabel = {
+            unseen: "تازه",
+            started: "در حال ساخت",
+            review: "نیازمند مرور",
+            steady: "تثبیت‌شده",
+          }[topic.state];
+          const accuracyText = topic.accuracy === null ? "بدون پاسخ" : `${faNum(percent)}٪ دقت`;
+          return `<article class="progress-topic-row state-${topic.state}">
+            <div class="progress-topic-top"><div><span class="progress-topic-strand">${escapeHtml(topic.strand)}</span><h3>${escapeHtml(topic.title)}</h3></div><span class="progress-topic-state">${stateLabel}</span></div>
+            <p>${escapeHtml(topic.objectives[0])}</p>
+            <div class="progress-topic-stats"><span>${faNum(topic.answered)} پاسخ از ۵</span><b>${accuracyText}</b></div>
+            <div class="progress-topic-bar" role="progressbar" aria-label="تمرین‌های ${escapeHtml(topic.shortTitle)}" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${Math.min(5, topic.answered)}"><i style="width:${answerProgress}%"></i></div>
+            <button class="progress-topic-action" type="button" data-lab-topic="${topic.id}" aria-label="تمرین ${escapeHtml(topic.title)}">ادامهٔ تمرین <span aria-hidden="true">←</span></button>
+          </article>`;
+        })
+        .join("")
+    : '<p class="progress-no-results">در این دسته هنوز مبحثی ثبت نشده است.</p>';
+}
+
+function renderProgressActivity(progress) {
+  const bars = document.getElementById("progress-week-bars");
+  const weekTotal = document.getElementById("progress-week-total");
+  const caption = document.getElementById("progress-week-caption");
+  if (!bars) return;
+
+  const activity = Array.isArray(progress.activity) ? progress.activity : [];
+  const today = new Date();
+  const days = Array.from({ length: 7 }, (_, offset) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - (6 - offset));
+    const entries = activity.filter((item) => new Date(item.at).toDateString() === date.toDateString());
+    return {
+      date,
+      count: entries.length,
+      label: new Intl.DateTimeFormat("fa-IR", { weekday: "short" }).format(date),
+    };
+  });
+  const maxCount = Math.max(1, ...days.map((day) => day.count));
+  const total = days.reduce((sum, day) => sum + day.count, 0);
+  bars.innerHTML = days
+    .map((day) => {
+      const height = day.count ? Math.max(13, Math.round((day.count / maxCount) * 100)) : 5;
+      const todayClass = day.date.toDateString() === today.toDateString() ? " is-today" : "";
+      return `<div class="progress-week-column${todayClass}" aria-label="${day.label}: ${faNum(day.count)} فعالیت"><div class="progress-week-track"><i style="height:${height}%"></i><span>${faNum(day.count)}</span></div><small>${day.label}</small></div>`;
+    })
+    .join("");
+  if (weekTotal) weekTotal.textContent = `${faNum(total)} فعالیت`;
+  if (caption) {
+    const activeDays = days.filter((day) => day.count > 0).length;
+    caption.textContent = total
+      ? `${faNum(activeDays)} روز فعال در این هفته؛ هر ستون یک پاسخ یا آزمایش ثبت‌شده است.`
+      : "فعالیت‌های تازه از این نسخه به بعد در همین پروفایل ثبت می‌شوند.";
+  }
+}
+
+function renderProgressRecentActivity(progress) {
+  const list = document.getElementById("progress-recent-list");
+  if (!list) return;
+  const topicNames = Object.fromEntries(MadarCurriculum.topics.map((topic) => [topic.id, topic.shortTitle]));
+  const recent = [...(progress.activity || [])].sort((a, b) => b.at - a.at).slice(0, 6);
+  if (!recent.length) {
+    list.innerHTML = '<p class="progress-no-results">هنوز فعالیت زمان‌دار ثبت نشده؛ آمار کلی تمرین‌ها همچنان در دسترس است.</p>';
+    return;
+  }
+  list.innerHTML = recent
+    .map((item) => {
+      const isSimulation = item.kind === "simulation";
+      const isCorrect = item.correct === true;
+      const title = isSimulation
+        ? "اجرای آزمایش احتمال"
+        : item.kind === "probability-quiz"
+          ? "تمرین احتمال"
+          : `تمرین ${topicNames[item.topic] || "ریاضی"}`;
+      const detail = isSimulation
+        ? `${faNum(item.amount || 0)} بار آزمایش`
+        : isCorrect
+          ? "پاسخ درست"
+          : "برای مرور دوباره";
+      const when = new Intl.DateTimeFormat("fa-IR", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(item.at));
+      return `<div class="progress-recent-item"><span class="progress-recent-icon ${isSimulation ? "is-simulation" : isCorrect ? "is-correct" : "is-review"}">${isSimulation ? "◉" : isCorrect ? "✓" : "↻"}</span><span class="progress-recent-copy"><strong>${title}</strong><small>${detail}</small></span><time datetime="${new Date(item.at).toISOString()}">${when}</time></div>`;
+    })
+    .join("");
+}
+
+function calculateLearningStreak(activity) {
+  const activeDays = new Set(activity.map((item) => new Date(item.at).toDateString()));
+  const cursor = new Date();
+  cursor.setHours(0, 0, 0, 0);
+  if (!activeDays.has(cursor.toDateString())) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  while (activeDays.has(cursor.toDateString()) && streak < 365) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+function renderProgressOverview() {
+  const overallProgressNode = document.getElementById("overall-progress");
+  if (!overallProgressNode) return;
+  const progress = getStudentProgress();
+  const rows = getProgressTopicRows(progress);
+  const totalAnswers = progress.questionStudio.answered + progress.probability.answered;
+  const totalCorrect = progress.questionStudio.correct + progress.probability.correct;
+  const accuracy = totalAnswers ? Math.round((totalCorrect / totalAnswers) * 100) : null;
+  const started = rows.filter((topic) => topic.answered > 0).length;
+  const completedUnits = rows.reduce((sum, topic) => sum + Math.min(5, topic.answered), 0);
+  const totalUnits = rows.length * 5;
+  const percent = totalUnits ? Math.round((completedUnits / totalUnits) * 100) : 0;
+  const recommendationStatsByTopic = { ...progress.questionStudio.topics };
+  if (progress.probability.answered) {
+    const probabilityStats = (recommendationStatsByTopic.probability ||= {
+      generated: 0,
+      answered: 0,
+      correct: 0,
+    });
+    probabilityStats.generated = Math.max(probabilityStats.generated || 0, progress.probability.answered);
+    probabilityStats.answered = (probabilityStats.answered || 0) + progress.probability.answered;
+    probabilityStats.correct = (probabilityStats.correct || 0) + progress.probability.correct;
+  }
+  const recommendationId = MadarQuestionEngine.recommendTopic(recommendationStatsByTopic);
+  const recommendation = MadarCurriculum.topics.find((topic) => topic.id === recommendationId);
+  const recommendationStats = recommendationStatsByTopic[recommendationId] || {};
+
+  overallProgressNode.textContent = `${faNum(percent)}٪`;
+  document.getElementById("progress-overall-fill").style.width = `${percent}%`;
+  document.getElementById("progress-score-caption").textContent = `${faNum(completedUnits)} از ${faNum(totalUnits)} پاسخِ معیار برای مرور ثبت شده`;
+  document.getElementById("progress-topic-count").textContent = `${faNum(started)} از ${faNum(rows.length)}`;
+  document.getElementById("progress-answers-total").textContent = faNum(totalAnswers);
+  document.getElementById("progress-accuracy").textContent = accuracy === null ? "—" : `${faNum(accuracy)}٪`;
+  document.getElementById("progress-streak").textContent = `${faNum(calculateLearningStreak(progress.activity))} روز`;
+
+  const recommendationNode = document.getElementById("progress-recommendation");
+  const recommendationButton = document.getElementById("progress-recommend-button");
+  if (recommendationNode && recommendation) {
+    const reason =
+      recommendationStats.answered > 0
+        ? `دقت ثبت‌شده: ${faNum(Math.round((recommendationStats.correct / recommendationStats.answered) * 100))}٪؛ چند تمرین دیگر کمک می‌کند این مهارت تثبیت شود.`
+        : "هنوز تمرینی از این مبحث ثبت نشده؛ با یک سؤال کوتاه شروع کن.";
+    recommendationNode.innerHTML = `<div class="progress-recommend-card"><span class="progress-recommend-icon">${escapeHtml(recommendation.shortTitle.slice(0, 2))}</span><div><span>${escapeHtml(recommendation.strand)}</span><strong>${escapeHtml(recommendation.title)}</strong><p>${reason}</p></div></div>`;
+    recommendationButton.dataset.labTopic = recommendation.id;
+  }
+
+  renderProgressActivity(progress);
+  renderProgressRecentActivity(progress);
+  renderProgressTopicList();
+}
+
 
 function renderActiveProfile() {
   const active = getActiveProfile();
@@ -1756,6 +1954,11 @@ function checkGeneratedAnswer() {
     progress.questionStudio.correct += 1;
     topicStats.correct += 1;
   }
+  recordLearningActivity(progress, {
+    kind: "question",
+    topic: currentGeneratedQuestion.topic,
+    correct,
+  });
   saveStudentProgress(progress);
   const correctOption = [...document.querySelectorAll(".generated-option")].find(
     (button) => button.dataset.questionAnswer === currentGeneratedQuestion.answer,
@@ -2020,6 +2223,7 @@ function runProbabilitySimulation() {
   progress.probability.experiments += 1;
   progress.probability.trials += count;
   progress.probability.simulationDone = true;
+  recordLearningActivity(progress, { kind: "simulation", topic: "probability", amount: count });
   saveStudentProgress(progress);
   updateProbabilityStats();
 }
@@ -2116,6 +2320,7 @@ function submitProbabilityAnswer() {
     progress.probability.answered += 1;
     progress.probability.correct += 1;
     progress.probability.quizDone = true;
+    recordLearningActivity(progress, { kind: "probability-quiz", topic: "probability", correct: true });
     saveStudentProgress(progress);
     document.querySelectorAll(".quiz-option").forEach((button) => (button.disabled = true));
     document.querySelector(`[data-quiz-answer="${correct}"]`)?.classList.add("correct-answer");
@@ -2143,6 +2348,7 @@ function submitProbabilityAnswer() {
     const progress = getStudentProgress();
     progress.probability.answered += 1;
     progress.probability.quizDone = true;
+    recordLearningActivity(progress, { kind: "probability-quiz", topic: "probability", correct: false });
     saveStudentProgress(progress);
     document.querySelectorAll(".quiz-option").forEach((button) => (button.disabled = true));
     document.querySelector(`[data-quiz-answer="${correct}"]`)?.classList.add("correct-answer");
@@ -2257,7 +2463,12 @@ function setView(name) {
   if (name === "teacher") initTeacher();
   if (name === "geometry") initGeometryBoard();
   if (name === "questions") initQuestionStudio();
-  if (name === "progress") renderProgressOverview();
+  if (name === "progress") {
+    renderProgressOverview();
+    document
+      .getElementById("progress-topic-filter")
+      ?.addEventListener("change", renderProgressTopicList);
+  }
 }
 
 document.querySelectorAll("[data-view]").forEach((button) =>
