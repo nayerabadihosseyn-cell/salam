@@ -550,8 +550,7 @@ const pageTemplates = {
             <button id="geo-export-svg" type="button" title="خروجی تصویر">⤓</button>
           </div>
           <div class="geometry-board-wrap ggb-canvas-wrap"><svg id="geometry-canvas" class="geometry-canvas" viewBox="0 0 800 500" role="application" aria-label="صفحهٔ رسم هندسی تعاملی">
-            <defs><pattern id="geo-grid-small" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e4e7f2" stroke-width="1" vector-effect="non-scaling-stroke" shape-rendering="crispEdges"/></pattern><pattern id="geo-grid-large" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#geo-grid-small)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#c2c7dc" stroke-width="1.2" vector-effect="non-scaling-stroke" shape-rendering="crispEdges"/></pattern></defs>
-            <rect class="geo-grid-bg" x="0" y="0" width="800" height="500" fill="url(#geo-grid-large)"/><g id="geo-axes-layer"></g><g id="geo-graph-layer"></g><g id="geo-drawing"></g><g id="geo-point-layer"></g>
+            <rect class="geo-grid-bg" x="-5000" y="-5000" width="10000" height="10000" fill="#ffffff"/><g id="geo-axes-layer"></g><g id="geo-graph-layer"></g><g id="geo-drawing"></g><g id="geo-point-layer"></g>
           </svg></div>
         </section>
       </div>
@@ -2200,35 +2199,6 @@ function applyGeoViewBox() {
   const canvas = document.getElementById("geometry-canvas");
   if (!canvas) return;
   canvas.setAttribute("viewBox", `${geoView.x.toFixed(1)} ${geoView.y.toFixed(1)} ${geoView.w.toFixed(1)} ${geoView.h.toFixed(1)}`);
-  const step = getGeoAdaptiveStep();
-  const large = step * 100;
-  const small = large / 5;
-  const patSmall = canvas.querySelector("#geo-grid-small");
-  const patLarge = canvas.querySelector("#geo-grid-large");
-  if (patSmall) {
-    patSmall.setAttribute("width", small);
-    patSmall.setAttribute("height", small);
-    const p = patSmall.querySelector("path");
-    if (p) p.setAttribute("d", `M ${small} 0 L 0 0 0 ${small}`);
-  }
-  if (patLarge) {
-    patLarge.setAttribute("width", large);
-    patLarge.setAttribute("height", large);
-    const r = patLarge.querySelector("rect");
-    const p = patLarge.querySelector("path");
-    if (r) {
-      r.setAttribute("width", large);
-      r.setAttribute("height", large);
-    }
-    if (p) p.setAttribute("d", `M ${large} 0 L 0 0 0 ${large}`);
-  }
-  const bg = canvas.querySelector(".geo-grid-bg");
-  if (bg) {
-    bg.setAttribute("x", geoView.x - 200);
-    bg.setAttribute("y", geoView.y - 200);
-    bg.setAttribute("width", geoView.w + 400);
-    bg.setAttribute("height", geoView.h + 400);
-  }
 }
 
 function setGeometryTool(tool) {
@@ -2341,27 +2311,41 @@ function renderGeometryAxesAndGraphs() {
   const axesLayer = document.getElementById("geo-axes-layer");
   const graphLayer = document.getElementById("geo-graph-layer");
   if (!axesLayer || !graphLayer || !geometryState) return;
+  const step = getGeoAdaptiveStep();
+  const minor = step / 5;
+  const zoom = 800 / Math.max(1, geoView.w);
+  const fontSize = (11 / zoom).toFixed(1);
+  const xMin = Math.floor((geoView.x - 400) / (100 * step)) * step - step;
+  const xMax = Math.ceil((geoView.x + geoView.w - 400) / (100 * step)) * step + step;
+  const yMin = Math.floor((250 - (geoView.y + geoView.h)) / (100 * step)) * step - step;
+  const yMax = Math.ceil((250 - geoView.y) / (100 * step)) * step + step;
+  const topY = geoView.y - 50;
+  const botY = geoView.y + geoView.h + 50;
+  const leftX = geoView.x - 50;
+  const rightX = geoView.x + geoView.w + 50;
+  let grid = "";
+  for (let x = xMin; x <= xMax; x = Number((x + minor).toFixed(5))) {
+    const px = 400 + x * 100;
+    const isMajor = Math.abs(Math.round(x / step) * step - x) < 1e-4;
+    grid += `<line class="${isMajor ? "geo-grid-major" : "geo-grid-minor"}" x1="${px}" y1="${topY}" x2="${px}" y2="${botY}"/>`;
+  }
+  for (let y = yMin; y <= yMax; y = Number((y + minor).toFixed(5))) {
+    const py = 250 - y * 100;
+    const isMajor = Math.abs(Math.round(y / step) * step - y) < 1e-4;
+    grid += `<line class="${isMajor ? "geo-grid-major" : "geo-grid-minor"}" x1="${leftX}" y1="${py}" x2="${rightX}" y2="${py}"/>`;
+  }
   if (geometryState.showAxes) {
-    const step = getGeoAdaptiveStep();
-    const zoom = 800 / Math.max(1, geoView.w);
-    const fontSize = (11 / zoom).toFixed(1);
-    const xMin = Math.floor((geoView.x - 400) / (100 * step)) * step - step;
-    const xMax = Math.ceil((geoView.x + geoView.w - 400) / (100 * step)) * step + step;
-    const yMin = Math.floor((250 - (geoView.y + geoView.h)) / (100 * step)) * step - step;
-    const yMax = Math.ceil((250 - geoView.y) / (100 * step)) * step + step;
-    let axes = `<line class="geo-axis" x1="${geoView.x - 100}" y1="250" x2="${geoView.x + geoView.w + 100}" y2="250"/><line class="geo-axis" x1="400" y1="${geoView.y - 100}" x2="400" y2="${geoView.y + geoView.h + 100}"/>`;
+    grid += `<line class="geo-axis" x1="${leftX}" y1="250" x2="${rightX}" y2="250"/><line class="geo-axis" x1="400" y1="${topY}" x2="400" y2="${botY}"/>`;
     for (let x = xMin; x <= xMax; x = Number((x + step).toFixed(4))) {
       if (Math.abs(x) < 1e-6) continue;
-      axes += `<text class="geo-axis-label" style="font-size:${fontSize}px" x="${400 + x * 100}" y="${250 + 16 / zoom}">${faNum(x)}</text>`;
+      grid += `<text class="geo-axis-label" style="font-size:${fontSize}px" x="${400 + x * 100}" y="${250 + 16 / zoom}">${faNum(x)}</text>`;
     }
     for (let y = yMin; y <= yMax; y = Number((y + step).toFixed(4))) {
       if (Math.abs(y) < 1e-6) continue;
-      axes += `<text class="geo-axis-label" style="font-size:${fontSize}px" x="${400 + 14 / zoom}" y="${250 - y * 100}">${faNum(y)}</text>`;
+      grid += `<text class="geo-axis-label" style="font-size:${fontSize}px" x="${400 + 14 / zoom}" y="${250 - y * 100}">${faNum(y)}</text>`;
     }
-    axesLayer.innerHTML = axes;
-  } else {
-    axesLayer.innerHTML = "";
   }
+  axesLayer.innerHTML = grid;
   const graphs = Array.isArray(geometryState.graphs) ? geometryState.graphs : [];
   graphLayer.innerHTML = graphs
     .map((g) => {

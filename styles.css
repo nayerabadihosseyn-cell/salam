@@ -10331,3 +10331,16 @@ html[data-visual-theme="jade"] .riaziyar-chat-form textarea { color: #e5fff0; }
   fill: #4b5168;
   font-weight: 600;
 }
+
+.geo-grid-minor {
+  stroke: #eceef7;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+}
+.geo-grid-major {
+  stroke: #cbd0e3;
+  stroke-width: 1.15;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+}
