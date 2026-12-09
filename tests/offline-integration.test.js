@@ -187,11 +187,13 @@ test("home activity summary is data-driven and primary controls expose keyboard 
   assert.match(readme, /## دسترس‌پذیری و شفافیت داده/);
 });
 
-test("Cloudflare worker deployment is manual and reads credentials only from GitHub secrets", () => {
-  const workflow = read(".github/workflows/deploy-llm-worker.yml");
-  assert.match(workflow, /workflow_dispatch/);
+test("Cloudflare worker deploy is optional and uses GitHub Actions secrets", () => {
+  const workflow = read(".github/workflows/pages.yml");
+  assert.match(workflow, /Deploy LLM gateway to Cloudflare when credentials are configured/);
   assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN/);
   assert.match(workflow, /vars\.CLOUDFLARE_ACCOUNT_ID/);
+  assert.match(workflow, /id: cloudflare-config/);
+  assert.match(workflow, /steps\.cloudflare-config\.outputs\.enabled == 'true'/);
   assert.doesNotMatch(workflow, /CLOUDFLARE_API_TOKEN\s*:\s*["'][^$]/);
 });
 

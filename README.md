@@ -121,8 +121,8 @@ python -m http.server 4173 --bind 0.0.0.0
 1. در Cloudflare یک حساب بسازید و از **Workers & Pages** کپیِ **Account ID** را بردارید.
 2. در **My Profile → API Tokens** یک Token برای ویرایش Cloudflare Workers بسازید و آن را فقط به حساب خود محدود کنید.
 3. در مخزن GitHub به **Settings → Secrets and variables → Actions** بروید. متغیر `CLOUDFLARE_ACCOUNT_ID` را با Account ID بسازید و Secret `CLOUDFLARE_API_TOKEN` را با Token بسازید. Token را در چت یا کد قرار ندهید.
-4. در تب **Actions**، گردش‌کار **Deploy LLM gateway to Cloudflare** را باز و **Run workflow** را انتخاب کنید. پس از موفقیت، نشانی `https://madar-llm-gateway.<your-subdomain>.workers.dev` را از گزارش همان اجرا بردارید.
-5. مقدار URL عمومی را در **Settings → Secrets and variables → Actions → Variables** با نام `MADAR_LLM_ENDPOINT` ذخیره کنید؛ این URL محرمانه نیست. سپس از تب **Actions**، گردش‌کار **Deploy static site to GitHub Pages** را با شاخهٔ فعال اجرا کنید. گزینهٔ LLM بعد از این انتشار فعال می‌شود.
+4. در تب **Actions**، گردش‌کار **Deploy static site to GitHub Pages** را با شاخهٔ فعال اجرا کنید. اگر دو مقدار Cloudflare بالا تنظیم شده باشند، همان اجرا Worker را هم منتشر می‌کند؛ URL آن را از گزارش مرحلهٔ Cloudflare بردارید.
+5. مقدار URL عمومی را در **Settings → Secrets and variables → Actions → Variables** با نام `MADAR_LLM_ENDPOINT` ذخیره کنید؛ این URL محرمانه نیست. سپس همان گردش‌کار **Deploy static site to GitHub Pages** را دوباره اجرا کنید تا سایت با endpoint جدید منتشر و گزینهٔ LLM فعال شود.
 
 اگر ترمینال را ترجیح می‌دهید، همین Worker با `npx wrangler login` و `npx wrangler deploy` هم منتشر می‌شود. برای بازکردن دسترسی محلی هنگام توسعه، موقتاً `ALLOWED_ORIGINS` را در `wrangler.toml` با مبدأ دقیق localhost تکمیل کنید؛ در انتشار، فقط مبدأ Pages مجاز بماند.
 

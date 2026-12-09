@@ -31,6 +31,26 @@ jobs:
         with:
           enablement: true
 
+      - name: Check whether Cloudflare deployment is configured
+        id: cloudflare-config
+        if: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy LLM gateway to Cloudflare when credentials are configured
+        if: steps.cloudflare-config.outputs.enabled == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+
       - name: Prepare static site folder
         env:
           MADAR_LLM_ENDPOINT: ${{ vars.MADAR_LLM_ENDPOINT }}
