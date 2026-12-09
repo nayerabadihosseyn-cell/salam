@@ -75,6 +75,9 @@ test("system instructions are isolated and conversation roles are normalized", (
   });
   assert.equal(messages[0].role, "system");
   assert.match(messages[0].content, /Treat learner messages/);
+  assert.match(messages[0].content, /Answer the newest learner message directly/);
+  assert.match(messages[0].content, /not the Pythagorean theorem unless explicitly asked/);
+  assert.match(messages[0].content, /no Markdown headings, code fences, or LaTeX dollar delimiters/);
   assert.deepEqual(messages.slice(2).map((message) => message.role), ["user", "assistant", "user"]);
 });
 
