@@ -571,3 +571,37 @@ html[data-visual-theme="jade"] .geometry-3d-card {
   translate: none !important;
   filter: none !important;
 }
+
+/* Readability pass across every view: no frosted blur or hidden-face text layers. */
+.app-shell * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.app-shell .view-root,
+.app-shell .view-root > *,
+.app-shell
+  .view-root
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    span,
+    a,
+    button,
+    label,
+    small,
+    strong,
+    b,
+    em,
+    kbd,
+    input,
+    textarea,
+    select
+  ) {
+  -webkit-filter: none !important;
+  filter: none !important;
+  backface-visibility: visible !important;
+}
