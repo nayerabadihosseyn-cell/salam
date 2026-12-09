@@ -412,6 +412,7 @@ const pageTemplates = {
           </div>
           <div class="riaziyar-heading-actions">
             <span class="tutor-engine-badge" id="tutor-engine-status"><i></i><span id="tutor-engine-status-text">ریاضی‌یار آفلاین آماده است</span></span>
+            <button type="button" class="riaziyar-share-btn" id="tutor-new-chat-top" title="ساخت گفت‌وگوی جدید">+ چت جدید</button>
             <button type="button" class="riaziyar-share-btn" id="tutor-share-chat" title="کپی لینک اشتراک‌گذاری این گفت‌وگو">اشتراک‌گذاری</button>
           </div>
         </header>
@@ -1879,6 +1880,7 @@ function initTutorChat(progress) {
   const modeOfflineBtn = document.getElementById("tutor-mode-offline");
   const modeOnlineBtn = document.getElementById("tutor-mode-online");
   const newChatBtn = document.getElementById("tutor-new-chat");
+  const newChatTopBtn = document.getElementById("tutor-new-chat-top");
   const shareBtn = document.getElementById("tutor-share-chat");
   const sidebarToggle = document.getElementById("tutor-sidebar-toggle");
   const sidebar = document.getElementById("riaziyar-sidebar");
@@ -1935,7 +1937,7 @@ function initTutorChat(progress) {
     }
     syncModeUI("online");
   });
-  newChatBtn?.addEventListener("click", () => {
+  function startNewChat() {
     const profileId = getActiveProfile().id;
     const { chats } = getTutorChatState(getStudentProgress(), activeTutorMode);
     const fresh = {
@@ -1950,7 +1952,9 @@ function initTutorChat(progress) {
     renderTutorConversation([]);
     sidebar?.classList.remove("is-open");
     input?.focus();
-  });
+  }
+  newChatBtn?.addEventListener("click", startNewChat);
+  newChatTopBtn?.addEventListener("click", startNewChat);
   sidebarToggle?.addEventListener("click", () => {
     sidebar?.classList.toggle("is-open");
   });
