@@ -10127,3 +10127,188 @@ html[data-visual-theme="jade"] .riaziyar-chat-form textarea { color: #e5fff0; }
   .ggb-workspace { grid-template-columns: minmax(0, 1fr); }
   .ggb-algebra-pane { border-left: 0; border-bottom: 1px solid var(--theme-line, #e0deec); max-height: 210px; }
 }
+
+/* GeoGebra Calculator Suite UI */
+.ggb-suite {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 112px);
+  min-height: 540px;
+  border: 1px solid var(--theme-line, #e0deec);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--theme-surface, #fff);
+}
+.ggb-suite-main {
+  display: grid;
+  grid-template-columns: 58px 250px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.ggb-suite-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border-left: 1px solid var(--theme-line, #e0deec);
+  background: color-mix(in srgb, var(--theme-ink, #25213e) 3%, var(--theme-surface, #fff));
+}
+.ggb-rail-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--theme-muted, #85879d);
+  font-size: 16px;
+  cursor: pointer;
+}
+.ggb-rail-btn small { font-size: 9px; margin-top: 2px; }
+.ggb-rail-btn.active {
+  background: color-mix(in srgb, var(--theme-accent, #7556e8) 14%, transparent);
+  color: var(--theme-accent, #7556e8);
+  font-weight: 700;
+}
+.ggb-kbd-toggle { margin-top: auto; }
+.ggb-suite-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--theme-line, #e0deec);
+  background: var(--theme-surface, #fff);
+}
+.ggb-tab-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.ggb-tab-pane[hidden] { display: none; }
+.ggb-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+}
+.ggb-tools-grid .geo-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 58px;
+  border: 1px solid var(--theme-line, #e0deec);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--theme-ink, #25213e);
+  font-size: 17px;
+  cursor: pointer;
+}
+.ggb-tools-grid .geo-tool span { font-size: 10px; margin-top: 3px; }
+.ggb-tools-grid .geo-tool.active {
+  border-color: var(--theme-accent, #7556e8);
+  background: color-mix(in srgb, var(--theme-accent, #7556e8) 14%, transparent);
+  color: var(--theme-accent, #7556e8);
+}
+.ggb-suite-canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ggb-float-top {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ggb-float-top button,
+.ggb-float-right button {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--theme-line, #e0deec);
+  border-radius: 18px;
+  background: var(--theme-surface, #fff);
+  color: var(--theme-ink, #25213e);
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+.ggb-float-hint {
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #3a3756;
+  font-size: 10px;
+}
+.ggb-float-right {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ggb-float-right button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 15px;
+}
+.ggb-math-kbd {
+  border-top: 1px solid var(--theme-line, #e0deec);
+  background: color-mix(in srgb, var(--theme-ink, #25213e) 4%, var(--theme-surface, #fff));
+  padding: 8px 12px;
+}
+.ggb-kbd-keys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+.ggb-kbd-keys button {
+  height: 36px;
+  border: 1px solid var(--theme-line, #e0deec);
+  border-radius: 8px;
+  background: var(--theme-surface, #fff);
+  color: var(--theme-ink, #25213e);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ggb-kbd-keys .ggb-kbd-enter {
+  background: var(--theme-accent, #7556e8);
+  color: #fff;
+  border-color: transparent;
+}
+.ggb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  direction: ltr;
+}
+.ggb-table th,
+.ggb-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--theme-line, #e0deec);
+  text-align: center;
+}
+@media (max-width: 820px) {
+  .ggb-suite { height: auto; min-height: 580px; }
+  .ggb-suite-main { grid-template-columns: minmax(0, 1fr); }
+  .ggb-suite-rail { flex-direction: row; justify-content: space-around; border-left: 0; border-bottom: 1px solid var(--theme-line, #e0deec); }
+  .ggb-kbd-toggle { margin-top: 0; }
+  .ggb-suite-panel { border-left: 0; border-bottom: 1px solid var(--theme-line, #e0deec); max-height: 220px; }
+}

@@ -491,55 +491,90 @@ const pageTemplates = {
       <p class="question-engine-note"><span>ⓘ</span> این نسخه موتور الگوریتمیِ آفلاین دارد، نه مدل زبانی مولد؛ تنوع سؤال‌ها کنترل‌شده است تا جواب ریاضی قابل‌وارسی بماند.</p>
     </section>`,
   geometry: () => `
-    <section class="generic-view ggb-shell" aria-label="میز رسم پویا شبیه جئوجبرا">
-      <div class="ggb-toolbar" role="toolbar" aria-label="ابزارهای رسم جئوجبرا">
-        <div class="ggb-tool-group">
-          <button class="geo-tool active" data-geo-tool="select" title="انتخاب و جابه‌جایی">↖<span>حرکت</span></button>
-          <button class="geo-tool" data-geo-tool="point" title="افزودن نقطه">•<span>نقطه</span></button>
-          <button class="geo-tool" data-geo-tool="segment" title="رسم پاره‌خط">╱<span>پاره‌خط</span></button>
-          <button class="geo-tool" data-geo-tool="line" title="رسم خط راست">↔<span>خط</span></button>
-          <button class="geo-tool" data-geo-tool="ray" title="رسم نیم‌خط">→<span>نیم‌خط</span></button>
-          <button class="geo-tool" data-geo-tool="circle" title="رسم دایره">◯<span>دایره</span></button>
-          <button class="geo-tool" data-geo-tool="triangle" title="ساخت چندضلعی / مثلث">△<span>مثلث</span></button>
-          <button class="geo-tool" data-geo-tool="angle" title="اندازه‌گیری زاویه (۳ نقطه)">∠<span>زاویه</span></button>
-          <button class="geo-tool" data-geo-tool="midpoint" title="نقطهٔ میانی (۲ نقطه)">◫<span>میانی</span></button>
-        </div>
-        <div class="ggb-actions">
-          <button id="geo-toggle-axes" type="button" title="نمایش/پنهان‌کردن محورهای مختصات">محورها</button>
-          <button id="geo-export-svg" type="button" title="دانلود تصویر رسم">خروجی</button>
-          <button id="geo-undo" title="واگرد" aria-label="واگرد">↶</button>
-          <button id="geo-reset" title="بازگرداندن شکل نمونه">⟳</button>
-          <button id="geo-clear" title="پاک‌کردن صفحه">پاک‌کردن</button>
-        </div>
-      </div>
-      <div class="ggb-workspace">
-        <aside class="ggb-algebra-pane" aria-label="پنل جبر">
-          <form id="geo-algebra-form" class="ggb-input-bar">
-            <span class="ggb-plus">+</span>
-            <input id="geo-algebra-input" type="text" dir="ltr" placeholder="Input: y = 2x + 1">
-            <button type="submit" aria-label="رسم">↵</button>
-          </form>
-          <div class="ggb-algebra-head">
-            <span>جبر (Algebra)</span>
-            <button type="button" id="geo-clear-graphs">پاک‌کردن نمودارها</button>
+    <section class="generic-view ggb-suite" aria-label="میز رسم پویا شبیه جئوجبرا">
+      <div class="ggb-suite-main">
+        <nav class="ggb-suite-rail" aria-label="بخش‌های جئوجبرا">
+          <button type="button" class="ggb-rail-btn active" data-ggb-tab="algebra"><span>🧮</span><small>جبر</small></button>
+          <button type="button" class="ggb-rail-btn" data-ggb-tab="tools"><span>📐</span><small>ابزارها</small></button>
+          <button type="button" class="ggb-rail-btn" data-ggb-tab="table"><span>▤</span><small>جدول</small></button>
+          <button type="button" class="ggb-rail-btn ggb-kbd-toggle" id="geo-kbd-toggle" title="صفحه‌کلید ریاضی"><span>⌨</span><small>کیبورد</small></button>
+        </nav>
+        <aside class="ggb-suite-panel" id="ggb-suite-panel">
+          <div class="ggb-tab-pane active" data-ggb-pane="algebra">
+            <form id="geo-algebra-form" class="ggb-input-bar">
+              <span class="ggb-plus">+</span>
+              <input id="geo-algebra-input" type="text" dir="ltr" placeholder="y = 2x + 1">
+              <button type="submit" aria-label="رسم">↵</button>
+            </form>
+            <div class="ggb-algebra-head">
+              <span>جبر (Algebra)</span>
+              <button type="button" id="geo-clear-graphs">پاک‌کردن نمودارها</button>
+            </div>
+            <div id="geo-algebra-list" class="ggb-algebra-list"></div>
           </div>
-          <div id="geo-algebra-list" class="ggb-algebra-list"></div>
+          <div class="ggb-tab-pane" data-ggb-pane="tools" hidden>
+            <div class="ggb-tools-grid">
+              <button class="geo-tool active" data-geo-tool="select">↖<span>حرکت</span></button>
+              <button class="geo-tool" data-geo-tool="point">•<span>نقطه</span></button>
+              <button class="geo-tool" data-geo-tool="segment">╱<span>پاره‌خط</span></button>
+              <button class="geo-tool" data-geo-tool="line">↔<span>خط</span></button>
+              <button class="geo-tool" data-geo-tool="ray">→<span>نیم‌خط</span></button>
+              <button class="geo-tool" data-geo-tool="circle">◯<span>دایره</span></button>
+              <button class="geo-tool" data-geo-tool="triangle">△<span>مثلث</span></button>
+              <button class="geo-tool" data-geo-tool="angle">∠<span>زاویه</span></button>
+              <button class="geo-tool" data-geo-tool="midpoint">◫<span>میانی</span></button>
+            </div>
+          </div>
+          <div class="ggb-tab-pane" data-ggb-pane="table" hidden>
+            <div class="ggb-algebra-head"><span>جدول مقادیر (Table)</span></div>
+            <div id="geo-table-list" class="ggb-table-list"></div>
+          </div>
           <div class="ggb-inspector-mini">
             <div><small>شکل فعال:</small> <strong id="geo-shape-name">مثلث ABC</strong></div>
             <div><small>مساحت:</small> <strong id="geo-area">—</strong> · <small>محیط:</small> <strong id="geo-perimeter">—</strong></div>
-            <div class="ggb-hidden-meta" hidden><span id="geo-board-title"></span><span id="geo-sides"></span><span id="geo-selected-name"></span><span id="geo-x"></span><span id="geo-y"></span><button id="geo-delete-point" disabled></button></div>
+            <div class="ggb-hidden-meta" hidden><span id="geo-board-title"></span><span id="geo-sides"></span><span id="geo-selected-name"></span><span id="geo-x"></span><span id="geo-y"></span><button id="geo-delete-point" disabled></button><span id="geo-object-count"></span></div>
           </div>
         </aside>
-        <section class="ggb-graphics-pane">
-          <div class="ggb-graphics-bar">
-            <span id="geo-tool-hint">نقطه‌ها را بکش تا اندازه‌ها تغییر کنند.</span>
-            <span id="geo-object-count">۳ نقطه · ۱ شکل</span>
+        <section class="ggb-suite-canvas">
+          <div class="ggb-float-top">
+            <button id="geo-undo" title="واگرد" aria-label="واگرد">↶</button>
+            <button id="geo-reset" title="بازگرداندن شکل نمونه">⟳</button>
+            <button id="geo-clear" title="پاک‌کردن صفحه">پاک‌کردن</button>
+            <span id="geo-tool-hint" class="ggb-float-hint">نقطه‌ها را بکش تا اندازه‌ها تغییر کنند.</span>
           </div>
-          <div class="geometry-board-wrap ggb-canvas-wrap"><svg id="geometry-canvas" class="geometry-canvas" viewBox="0 0 800 500" role="application" aria-label="صفحهٔ رسم هندسی تعاملی؛ نقطه‌ها را با ماوس یا کلیدهای جهت‌نما جابه‌جا کن">
+          <div class="ggb-float-right">
+            <button id="geo-toggle-axes" type="button" title="محورهای مختصات">⌖</button>
+            <button id="geo-export-svg" type="button" title="خروجی تصویر">⤓</button>
+          </div>
+          <div class="geometry-board-wrap ggb-canvas-wrap"><svg id="geometry-canvas" class="geometry-canvas" viewBox="0 0 800 500" role="application" aria-label="صفحهٔ رسم هندسی تعاملی">
             <defs><pattern id="geo-grid-small" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e9e8f2" stroke-width="1"/></pattern><pattern id="geo-grid-large" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#geo-grid-small)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#d5d3e5" stroke-width="1.2"/></pattern></defs>
             <rect class="geo-grid-bg" x="0" y="0" width="800" height="500" fill="url(#geo-grid-large)"/><g id="geo-axes-layer"></g><g id="geo-graph-layer"></g><g id="geo-drawing"></g><g id="geo-point-layer"></g>
           </svg></div>
         </section>
+      </div>
+      <div class="ggb-math-kbd" id="geo-math-kbd">
+        <div class="ggb-kbd-keys" dir="ltr">
+          <button type="button" data-kbd="x">x</button>
+          <button type="button" data-kbd="y">y</button>
+          <button type="button" data-kbd="^2">x²</button>
+          <button type="button" data-kbd="=">=</button>
+          <button type="button" data-kbd="7">7</button>
+          <button type="button" data-kbd="8">8</button>
+          <button type="button" data-kbd="9">9</button>
+          <button type="button" data-kbd="+">+</button>
+          <button type="button" data-kbd="4">4</button>
+          <button type="button" data-kbd="5">5</button>
+          <button type="button" data-kbd="6">6</button>
+          <button type="button" data-kbd="-">−</button>
+          <button type="button" data-kbd="1">1</button>
+          <button type="button" data-kbd="2">2</button>
+          <button type="button" data-kbd="3">3</button>
+          <button type="button" data-kbd="*">×</button>
+          <button type="button" data-kbd="0">0</button>
+          <button type="button" data-kbd=".">.</button>
+          <button type="button" data-kbd="BACK">⌫</button>
+          <button type="button" data-kbd="ENTER" class="ggb-kbd-enter">↵</button>
+        </div>
       </div>
     </section>`,
   progress: () => `
@@ -2232,6 +2267,24 @@ function geometryObjectCount() {
   return pieces.join(" · ") || "صفحه خالی است";
 }
 
+function renderGeoTable() {
+  const tableList = document.getElementById("geo-table-list");
+  if (!tableList || !geometryState) return;
+  const graphs = Array.isArray(geometryState.graphs) ? geometryState.graphs : [];
+  if (!graphs.length) {
+    tableList.innerHTML = `<p class="ggb-alg-empty">ابتدا در بخش جبر یک معادله مثل y = 2x + 1 رسم کن.</p>`;
+    return;
+  }
+  const g = graphs[graphs.length - 1];
+  const rows = [-2, -1, 0, 1, 2]
+    .map((x) => {
+      const y = g.a * x * x + g.b * x + g.c;
+      return `<tr><td>${x}</td><td>${Number(y.toFixed(2))}</td></tr>`;
+    })
+    .join("");
+  tableList.innerHTML = `<table class="ggb-table"><thead><tr><th>x</th><th>f(x)</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
 function renderGeometryAxesAndGraphs() {
   const axesLayer = document.getElementById("geo-axes-layer");
   const graphLayer = document.getElementById("geo-graph-layer");
@@ -2611,6 +2664,33 @@ function initGeometryBoard() {
     geometryState.graphs = [];
     renderGeometryBoard();
     saveGeometryProgress();
+  });
+  document.querySelectorAll("[data-ggb-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.ggbTab;
+      document.querySelectorAll("[data-ggb-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-ggb-pane]").forEach((p) => {
+        const show = p.dataset.ggbPane === tab;
+        p.classList.toggle("active", show);
+        p.hidden = !show;
+      });
+      if (tab === "table") renderGeoTable();
+    });
+  });
+  document.getElementById("geo-kbd-toggle")?.addEventListener("click", () => {
+    const kbd = document.getElementById("geo-math-kbd");
+    if (kbd) kbd.hidden = !kbd.hidden;
+  });
+  document.querySelectorAll("[data-kbd]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const inp = document.getElementById("geo-algebra-input");
+      if (!inp) return;
+      const key = btn.dataset.kbd;
+      if (key === "BACK") inp.value = inp.value.slice(0, -1);
+      else if (key === "ENTER") document.getElementById("geo-algebra-form")?.requestSubmit();
+      else inp.value += key;
+      inp.focus();
+    });
   });
   document
     .querySelectorAll("[data-geo-tool]")
