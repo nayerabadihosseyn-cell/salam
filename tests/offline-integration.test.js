@@ -13,9 +13,16 @@ test("browser loads curriculum and question engine before the application shell"
   const curriculumScript = html.indexOf('<script src="curriculum.js"></script>');
   const engineScript = html.indexOf('<script src="question-engine.js"></script>');
   const appScript = html.indexOf('<script src="app.js"></script>');
+  const graphicsScript = html.indexOf('<script src="graphics.js"></script>');
   assert.ok(curriculumScript >= 0);
   assert.ok(engineScript > curriculumScript);
   assert.ok(appScript > engineScript);
+  assert.ok(graphicsScript > appScript);
+  assert.match(html, /href="graphics\.css"/);
+  assert.match(html, /id="atmosphere-toggle"/);
+  const workflow = read(".github/workflows/pages.yml");
+  assert.match(workflow, /graphics\.css/);
+  assert.match(workflow, /graphics\.js/);
 });
 
 test("question studio builds topic choices from the curriculum, not a short hard-coded subset", () => {
@@ -34,7 +41,9 @@ test("question studio builds topic choices from the curriculum, not a short hard
 
 test("service worker precaches both new offline scripts and uses a fresh cache version", () => {
   const worker = read("service-worker.js");
-  assert.match(worker, /madar-shell-v9/);
+  assert.match(worker, /madar-shell-v10/);
+  assert.match(worker, /\.\/graphics\.css/);
+  assert.match(worker, /\.\/graphics\.js/);
   assert.match(worker, /\.\/curriculum\.js/);
   assert.match(worker, /\.\/question-engine\.js/);
   assert.match(worker, /\.\/visuals\/\$\{topic\}\.svg/);
@@ -101,6 +110,26 @@ test("3D view includes a rotatable six-face cube, pointer tilt, and reduced-moti
   assert.match(css, /perspective: 760px/);
   assert.match(css, /transform-style: preserve-3d/);
   assert.match(css, /@keyframes cube-turn/);
+});
+
+test("procedural math atmosphere is local, theme-aware, interactive, and respects reduced motion", () => {
+  const graphics = read("graphics.js");
+  const css = read("graphics.css");
+  assert.match(graphics, /createElement\("canvas"\)/);
+  assert.match(graphics, /prefers-reduced-motion/);
+  assert.match(graphics, /ResizeObserver/);
+  assert.match(graphics, /MutationObserver/);
+  assert.match(graphics, /addRipple/);
+  assert.match(graphics, /initScrollReveal/);
+  assert.match(graphics, /IntersectionObserver/);
+  assert.match(graphics, /data-reveal-ready/);
+  assert.match(graphics, /madar\.atmosphere\.paused\.v1/);
+  assert.match(graphics, /visibilitychange/);
+  assert.doesNotMatch(graphics, /fetch\(|XMLHttpRequest/);
+  assert.match(css, /\.math-atmosphere/);
+  assert.match(css, /\.atmosphere-paused/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(css, /html\[data-visual-theme="jade"\]/);
 });
 
 test("offline feature disclosure accurately distinguishes algorithmic practice from generative AI", () => {

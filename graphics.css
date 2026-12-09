@@ -1,0 +1,482 @@
+/* Procedural, opt-in ambient graphics; the constellation is drawn by graphics.js. */
+:root {
+  --atmosphere-opacity: 0.38;
+  --atmosphere-blend: multiply;
+  --surface-glint: rgba(255, 255, 255, 0.56);
+  --surface-shadow: rgba(31, 32, 70, 0.11);
+  --focus-ring-soft: color-mix(in srgb, var(--theme-accent, #7556e8) 24%, transparent);
+  --motion-fast: 180ms;
+  --motion-spring: cubic-bezier(0.18, 0.78, 0.22, 1.16);
+}
+
+.main-area {
+  position: relative;
+  isolation: isolate;
+}
+
+.math-atmosphere {
+  position: absolute;
+  z-index: 0;
+  inset: 0 auto auto 0;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  opacity: var(--atmosphere-opacity);
+  mix-blend-mode: var(--atmosphere-blend);
+  pointer-events: none;
+  transition:
+    opacity 500ms ease,
+    filter 500ms ease;
+}
+
+.topbar,
+.view-root {
+  position: relative;
+  z-index: 1;
+}
+
+.atmosphere-toggle {
+  position: relative;
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  overflow: hidden;
+  padding: 0 11px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent, #7556e8) 25%, transparent);
+  border-radius: 11px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.48)),
+    var(--theme-wash, #eee9ff);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 5px 12px rgba(36, 34, 74, 0.045);
+  color: var(--theme-deep, #5b3fc7);
+  font-size: 10px;
+  font-weight: 750;
+  isolation: isolate;
+  transition:
+    transform var(--motion-fast) var(--motion-spring),
+    background 340ms ease,
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
+}
+
+.atmosphere-toggle::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 15%, rgba(255, 255, 255, 0.62), transparent 70%);
+  content: "";
+  opacity: 0;
+  transform: translateX(-110%);
+  transition:
+    opacity 250ms ease,
+    transform 500ms ease;
+}
+
+.atmosphere-toggle > span:first-child {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--theme-accent, #7556e8) 12%, transparent);
+  font-size: 15px;
+  line-height: 1;
+  transition:
+    transform 500ms var(--motion-spring),
+    box-shadow 250ms ease;
+}
+
+.atmosphere-toggle:hover {
+  border-color: color-mix(in srgb, var(--theme-accent, #7556e8) 52%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 19px color-mix(in srgb, var(--theme-accent, #7556e8) 15%, transparent);
+  transform: translateY(-2px) translateZ(8px);
+}
+
+.atmosphere-toggle:hover::before {
+  opacity: 1;
+  transform: translateX(110%);
+}
+
+.atmosphere-toggle:hover > span:first-child {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-accent, #7556e8) 12%, transparent);
+  transform: rotate(45deg) scale(1.08);
+}
+
+.atmosphere-toggle:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.atmosphere-toggle:focus-visible {
+  outline: 3px solid var(--focus-ring-soft);
+  outline-offset: 3px;
+}
+
+.atmosphere-toggle[aria-pressed="false"] {
+  background: var(--theme-surface, #fff);
+  box-shadow: inset 0 1px 2px rgba(31, 32, 70, 0.06);
+  color: var(--theme-muted, #85879d);
+}
+
+.atmosphere-toggle[aria-pressed="false"] > span:first-child {
+  background: color-mix(in srgb, var(--theme-muted, #85879d) 12%, transparent);
+  transform: rotate(-35deg);
+}
+
+.atmosphere-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.68;
+}
+
+.atmosphere-paused {
+  --atmosphere-opacity: 0.13;
+  --atmosphere-blend: normal;
+}
+
+.atmosphere-paused .math-atmosphere {
+  filter: saturate(0.52);
+}
+
+/* Palette-specific luminance keeps the field visible without washing out text. */
+html[data-visual-theme="jade"] {
+  --atmosphere-opacity: 0.47;
+  --atmosphere-blend: screen;
+  --surface-glint: rgba(194, 255, 215, 0.14);
+  --surface-shadow: rgba(0, 0, 0, 0.28);
+}
+
+html[data-visual-theme="midnight"] {
+  --atmosphere-opacity: 0.33;
+  --atmosphere-blend: screen;
+  --surface-glint: rgba(236, 231, 255, 0.12);
+  --surface-shadow: rgba(0, 0, 0, 0.25);
+}
+
+html[data-visual-theme="ocean"] {
+  --atmosphere-opacity: 0.34;
+}
+html[data-visual-theme="glacier"] {
+  --atmosphere-opacity: 0.3;
+}
+html[data-visual-theme="forest"] {
+  --atmosphere-opacity: 0.34;
+}
+html[data-visual-theme="sunset"] {
+  --atmosphere-opacity: 0.29;
+}
+html[data-visual-theme="rose"] {
+  --atmosphere-opacity: 0.28;
+}
+html[data-visual-theme="coral"] {
+  --atmosphere-opacity: 0.29;
+}
+html[data-visual-theme="berry"] {
+  --atmosphere-opacity: 0.3;
+}
+html[data-visual-theme="citrus"] {
+  --atmosphere-opacity: 0.26;
+}
+html[data-visual-theme="sand"] {
+  --atmosphere-opacity: 0.21;
+}
+html[data-visual-theme="orbit"] {
+  --atmosphere-opacity: 0.38;
+}
+
+html[data-visual-theme="jade"] .atmosphere-toggle {
+  border-color: rgba(114, 255, 173, 0.25);
+  background: linear-gradient(145deg, rgba(25, 63, 44, 0.82), rgba(6, 26, 17, 0.86));
+  box-shadow:
+    inset 0 1px 0 rgba(226, 255, 236, 0.12),
+    0 8px 22px rgba(0, 0, 0, 0.22);
+  color: #b1ffcd;
+}
+
+html[data-visual-theme="jade"] .atmosphere-toggle:hover {
+  border-color: rgba(114, 255, 173, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(226, 255, 236, 0.18),
+    0 0 25px rgba(55, 255, 138, 0.15),
+    0 11px 28px rgba(0, 0, 0, 0.25);
+}
+
+html[data-visual-theme="midnight"] .atmosphere-toggle {
+  border-color: rgba(169, 148, 255, 0.27);
+  background: linear-gradient(145deg, rgba(56, 49, 88, 0.86), rgba(35, 32, 57, 0.94));
+  box-shadow:
+    inset 0 1px 0 rgba(238, 233, 255, 0.12),
+    0 8px 22px rgba(0, 0, 0, 0.22);
+  color: #e0d6ff;
+}
+
+/* Pointer-following light uses the position already measured by the tilt controller. */
+.stat-card,
+.generic-card,
+.prob-stat,
+.diagnostic-question,
+.recommendation-card,
+.weekly-panel,
+.achievement-card,
+.concept-card,
+.teacher-logic-grid > div,
+.geometry-side-card,
+.geometry-board-panel,
+.question-builder-panel,
+.question-workspace,
+.question-stats-panel,
+.topic-visual-card,
+.sim-display,
+.mission-panel {
+  --card-glint-x: var(--shine-x, 12%);
+  --card-glint-y: var(--shine-y, 10%);
+  position: relative;
+  isolation: isolate;
+  transform-style: preserve-3d;
+}
+
+.stat-card::after,
+.generic-card::after,
+.prob-stat::after,
+.diagnostic-question::after,
+.recommendation-card::after,
+.weekly-panel::after,
+.achievement-card::after,
+.concept-card::after,
+.teacher-logic-grid > div::after,
+.geometry-side-card::after,
+.geometry-board-panel::after,
+.question-builder-panel::after,
+.question-workspace::after,
+.question-stats-panel::after,
+.topic-visual-card::after,
+.sim-display::after,
+.mission-panel::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background: radial-gradient(
+      280px circle at var(--card-glint-x) var(--card-glint-y),
+      rgba(255, 255, 255, 0.22),
+      transparent 72%
+    )
+    border-box;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.stat-card:hover::after,
+.generic-card:hover::after,
+.prob-stat:hover::after,
+.diagnostic-question:hover::after,
+.recommendation-card:hover::after,
+.weekly-panel:hover::after,
+.achievement-card:hover::after,
+.concept-card:hover::after,
+.teacher-logic-grid > div:hover::after,
+.geometry-side-card:hover::after,
+.geometry-board-panel:hover::after,
+.question-builder-panel:hover::after,
+.question-workspace:hover::after,
+.question-stats-panel:hover::after,
+.topic-visual-card:hover::after,
+.sim-display:hover::after,
+.mission-panel:hover::after {
+  opacity: 1;
+}
+
+html[data-visual-theme="jade"] .stat-card::after,
+html[data-visual-theme="jade"] .generic-card::after,
+html[data-visual-theme="jade"] .prob-stat::after,
+html[data-visual-theme="jade"] .diagnostic-question::after,
+html[data-visual-theme="jade"] .recommendation-card::after,
+html[data-visual-theme="jade"] .weekly-panel::after,
+html[data-visual-theme="jade"] .achievement-card::after,
+html[data-visual-theme="jade"] .concept-card::after,
+html[data-visual-theme="jade"] .teacher-logic-grid > div::after,
+html[data-visual-theme="jade"] .geometry-side-card::after,
+html[data-visual-theme="jade"] .geometry-board-panel::after,
+html[data-visual-theme="jade"] .question-builder-panel::after,
+html[data-visual-theme="jade"] .question-workspace::after,
+html[data-visual-theme="jade"] .question-stats-panel::after,
+html[data-visual-theme="jade"] .topic-visual-card::after,
+html[data-visual-theme="jade"] .sim-display::after,
+html[data-visual-theme="jade"] .mission-panel::after {
+  background: radial-gradient(
+      280px circle at var(--card-glint-x) var(--card-glint-y),
+      rgba(192, 255, 218, 0.13),
+      transparent 72%
+    )
+    border-box;
+}
+
+html[data-visual-theme="midnight"] .stat-card::after,
+html[data-visual-theme="midnight"] .generic-card::after,
+html[data-visual-theme="midnight"] .prob-stat::after,
+html[data-visual-theme="midnight"] .diagnostic-question::after,
+html[data-visual-theme="midnight"] .recommendation-card::after,
+html[data-visual-theme="midnight"] .weekly-panel::after,
+html[data-visual-theme="midnight"] .achievement-card::after,
+html[data-visual-theme="midnight"] .concept-card::after,
+html[data-visual-theme="midnight"] .teacher-logic-grid > div::after,
+html[data-visual-theme="midnight"] .geometry-side-card::after,
+html[data-visual-theme="midnight"] .geometry-board-panel::after,
+html[data-visual-theme="midnight"] .question-builder-panel::after,
+html[data-visual-theme="midnight"] .question-workspace::after,
+html[data-visual-theme="midnight"] .question-stats-panel::after,
+html[data-visual-theme="midnight"] .topic-visual-card::after,
+html[data-visual-theme="midnight"] .sim-display::after,
+html[data-visual-theme="midnight"] .mission-panel::after {
+  background: radial-gradient(
+      280px circle at var(--card-glint-x) var(--card-glint-y),
+      rgba(232, 226, 255, 0.16),
+      transparent 72%
+    )
+    border-box;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .stat-card:hover,
+  .generic-card:hover,
+  .prob-stat:hover,
+  .diagnostic-question:hover,
+  .recommendation-card:hover,
+  .weekly-panel:hover,
+  .achievement-card:hover,
+  .concept-card:hover,
+  .teacher-logic-grid > div:hover,
+  .geometry-side-card:hover,
+  .geometry-board-panel:hover,
+  .question-builder-panel:hover,
+  .question-workspace:hover,
+  .question-stats-panel:hover,
+  .topic-visual-card:hover,
+  .sim-display:hover,
+  .mission-panel:hover {
+    box-shadow:
+      inset 0 1px 0 var(--surface-glint),
+      0 22px 46px var(--surface-shadow),
+      0 5px 13px color-mix(in srgb, var(--theme-accent, #7556e8) 12%, transparent);
+  }
+
+  .module-card:hover,
+  .theme-choice:hover,
+  .achievement-card:hover,
+  .avatar-choice:hover {
+    transform: translateY(-3px) translateZ(12px);
+  }
+}
+
+/* Screen-wide reveal choreography gives long learning views a clear visual rhythm. */
+.view-root [data-reveal-ready] {
+  transition:
+    opacity 520ms cubic-bezier(0.18, 0.72, 0.23, 1),
+    translate 560ms cubic-bezier(0.18, 0.72, 0.23, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.view-root [data-reveal-ready].reveal-pending {
+  opacity: 0;
+  translate: 0 15px;
+}
+
+.view-root [data-reveal-ready].is-revealed {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (max-width: 1120px) {
+  .atmosphere-toggle {
+    min-width: 38px;
+    padding-inline: 9px;
+  }
+
+  .atmosphere-toggle-label {
+    font-size: 9px;
+  }
+  .math-atmosphere {
+    opacity: calc(var(--atmosphere-opacity) * 0.88);
+  }
+}
+
+@media (max-width: 760px) {
+  .atmosphere-toggle {
+    width: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+  }
+
+  .atmosphere-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .math-atmosphere {
+    opacity: calc(var(--atmosphere-opacity) * 0.72);
+  }
+  .view-root [data-reveal-ready] {
+    transition-duration: 360ms;
+  }
+  .view-root [data-reveal-ready].reveal-pending {
+    translate: 0 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .math-atmosphere {
+    opacity: calc(var(--atmosphere-opacity) * 0.58);
+  }
+  .atmosphere-toggle > span:first-child {
+    width: 20px;
+    height: 20px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .atmosphere-toggle {
+    border-width: 2px;
+    box-shadow: none;
+  }
+  .math-atmosphere {
+    opacity: 0.14;
+    mix-blend-mode: normal;
+  }
+  .atmosphere-toggle:focus-visible {
+    outline-width: 4px;
+    outline-offset: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .math-atmosphere {
+    opacity: calc(var(--atmosphere-opacity) * 0.58);
+  }
+  .atmosphere-toggle,
+  .atmosphere-toggle::before,
+  .atmosphere-toggle > span:first-child,
+  .view-root [data-reveal-ready],
+  .view-root [data-reveal-ready].reveal-pending,
+  .view-root [data-reveal-ready].is-revealed {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    opacity: 1 !important;
+    scroll-behavior: auto !important;
+    translate: none !important;
+    transition: none !important;
+  }
+}

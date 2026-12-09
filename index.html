@@ -12,6 +12,7 @@
     <link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml" />
     <title>مدار | آزمایشگاه هوشمند ریاضی</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="graphics.css" />
   </head>
   <body>
     <div class="app-shell">
@@ -71,6 +72,17 @@
             <span>فضای یادگیری</span><b>/</b><strong id="current-crumb">نمای کلی</strong>
           </div>
           <div class="top-actions">
+            <button
+              class="atmosphere-toggle"
+              id="atmosphere-toggle"
+              type="button"
+              aria-pressed="true"
+              aria-label="خاموش‌کردن فضای گرافیکی متحرک"
+              title="فضای گرافیکی تعاملی"
+            >
+              <span aria-hidden="true">✧</span
+              ><span class="atmosphere-toggle-label">فضای زنده</span>
+            </button>
             <button
               class="theme-switch-button"
               id="open-theme-picker"
@@ -410,5 +422,6 @@
     <script src="curriculum.js"></script>
     <script src="question-engine.js"></script>
     <script src="app.js"></script>
+    <script src="graphics.js"></script>
   </body>
 </html>

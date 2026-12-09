@@ -1,9 +1,11 @@
-const CACHE_NAME = "madar-shell-v9";
+const CACHE_NAME = "madar-shell-v10";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./graphics.css",
   "./app.js",
+  "./graphics.js",
   "./curriculum.js",
   "./question-engine.js",
   ...[
