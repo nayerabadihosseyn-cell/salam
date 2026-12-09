@@ -41,7 +41,7 @@ test("question studio builds topic choices from the curriculum, not a short hard
 
 test("service worker precaches both new offline scripts and uses a fresh cache version", () => {
   const worker = read("service-worker.js");
-  assert.match(worker, /madar-shell-v11/);
+  assert.match(worker, /madar-shell-v12/);
   assert.match(worker, /\.\/graphics\.css/);
   assert.match(worker, /\.\/graphics\.js/);
   assert.match(worker, /\.\/curriculum\.js/);
@@ -132,6 +132,8 @@ test("procedural math atmosphere is local, theme-aware, interactive, and respect
   assert.match(css, /html\[data-visual-theme="jade"\]/);
   assert.match(css, /backdrop-filter: blur\(7px\) saturate\(130%\)/);
   assert.match(css, /@keyframes page-depth-arrive-crisp/);
+  assert.match(css, /\.hero-card \{[\s\S]*?transform: none !important/);
+  assert.match(css, /\.hero-card \.hero-copy h2,[\s\S]*?filter: none !important/);
 });
 
 test("offline feature disclosure accurately distinguishes algorithmic practice from generative AI", () => {
