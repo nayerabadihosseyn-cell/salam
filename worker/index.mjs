@@ -66,16 +66,23 @@ async function callWorkersAI(body, env) {
   const model = String(env.WORKERS_AI_MODEL || "@cf/google/gemma-4-26b-a4b-it").slice(0, 120);
   const result = await env.AI.run(model, {
     messages: makeProviderMessages(body),
-    max_tokens: 700,
+    max_completion_tokens: 700,
     temperature: 0.35,
+    chat_template_kwargs: { enable_thinking: false },
   });
-  const text =
-    typeof result === "string"
-      ? result
-      : typeof result?.response === "string"
-        ? result.response
-        : result?.choices?.[0]?.message?.content;
-  if (typeof text !== "string" || !text.trim() || text.length > 5000) throw new Error("Provider returned an empty reply.");
+  const candidates = [
+    typeof result === "string" ? result : "",
+    result?.response,
+    result?.choices?.[0]?.message?.content,
+    result?.output_text,
+  ];
+  const text = candidates.find((candidate) => typeof candidate === "string" && candidate.trim());
+  if (!text || text.length > 5000) {
+    const responseLength = typeof result?.response === "string" ? result.response.length : 0;
+    const choiceMessage = result?.choices?.[0]?.message;
+    const shape = `keys=${Object.keys(result || {}).slice(0, 12).join(",")}; responseLength=${responseLength}; choiceKeys=${Object.keys(choiceMessage || {}).join(",")}`;
+    throw new Error(`Provider returned an empty reply (${shape}).`);
+  }
   return text.trim();
 }
 

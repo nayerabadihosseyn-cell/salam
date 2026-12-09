@@ -24,13 +24,23 @@ const fakeAI = { run: async (_model, options) => ({ response: `پاسخ فارس
   assert.match((await response.json()).reply, /چرا دو کسر برابرند/);
 });
 
-test("Workers AI chat-completion response format is also accepted", async () => {
+test("Workers AI accepts chat-completion payloads when the legacy response field is empty", async () => {
+  let optionsSeen;
   const response = await handleRequest(
     makeRequest("/api/chat", { message: "یک راهنمایی" }),
-    { AI: { run: async () => ({ choices: [{ message: { content: "گام اول را بررسی کن." } }] }) } },
+    {
+      AI: {
+        run: async (_model, options) => {
+          optionsSeen = options;
+          return { response: "", choices: [{ message: { content: "گام اول را بررسی کن." } }] };
+        },
+      },
+    },
   );
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { reply: "گام اول را بررسی کن." });
+  assert.equal(optionsSeen.max_completion_tokens, 700);
+  assert.deepEqual(optionsSeen.chat_template_kwargs, { enable_thinking: false });
 });
 
 test("gateway rejects unapproved browser origins before invoking the provider", async () => {
