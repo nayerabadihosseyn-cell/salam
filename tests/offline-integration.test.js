@@ -40,7 +40,7 @@ test("question studio builds topic choices from the curriculum, not a short hard
 
 test("service worker precaches both new offline scripts and uses a fresh cache version", () => {
   const worker = read("service-worker.js");
-  assert.match(worker, /madar-shell-v25/);
+  assert.match(worker, /madar-shell-v26/);
   assert.match(worker, /\.\/curriculum\.js/);
   assert.match(worker, /\.\/question-engine\.js/);
   assert.match(worker, /\.\/tutor-engine\.js/);
@@ -217,9 +217,12 @@ test("offline and opt-in LLM tutoring are profile-local, curriculum-aware, and p
   assert.match(app, /MadarTutorEngine\.respond\(message, progress, history\)/);
   assert.match(app, /MadarLLMClient\.chat\(\{ message, history, context \}\)/);
   assert.match(app, /id="tutor-llm-optin" type="checkbox"/);
-  assert.match(app, /حداکثر ۸ پیام اخیر گفت‌وگو به سرویس هوش مصنوعی ارسال می‌شوند/);
-  assert.match(app, /نام و کارنامهٔ پروفایل ارسال نمی‌شوند/);
-  assert.match(app, /id="tutor-chat-log" class="tutor-chat-log" role="log" aria-live="polite"/);
+  assert.match(app, /پیام و حداکثر ۸ پیام اخیر ارسال می‌شوند/);
+  assert.match(app, /نام و کارنامه‌ات ارسال نمی‌شوند/);
+  assert.match(app, /id="tutor-chat-log" class="tutor-chat-log riaziyar-chat-log" role="log" aria-live="polite"/);
+  assert.match(app, /chat: \(\) => `/);
+  assert.match(app, /function setView\(name\)[\s\S]*?if \(name === "chat"\) initTutorChat\(getStudentProgress\(\)\)/);
+  assert.doesNotMatch(app.slice(app.indexOf('teacher: () => `'), app.indexOf('questions: () => `')), /tutor-chat-log/);
   assert.match(app, /id="tutor-chat-form"/);
   assert.match(worker, /\.\/tutor-engine\.js/);
   assert.match(readme, /مرحلهٔ ۱۰: هستهٔ راهنمای آموزشی تطبیقی/);

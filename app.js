@@ -7,7 +7,8 @@ let pendingQuestionTopic = null;
 const pageNames = {
   home: "نمای کلی",
   labs: "آزمایشگاه‌ها",
-  teacher: "راهنمای تطبیقی",
+  teacher: "مسیر یادگیری",
+  chat: "چت با ریاضی‌یار",
   questions: "کارگاه سؤال‌سازی",
   geometry: "میز رسم پویا",
   progress: "پیشرفت من",
@@ -387,33 +388,42 @@ const pageTemplates = {
       </div>
       <footer class="prob-footer"><span>این آزمایش با شبیه‌سازی رایانه‌ای انجام می‌شود.</span><span>پیشرفت این بخش روی همین دستگاه ذخیره می‌شود · <button data-action="clear-prob-progress">پاک‌کردن پیشرفت</button></span></footer>
     </section>`,
+  chat: () => `
+    <section class="generic-view riaziyar-chat-view" aria-labelledby="riaziyar-chat-title">
+      <header class="riaziyar-chat-heading">
+        <div class="riaziyar-chat-brand"><span class="riaziyar-chat-mark" aria-hidden="true">✦</span><div><span class="section-kicker">همراه یادگیری ریاضی</span><h1 id="riaziyar-chat-title">ریاضی‌یار</h1></div></div>
+        <span class="tutor-engine-badge" id="tutor-engine-status"><i></i><span id="tutor-engine-status-text">ریاضی‌یار آماده است</span></span>
+      </header>
+      <p class="riaziyar-chat-subtitle">سؤال‌هایت را بپرس؛ با هم قدم‌به‌قدم حلشان می‌کنیم.</p>
+      <div class="riaziyar-chat-stage">
+        <div id="tutor-chat-log" class="tutor-chat-log riaziyar-chat-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="گفت‌وگو با ریاضی‌یار"></div>
+        <div class="riaziyar-chat-welcome" aria-hidden="true"><span>✦</span><strong>امروز چه چیزی را یاد بگیریم؟</strong><small>هر سؤالی دربارهٔ ریاضی نهم داری، از ریاضی‌یار بپرس.</small></div>
+      </div>
+      <div class="riaziyar-chat-compose">
+        <div class="tutor-prompt-row riaziyar-prompt-row" aria-label="پرسش‌های پیشنهادی">
+          <button type="button" data-tutor-prompt="تشابه دو مثلث را ساده توضیح بده">تشابه مثلث‌ها</button>
+          <button type="button" data-tutor-prompt="برای حل یک معادله راهنمایی‌ام کن">راهنمایی معادله</button>
+          <button type="button" data-tutor-prompt="یک تمرین احتمال برایم بساز">تمرین احتمال</button>
+        </div>
+        <label class="tutor-llm-optin riaziyar-online-toggle"><input id="tutor-llm-optin" type="checkbox"><span><strong>پاسخ‌گویی آنلاین</strong><small id="tutor-llm-notice">اختیاری؛ پیام و حداکثر ۸ پیام اخیر ارسال می‌شوند. نام و کارنامه‌ات ارسال نمی‌شوند.</small></span></label>
+        <form id="tutor-chat-form" class="tutor-chat-form riaziyar-chat-form">
+          <label class="visually-hidden" for="tutor-chat-input">پیامت را برای ریاضی‌یار بنویس</label>
+          <textarea id="tutor-chat-input" rows="1" maxlength="300" placeholder="از ریاضی‌یار بپرس…" required></textarea>
+          <button type="submit" class="tutor-chat-send" aria-label="فرستادن پیام"><span aria-hidden="true">↑</span></button>
+        </form>
+        <p class="tutor-chat-privacy riaziyar-chat-privacy">پاسخ آفلاین همیشه در دسترس است · Ctrl/⌘ + Enter برای ارسال</p>
+      </div>
+    </section>`,
   teacher: () => `
     <section class="generic-view teacher-view">
       <header class="teacher-hero">
-        <div class="teacher-hero-copy"><span class="teacher-mode"><i></i> مسیرساز تطبیقی · آفلاین</span><h1>راهنمای تمرینت اینجاست</h1><p id="teacher-hero-message">با چند پرسش کوتاه، نقطهٔ شروع مناسب خودت را پیدا می‌کنیم.</p><div class="teacher-hero-foot"><span class="teacher-learner-chip"><b id="teacher-profile-avatar">آ</b><span id="teacher-profile-name">دانش‌آموز</span></span><span class="teacher-privacy">دادهٔ پروفایل محلی است؛ چت آنلاین اختیاری است</span></div><div class="teacher-avatar-message"><button id="teacher-avatar-speak" type="button" aria-label="پخش پیام آواتار با صدای فارسی محلی">🔊</button><button id="teacher-avatar-stop" type="button" aria-label="توقف صدا" hidden>■</button><p id="teacher-avatar-caption" aria-live="polite">سلام! با چند پرسش کوتاه، مسیر مناسب خودت را پیدا می‌کنیم.</p></div></div>
+        <div class="teacher-hero-copy"><span class="teacher-mode"><i></i> مسیرساز تطبیقی · آفلاین</span><h1>راهنمای تمرینت اینجاست</h1><p id="teacher-hero-message">با چند پرسش کوتاه، نقطهٔ شروع مناسب خودت را پیدا می‌کنیم.</p><div class="teacher-hero-foot"><span class="teacher-learner-chip"><b id="teacher-profile-avatar">آ</b><span id="teacher-profile-name">دانش‌آموز</span></span><span class="teacher-privacy">دادهٔ پروفایل محلی است؛ چت آنلاین اختیاری است</span><button type="button" class="button button-light" data-view-link="chat">گفت‌وگو با ریاضی‌یار ←</button></div><div class="teacher-avatar-message"><button id="teacher-avatar-speak" type="button" aria-label="پخش پیام آواتار با صدای فارسی محلی">🔊</button><button id="teacher-avatar-stop" type="button" aria-label="توقف صدا" hidden>■</button><p id="teacher-avatar-caption" aria-live="polite">سلام! با چند پرسش کوتاه، مسیر مناسب خودت را پیدا می‌کنیم.</p></div></div>
         <div class="teacher-avatar-art" aria-hidden="true"><div class="teacher-glow"></div><div class="teacher-avatar-head"><span class="teacher-hair"></span><i></i><i></i><b></b></div><div class="teacher-avatar-body"><span>✦</span></div><span class="teacher-spark t-spark-one">✧</span><span class="teacher-spark t-spark-two">✦</span><span class="teacher-chat-bubble">از کجا شروع کنیم؟</span></div>
       </header>
       <div class="teacher-top-grid">
         <section class="teacher-panel diagnostic-panel"><div class="teacher-section-head"><div><span class="section-kicker">مرحلهٔ اول · تشخیص آغازین</span><h2>سه پرسش کوتاه</h2></div><span id="diagnostic-status" class="diagnostic-status">آماده</span></div><p class="teacher-intro">این یک آزمون کوچک برای انتخاب مسیر بهتر است، نه نمره‌دهی. هر پرسش روی یک مهارت متفاوت تمرکز دارد.</p><div id="diagnostic-question-list" class="diagnostic-question-list"></div><div class="diagnostic-footer"><p id="diagnostic-feedback" aria-live="polite">یک گزینه برای هر پرسش انتخاب کن.</p><div><button id="retake-diagnostic" class="retake-button" hidden>شروع دوباره</button><button id="submit-diagnostic" class="submit-diagnostic">بررسی و ساخت مسیر <span>←</span></button></div></div></section>
         <aside class="teacher-panel recommendation-panel"><div class="teacher-section-head"><div><span class="section-kicker">مسیر بعدی تو</span><h2>پیشنهاد رها</h2></div><span class="path-spark">✦</span></div><div id="teacher-recommendation"></div><div class="teacher-disclosure"><span>ⓘ</span> پیشنهاد مسیر با قواعد آموزشی ساخته می‌شود؛ گفت‌وگوی LLM جداگانه، با انتخاب تو و فقط پس از پیکربندی اتصال امن فعال است.</div></aside>
       </div>
-      <section class="teacher-panel tutor-chat-panel" aria-labelledby="tutor-chat-title">
-        <div class="teacher-section-head"><div><span class="section-kicker">درس دوستانه با ریاضی‌یار</span><h2 id="tutor-chat-title">با هم ریاضی یاد بگیریم</h2></div><span class="tutor-engine-badge" id="tutor-engine-status"><i></i><span id="tutor-engine-status-text">ریاضی‌یار آماده است</span></span></div>
-        <p class="tutor-chat-intro">ریاضی‌یار صبورانه و مرحله‌به‌مرحله درس می‌دهد. حالت آفلاین همیشه در دسترس است؛ برای گفت‌وگوی آنلاین، گزینه را خودت روشن کن.</p>
-        <label class="tutor-llm-optin"><input id="tutor-llm-optin" type="checkbox"><span><strong>گفت‌وگوی آنلاین با ریاضی‌یار</strong><small id="tutor-llm-notice">با روشن‌کردن این گزینه، پیام و حداکثر ۸ پیام اخیر گفت‌وگو به سرویس هوش مصنوعی ارسال می‌شوند. نام و کارنامهٔ پروفایل ارسال نمی‌شوند. فقط پیام‌های آموزشی بنویس.</small></span></label>
-        <div id="tutor-chat-log" class="tutor-chat-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="گفت‌وگو با راهنمای آموزشی"></div>
-        <div class="tutor-prompt-row" aria-label="پرسش‌های پیشنهادی">
-          <button type="button" data-tutor-prompt="احتمال را توضیح بده">احتمال را توضیح بده</button>
-          <button type="button" data-tutor-prompt="برای معادله راهنمایی می‌خواهم">راهنمایی معادله</button>
-          <button type="button" data-tutor-prompt="پیشرفتم چطور است؟">خلاصهٔ پیشرفت</button>
-        </div>
-        <form id="tutor-chat-form" class="tutor-chat-form">
-          <label class="visually-hidden" for="tutor-chat-input">پیامت را برای راهنمای آموزشی بنویس</label>
-          <textarea id="tutor-chat-input" rows="2" maxlength="300" placeholder="مثلاً: چرا احتمال تجربی با نظری فرق دارد؟" required></textarea>
-          <button type="submit" class="tutor-chat-send">فرستادن <span aria-hidden="true">↑</span></button>
-        </form>
-        <p class="tutor-chat-privacy">گفت‌وگو روی همین دستگاه و جداگانه در پروفایل فعال ذخیره می‌شود؛ اطلاعات خصوصی ننویس.</p>
-      </section>
       <section class="teacher-panel teacher-how"><div class="teacher-section-head"><div><span class="section-kicker">چطور شخصی‌سازی می‌شود؟</span><h2>هر قدم از روی شواهد تو</h2></div><span class="feature-badge">نسخهٔ محلی</span></div><div class="teacher-logic-grid"><div><b>۱</b><strong>پاسخ‌ها</strong><small>تشخیص مفهوم‌هایی که نیاز به مرور دارند</small></div><div><b>۲</b><strong>پیشرفت</strong><small>استفاده از آزمایش‌ها و تمرین‌های قبلی همین پروفایل</small></div><div><b>۳</b><strong>پیشنهاد</strong><small>انتخاب مرور، تمرین یا چالش بعدی</small></div></div></section>
     </section>`,
   questions: () => `
@@ -1244,6 +1254,7 @@ function switchProfile(id) {
     currentViewName === "progress" ||
     currentViewName === "achievements" ||
     currentViewName === "teacher" ||
+    currentViewName === "chat" ||
     currentViewName === "geometry" ||
     currentViewName === "questions"
   )
@@ -1287,6 +1298,7 @@ function createLocalProfile(name, avatar) {
     currentViewName === "progress" ||
     currentViewName === "achievements" ||
     currentViewName === "teacher" ||
+    currentViewName === "chat" ||
     currentViewName === "geometry" ||
     currentViewName === "questions"
   )
@@ -1314,6 +1326,7 @@ function deleteLocalProfile(id) {
     currentViewName === "progress" ||
     currentViewName === "achievements" ||
     currentViewName === "teacher" ||
+    currentViewName === "chat" ||
     currentViewName === "geometry" ||
     currentViewName === "questions"
   )
@@ -1530,6 +1543,7 @@ function renderTutorConversation(entries) {
   const log = document.getElementById("tutor-chat-log");
   if (!log) return;
   const history = normalizeTutorConversation(entries);
+  log.classList.toggle("has-messages", history.length > 0);
   log.replaceChildren();
   if (!history.length) {
     const welcome = document.createElement("p");
@@ -1546,6 +1560,7 @@ function appendTutorMessage(entry) {
   const log = document.getElementById("tutor-chat-log");
   if (!log) return;
   log.querySelector(".tutor-chat-empty")?.remove();
+  log.classList.add("has-messages");
   log.append(createTutorMessageNode(entry));
   log.scrollTop = log.scrollHeight;
 }
@@ -1615,7 +1630,7 @@ async function sendTutorChatMessage(rawMessage) {
   };
   const conversation = normalizeTutorConversation([...history, userEntry, assistantEntry]);
   saveTutorConversationForProfile(profileId, conversation);
-  if (getActiveProfile().id === profileId && currentViewName === "teacher") appendTutorMessage(assistantEntry);
+  if (getActiveProfile().id === profileId && currentViewName === "chat") appendTutorMessage(assistantEntry);
   if (input?.isConnected) input.disabled = false;
   if (submit?.isConnected) submit.disabled = false;
   promptButtons.filter((button) => button.isConnected).forEach((button) => (button.disabled = false));
@@ -1642,8 +1657,12 @@ function initTutorChat(progress) {
     event.preventDefault();
     sendTutorChatMessage(input?.value);
   });
+  input?.addEventListener("input", () => {
+    input.style.height = "auto";
+    input.style.height = `${Math.min(input.scrollHeight, 150)}px`;
+  });
   input?.addEventListener("keydown", (event) => {
-    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       form?.requestSubmit();
     }
@@ -1670,7 +1689,6 @@ function initTeacher() {
   const diagnostic = progress.tutor.diagnostic;
   renderTeacherQuestions(diagnostic);
   renderTeacherRecommendation();
-  initTutorChat(progress);
   const status = document.getElementById("diagnostic-status");
   const feedback = document.getElementById("diagnostic-feedback");
   const submit = document.getElementById("submit-diagnostic");
@@ -2901,6 +2919,7 @@ function setView(name) {
   if (name === "labs") initLabsView();
   if (name === "probability") initProbabilityLab();
   if (name === "teacher") initTeacher();
+  if (name === "chat") initTutorChat(getStudentProgress());
   if (name === "geometry") initGeometryBoard();
   if (name === "questions") initQuestionStudio();
   if (name === "progress") {
