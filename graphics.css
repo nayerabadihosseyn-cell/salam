@@ -542,3 +542,32 @@ html[data-visual-theme="jade"] .geometry-3d-card {
     translate: 0 0;
   }
 }
+
+/* Hard override for the home hero after sharpness feedback: keep 3D only in its artwork. */
+.hero-card {
+  transform: none !important;
+  transform-style: flat !important;
+  perspective: none !important;
+  backface-visibility: visible !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+
+.hero-card .hero-copy,
+.hero-card .hero-copy *,
+.hero-card .hero-foot,
+.hero-card .hero-foot * {
+  transform: none !important;
+  translate: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  backface-visibility: visible !important;
+}
+
+.view-root.page-depth-enter > .hero-card {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  translate: none !important;
+  filter: none !important;
+}
