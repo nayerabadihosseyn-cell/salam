@@ -480,3 +480,65 @@ html[data-visual-theme="midnight"] .mission-panel::after {
     transition: none !important;
   }
 }
+
+/* Keep the glass effect crisp: translucency stays, but the learning text is never hazy. */
+html[data-visual-theme="jade"] .sidebar,
+html[data-visual-theme="jade"] .topbar,
+html[data-visual-theme="jade"] .panel,
+html[data-visual-theme="jade"] .teacher-panel,
+html[data-visual-theme="jade"] .question-builder-panel,
+html[data-visual-theme="jade"] .question-workspace,
+html[data-visual-theme="jade"] .question-stats-panel,
+html[data-visual-theme="jade"] .geometry-board-panel,
+html[data-visual-theme="jade"] .geometry-side-card,
+html[data-visual-theme="jade"] .prob-panel,
+html[data-visual-theme="jade"] .stat-card,
+html[data-visual-theme="jade"] .topic-atlas,
+html[data-visual-theme="jade"] .theme-dialog,
+html[data-visual-theme="jade"] .profile-modal {
+  -webkit-backdrop-filter: blur(7px) saturate(130%);
+  backdrop-filter: blur(7px) saturate(130%);
+}
+
+html[data-visual-theme="jade"] .topbar {
+  background-color: rgba(5, 16, 11, 0.88);
+}
+
+html[data-visual-theme="jade"] .nav-item,
+html[data-visual-theme="jade"] .school-pill,
+html[data-visual-theme="jade"] .help-card,
+html[data-visual-theme="jade"] .profile-switch,
+html[data-visual-theme="jade"] .streak-card,
+html[data-visual-theme="jade"] .theme-switch-button,
+html[data-visual-theme="jade"] .theme-choice,
+html[data-visual-theme="jade"] .topic-visual-card,
+html[data-visual-theme="jade"] .adaptive-box,
+html[data-visual-theme="jade"] .generated-option,
+html[data-visual-theme="jade"] .comparison-box,
+html[data-visual-theme="jade"] .concept-card,
+html[data-visual-theme="jade"] .geometry-toolbar,
+html[data-visual-theme="jade"] .geometry-board-wrap,
+html[data-visual-theme="jade"] .geometry-measures > div {
+  -webkit-backdrop-filter: blur(5px) saturate(125%);
+  backdrop-filter: blur(5px) saturate(125%);
+}
+
+html[data-visual-theme="jade"] .geometry-3d-card {
+  -webkit-backdrop-filter: blur(7px) saturate(130%);
+  backdrop-filter: blur(7px) saturate(130%);
+}
+
+.view-root.page-depth-enter > * {
+  animation: page-depth-arrive-crisp 520ms cubic-bezier(0.2, 0.72, 0.2, 1) both;
+}
+
+@keyframes page-depth-arrive-crisp {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
