@@ -9870,3 +9870,75 @@ html[data-visual-theme="jade"] .riaziyar-chat-form textarea { color: #e5fff0; }
   .riaziyar-sidebar.is-open { display: flex; }
   .riaziyar-sidebar-toggle { display: inline-grid; place-items: center; }
 }
+
+/* GeoGebra-like algebra bar, axes, function curves, lines, rays, and angle labels */
+.geo-algebra-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--theme-line, #e9e7f1);
+  border-radius: 14px;
+  background: var(--theme-surface, #fff);
+}
+.geo-algebra-bar label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--theme-ink, #25213e);
+}
+.geo-algebra-bar input {
+  flex: 1 1 220px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--theme-line, #e9e7f1);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--theme-ink, #25213e);
+  font-size: 12px;
+}
+.geo-algebra-bar button {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--theme-line, #e9e7f1);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--theme-accent, #7556e8) 12%, var(--theme-surface, #fff));
+  color: var(--theme-ink, #25213e);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.geo-axis {
+  stroke: #9b98b8;
+  stroke-width: 1.5;
+}
+.geo-axis-label {
+  fill: #85879d;
+  font-size: 11px;
+  text-anchor: middle;
+}
+.geo-graph-curve {
+  stroke: #e0537c;
+  stroke-width: 2.5;
+}
+.geo-line-inf {
+  stroke: #47b99a;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.geo-ray {
+  stroke: #e59c3c;
+  stroke-width: 2.2;
+}
+.geo-angle-arc {
+  fill: rgba(117, 86, 232, 0.14);
+  stroke: #7556e8;
+  stroke-width: 1.5;
+}
+.geo-angle-label {
+  fill: #7556e8;
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}

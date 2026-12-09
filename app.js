@@ -494,15 +494,37 @@ const pageTemplates = {
     <section class="generic-view geometry-view">
       <header class="generic-head geometry-head"><div><p class="eyebrow">میز هندسه · نسخهٔ تعاملی ۱</p><h1>شکل را بساز؛ رابطه را کشف کن</h1><p>نقطه‌ها را بکش و ببین طول ضلع‌ها، محیط و مساحت چطور تغییر می‌کنند.</p></div><span class="geometry-local-badge"><i></i> رسم‌ها روی همین دستگاه می‌مانند</span></header>
       <div class="geometry-toolbar" role="toolbar" aria-label="ابزارهای رسم">
-        <div class="geometry-tools"><button class="geo-tool active" data-geo-tool="select" title="انتخاب و جابه‌جایی">↖ <span>انتخاب</span></button><button class="geo-tool" data-geo-tool="point" title="افزودن نقطه">• <span>نقطه</span></button><button class="geo-tool" data-geo-tool="segment" title="رسم پاره‌خط">╱ <span>پاره‌خط</span></button><button class="geo-tool" data-geo-tool="circle" title="رسم دایره">◯ <span>دایره</span></button><button class="geo-tool" data-geo-tool="triangle" title="ساخت مثلث">△ <span>مثلث</span></button></div>
-        <div class="geometry-undo"><button id="geo-undo" title="واگرد" aria-label="واگرد">↶</button><button id="geo-reset" title="بازگرداندن شکل نمونه">⟳</button><button id="geo-clear" title="پاک‌کردن صفحه">پاک‌کردن</button></div>
+        <div class="geometry-tools">
+          <button class="geo-tool active" data-geo-tool="select" title="انتخاب و جابه‌جایی">↖ <span>انتخاب</span></button>
+          <button class="geo-tool" data-geo-tool="point" title="افزودن نقطه">• <span>نقطه</span></button>
+          <button class="geo-tool" data-geo-tool="segment" title="رسم پاره‌خط">╱ <span>پاره‌خط</span></button>
+          <button class="geo-tool" data-geo-tool="line" title="رسم خط راست">↔ <span>خط</span></button>
+          <button class="geo-tool" data-geo-tool="ray" title="رسم نیم‌خط">→ <span>نیم‌خط</span></button>
+          <button class="geo-tool" data-geo-tool="circle" title="رسم دایره">◯ <span>دایره</span></button>
+          <button class="geo-tool" data-geo-tool="triangle" title="ساخت مثلث">△ <span>مثلث</span></button>
+          <button class="geo-tool" data-geo-tool="angle" title="اندازه‌گیری زاویه (۳ نقطه)">∠ <span>زاویه</span></button>
+          <button class="geo-tool" data-geo-tool="midpoint" title="نقطهٔ میانی (۲ نقطه)">◫ <span>میانی</span></button>
+        </div>
+        <div class="geometry-undo">
+          <button id="geo-toggle-axes" type="button" title="نمایش/پنهان‌کردن محورهای مختصات">محورها</button>
+          <button id="geo-export-svg" type="button" title="دانلود تصویر رسم">خروجی</button>
+          <button id="geo-undo" title="واگرد" aria-label="واگرد">↶</button>
+          <button id="geo-reset" title="بازگرداندن شکل نمونه">⟳</button>
+          <button id="geo-clear" title="پاک‌کردن صفحه">پاک‌کردن</button>
+        </div>
       </div>
+      <form id="geo-algebra-form" class="geo-algebra-bar">
+        <label for="geo-algebra-input">رسم معادله / تابع:</label>
+        <input id="geo-algebra-input" type="text" dir="ltr" placeholder="مثلاً: y = 2x + 1  یا  y = 0.2x^2 - 3">
+        <button type="submit">رسم کن</button>
+        <button type="button" id="geo-clear-graphs">پاک‌کردن نمودارها</button>
+      </form>
       <div class="geometry-layout">
         <section class="geometry-board-panel">
           <div class="geometry-board-top"><div><strong id="geo-board-title">مثلث ABC</strong><span id="geo-tool-hint">نقطه‌ها را بکش تا اندازه‌ها تغییر کنند.</span></div><span class="board-scale">شبکه: ۱ واحد</span></div>
           <div class="geometry-board-wrap"><svg id="geometry-canvas" class="geometry-canvas" viewBox="0 0 800 500" role="application" aria-label="صفحهٔ رسم هندسی تعاملی؛ نقطه‌ها را با ماوس یا کلیدهای جهت‌نما جابه‌جا کن">
             <defs><pattern id="geo-grid-small" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f0eff6" stroke-width="1"/></pattern><pattern id="geo-grid-large" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#geo-grid-small)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#e5e3ef" stroke-width="1.2"/></pattern></defs>
-            <rect class="geo-grid-bg" x="0" y="0" width="800" height="500" fill="url(#geo-grid-large)"/><g id="geo-drawing"></g><g id="geo-point-layer"></g>
+            <rect class="geo-grid-bg" x="0" y="0" width="800" height="500" fill="url(#geo-grid-large)"/><g id="geo-axes-layer"></g><g id="geo-graph-layer"></g><g id="geo-drawing"></g><g id="geo-point-layer"></g>
           </svg></div>
           <div class="geometry-board-footer"><span><i class="drag-hint-dot"></i> نقطه‌ها قابل‌کشیدن‌اند</span><span id="geo-object-count">۳ نقطه · ۱ شکل</span></div>
         </section>
@@ -510,7 +532,7 @@ const pageTemplates = {
           <section class="geometry-side-card"><div class="geometry-side-heading"><div><small>ویژگی‌های شکل</small><strong id="geo-shape-name">مثلث ABC</strong></div><span class="shape-symbol">△</span></div><div class="geometry-measures"><div><small>مساحت</small><strong id="geo-area">—</strong></div><div><small>محیط</small><strong id="geo-perimeter">—</strong></div><div><small>طول ضلع‌ها</small><strong id="geo-sides">—</strong></div></div><p class="measure-unit">واحدها بر اساس فاصلهٔ شبکه محاسبه می‌شوند.</p></section>
           <section class="geometry-side-card selected-point-card"><div class="geometry-side-heading"><div><small>نقطهٔ انتخاب‌شده</small><strong id="geo-selected-name">هیچ‌کدام</strong></div><span class="point-symbol">•</span></div><div class="coordinate-row"><span>مختصات افقی <b id="geo-x">—</b></span><span>مختصات عمودی <b id="geo-y">—</b></span></div><button id="geo-delete-point" class="delete-point" disabled>حذف نقطه</button></section>
           <section class="geometry-discovery"><span>✦</span><div><small>چالش رها</small><strong>چه اتفاقی می‌افتد؟</strong><p>رأس C را بکش و شکل را باریک‌تر کن. محیط و مساحت با هم به یک نسبت تغییر می‌کنند؟</p><button type="button" data-action="teacher">دیدن مسیر پیشنهادی ←</button></div></section>
-          <p class="geometry-note">این ابزار نسخهٔ آموزشیِ محدود است، نه جایگزین کامل جئوجبرا.</p>
+          <p class="geometry-note">میز رسم پویا و نمودار تابع · آفلاین و تعاملی</p>
         </aside>
       </div>
     </section>`,
@@ -2131,8 +2153,12 @@ function setGeometryTool(tool) {
     select: "نقطه‌ها را بکش تا اندازه‌ها تغییر کنند.",
     point: "روی صفحه کلیک کن تا نقطه‌ای بسازی.",
     segment: "دو نقطه را انتخاب کن تا پاره‌خط ساخته شود.",
+    line: "دو نقطه را انتخاب کن تا خط راست رسم شود.",
+    ray: "مبدأ و یک نقطهٔ دیگر را انتخاب کن تا نیم‌خط رسم شود.",
     circle: "مرکز و سپس نقطه‌ای روی محیط دایره را انتخاب کن.",
     triangle: "سه نقطه را انتخاب کن تا مثلث ساخته شود.",
+    angle: "سه نقطه (ضلع اول، رأس، ضلع دوم) را انتخاب کن تا زاویه اندازه گرفته شود.",
+    midpoint: "دو نقطه را انتخاب کن تا نقطهٔ میانی ساخته شود.",
   };
   const hint = document.getElementById("geo-tool-hint");
   if (hint) hint.textContent = hints[tool] || "";
@@ -2200,15 +2226,69 @@ function geometryObjectCount() {
   return pieces.join(" · ") || "صفحه خالی است";
 }
 
+function renderGeometryAxesAndGraphs() {
+  const axesLayer = document.getElementById("geo-axes-layer");
+  const graphLayer = document.getElementById("geo-graph-layer");
+  if (!axesLayer || !graphLayer || !geometryState) return;
+  if (geometryState.showAxes) {
+    let axes = `<line class="geo-axis" x1="0" y1="250" x2="800" y2="250"/><line class="geo-axis" x1="400" y1="0" x2="400" y2="500"/>`;
+    for (let x = -3; x <= 3; x++) {
+      if (x === 0) continue;
+      axes += `<text class="geo-axis-label" x="${400 + x * 100}" y="266">${faNum(x)}</text>`;
+    }
+    for (let y = -2; y <= 2; y++) {
+      if (y === 0) continue;
+      axes += `<text class="geo-axis-label" x="410" y="${250 - y * 100}">${faNum(y)}</text>`;
+    }
+    axesLayer.innerHTML = axes;
+  } else {
+    axesLayer.innerHTML = "";
+  }
+  const graphs = Array.isArray(geometryState.graphs) ? geometryState.graphs : [];
+  graphLayer.innerHTML = graphs
+    .map((g) => {
+      const pts = [];
+      for (let px = 0; px <= 800; px += 8) {
+        const x = (px - 400) / 100;
+        const y = g.a * x * x + g.b * x + g.c;
+        const py = 250 - y * 100;
+        if (Number.isFinite(py) && py >= -200 && py <= 700) pts.push(`${px},${py.toFixed(1)}`);
+      }
+      return pts.length > 1
+        ? `<polyline class="geo-graph-curve" fill="none" points="${pts.join(" ")}"/>`
+        : "";
+    })
+    .join("");
+}
+
 function renderGeometryBoard() {
   const drawing = document.getElementById("geo-drawing");
   const pointLayer = document.getElementById("geo-point-layer");
   if (!drawing || !pointLayer || !geometryState) return;
+  renderGeometryAxesAndGraphs();
   let markup = "";
   geometryState.polygons.forEach((polygon, index) => {
     const points = polygon.points.map((id) => geoPoint(id)).filter(Boolean);
     if (points.length >= 3)
       markup += `<polygon class="geo-polygon ${geometryState.activeObject?.type === "polygon" && geometryState.activeObject.index === index ? "active-object" : ""}" points="${points.map((point) => `${point.x},${point.y}`).join(" ")}"/>`;
+  });
+  (geometryState.lines || []).forEach((line) => {
+    const a = geoPoint(line.a),
+      b = geoPoint(line.b);
+    if (a && b && (a.x !== b.x || a.y !== b.y)) {
+      const dx = b.x - a.x,
+        dy = b.y - a.y;
+      markup += `<line class="geo-line-inf" x1="${a.x - dx * 20}" y1="${a.y - dy * 20}" x2="${a.x + dx * 20}" y2="${a.y + dy * 20}"/>`;
+    }
+  });
+  (geometryState.rays || []).forEach((ray) => {
+    const a = geoPoint(ray.a),
+      b = geoPoint(ray.b);
+    if (a && b && (a.x !== b.x || a.y !== b.y)) {
+      const dx = b.x - a.x,
+        dy = b.y - a.y;
+      markup += `<line class="geo-ray" x1="${a.x}" y1="${a.y}" x2="${a.x + dx * 20}" y2="${a.y + dy * 20}"/>`;
+    }
   });
   geometryState.segments.forEach((segment, index) => {
     const a = geoPoint(segment.a),
@@ -2221,6 +2301,20 @@ function renderGeometryBoard() {
       rim = geoPoint(circle.rim);
     if (center && rim)
       markup += `<circle class="geo-circle ${geometryState.activeObject?.type === "circle" && geometryState.activeObject.index === index ? "active-object" : ""}" cx="${center.x}" cy="${center.y}" r="${Math.max(2, geoDistance(center, rim))}"/>`;
+  });
+  (geometryState.angles || []).forEach((ang) => {
+    const a = geoPoint(ang.a),
+      v = geoPoint(ang.v),
+      b = geoPoint(ang.b);
+    if (a && v && b) {
+      const a1 = Math.atan2(a.y - v.y, a.x - v.x);
+      const a2 = Math.atan2(b.y - v.y, b.x - v.x);
+      let diff = ((a2 - a1) * 180) / Math.PI;
+      if (diff < 0) diff += 360;
+      if (diff > 180) diff = 360 - diff;
+      const mid = (a1 + a2) / 2;
+      markup += `<circle class="geo-angle-arc" cx="${v.x}" cy="${v.y}" r="22"/><text class="geo-angle-label" x="${v.x + Math.cos(mid) * 34}" y="${v.y + Math.sin(mid) * 34}">${faNum(diff.toFixed(1))}°</text>`;
+    }
   });
   drawing.innerHTML = markup;
   pointLayer.innerHTML = geometryState.points
@@ -2363,6 +2457,59 @@ function handleGeometryCanvasClick(event) {
         `نقطهٔ ${pointId} انتخاب شد؛ نقطهٔ دوم را بزن.`;
     } else if (geometryPendingPoints[0] !== pointId)
       persistNewGeometryObject("segments", { a: geometryPendingPoints[0], b: pointId });
+  } else if (geometryTool === "line") {
+    if (!geometryPendingPoints.length) {
+      geometryPendingPoints = [pointId];
+      document.getElementById("geo-tool-hint").textContent =
+        `نقطهٔ ${pointId} انتخاب شد؛ نقطهٔ دوم خط را بزن.`;
+    } else if (geometryPendingPoints[0] !== pointId) {
+      saveGeometryUndo();
+      geometryState.lines = geometryState.lines || [];
+      geometryState.lines.push({ a: geometryPendingPoints[0], b: pointId });
+      geometryPendingPoints = [];
+      renderGeometryBoard();
+      saveGeometryProgress();
+    }
+  } else if (geometryTool === "ray") {
+    if (!geometryPendingPoints.length) {
+      geometryPendingPoints = [pointId];
+      document.getElementById("geo-tool-hint").textContent =
+        `مبدأ ${pointId} انتخاب شد؛ نقطهٔ دوم نیم‌خط را بزن.`;
+    } else if (geometryPendingPoints[0] !== pointId) {
+      saveGeometryUndo();
+      geometryState.rays = geometryState.rays || [];
+      geometryState.rays.push({ a: geometryPendingPoints[0], b: pointId });
+      geometryPendingPoints = [];
+      renderGeometryBoard();
+      saveGeometryProgress();
+    }
+  } else if (geometryTool === "midpoint") {
+    if (!geometryPendingPoints.length) {
+      geometryPendingPoints = [pointId];
+      document.getElementById("geo-tool-hint").textContent =
+        `نقطهٔ ${pointId} انتخاب شد؛ نقطهٔ دوم را بزن.`;
+    } else if (geometryPendingPoints[0] !== pointId) {
+      const p1 = geoPoint(geometryPendingPoints[0]),
+        p2 = geoPoint(pointId);
+      if (p1 && p2) addGeometryPoint({ x: Math.round((p1.x + p2.x) / 2), y: Math.round((p1.y + p2.y) / 2) });
+      geometryPendingPoints = [];
+    }
+  } else if (geometryTool === "angle") {
+    if (!geometryPendingPoints.includes(pointId)) geometryPendingPoints.push(pointId);
+    document.getElementById("geo-tool-hint").textContent =
+      `${faNum(geometryPendingPoints.length)} از ۳ نقطه برای زاویه انتخاب شد.`;
+    if (geometryPendingPoints.length === 3) {
+      saveGeometryUndo();
+      geometryState.angles = geometryState.angles || [];
+      geometryState.angles.push({
+        a: geometryPendingPoints[0],
+        v: geometryPendingPoints[1],
+        b: geometryPendingPoints[2],
+      });
+      geometryPendingPoints = [];
+      renderGeometryBoard();
+      saveGeometryProgress();
+    }
   } else if (geometryTool === "circle") {
     if (!geometryPendingPoints.length) {
       geometryPendingPoints = [pointId];
@@ -2393,6 +2540,54 @@ function initGeometryBoard() {
   geoSuppressClick = false;
   setGeometryTool("select");
   renderGeometryBoard();
+  document.getElementById("geo-toggle-axes")?.addEventListener("click", () => {
+    geometryState.showAxes = !geometryState.showAxes;
+    renderGeometryBoard();
+    saveGeometryProgress();
+  });
+  document.getElementById("geo-export-svg")?.addEventListener("click", () => {
+    const svg = document.getElementById("geometry-canvas");
+    if (!svg) return;
+    const blob = new Blob([svg.outerHTML], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "madar-geometry.svg";
+    link.click();
+    URL.revokeObjectURL(url);
+    showToast("تصویر رسم هندسی دانلود شد.");
+  });
+  document.getElementById("geo-algebra-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const raw = (document.getElementById("geo-algebra-input")?.value || "").replace(/\s+/g, "").toLowerCase();
+    const match = raw.match(/^y=([+-]?\d*\.?\d*)x\^2([+-]\d*\.?\d*x)?([+-]\d+\.?\d*)?$|^y=([+-]?\d*\.?\d*)x([+-]\d+\.?\d*)?$|^y=([+-]?\d+\.?\d*)$/);
+    if (!match) {
+      showToast("فرمت نمونه: y = 2x + 1 یا y = 0.2x^2 - 3");
+      return;
+    }
+    const parseCoef = (s, def = 1) => (!s || s === "+" ? def : s === "-" ? -def : Number(s));
+    let a = 0, b = 0, c = 0;
+    if (match[1] !== undefined) {
+      a = parseCoef(match[1]);
+      if (match[2]) b = parseCoef(match[2].replace("x", ""));
+      if (match[3]) c = Number(match[3]);
+    } else if (match[4] !== undefined) {
+      b = parseCoef(match[4]);
+      if (match[5]) c = Number(match[5]);
+    } else if (match[6] !== undefined) {
+      c = Number(match[6]);
+    }
+    geometryState.showAxes = true;
+    geometryState.graphs = geometryState.graphs || [];
+    geometryState.graphs.push({ a, b, c });
+    renderGeometryBoard();
+    saveGeometryProgress();
+  });
+  document.getElementById("geo-clear-graphs")?.addEventListener("click", () => {
+    geometryState.graphs = [];
+    renderGeometryBoard();
+    saveGeometryProgress();
+  });
   document
     .querySelectorAll("[data-geo-tool]")
     .forEach((button) => (button.onclick = () => setGeometryTool(button.dataset.geoTool)));
