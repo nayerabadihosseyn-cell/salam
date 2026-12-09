@@ -398,9 +398,9 @@ const pageTemplates = {
         <aside class="teacher-panel recommendation-panel"><div class="teacher-section-head"><div><span class="section-kicker">مسیر بعدی تو</span><h2>پیشنهاد رها</h2></div><span class="path-spark">✦</span></div><div id="teacher-recommendation"></div><div class="teacher-disclosure"><span>ⓘ</span> پیشنهاد مسیر با قواعد آموزشی ساخته می‌شود؛ گفت‌وگوی LLM جداگانه، با انتخاب تو و فقط پس از پیکربندی اتصال امن فعال است.</div></aside>
       </div>
       <section class="teacher-panel tutor-chat-panel" aria-labelledby="tutor-chat-title">
-        <div class="teacher-section-head"><div><span class="section-kicker">راهنمای محاوره‌ای</span><h2 id="tutor-chat-title">دربارهٔ یادگیری‌ات بپرس</h2></div><span class="tutor-engine-badge" id="tutor-engine-status"><i></i><span id="tutor-engine-status-text">پاسخ‌گوی آفلاین آماده</span></span></div>
-        <p class="tutor-chat-intro">حالت آفلاین همیشه در دسترس است. برای پاسخ LLM، اتصال آنلاین را خودت روشن کن؛ اگر اتصال شکست بخورد، راهنمای آفلاین پاسخ می‌دهد.</p>
-        <label class="tutor-llm-optin"><input id="tutor-llm-optin" type="checkbox"><span><strong>استفاده از راهنمای LLM آنلاین</strong><small id="tutor-llm-notice">با روشن‌کردن این گزینه، پیام و حداکثر ۸ پیام اخیر گفت‌وگو به سرویس هوش مصنوعی ارسال می‌شوند. نام و کارنامهٔ پروفایل ارسال نمی‌شوند. فقط پیام‌های آموزشی بنویس.</small></span></label>
+        <div class="teacher-section-head"><div><span class="section-kicker">درس دوستانه با ریاضی‌یار</span><h2 id="tutor-chat-title">با هم ریاضی یاد بگیریم</h2></div><span class="tutor-engine-badge" id="tutor-engine-status"><i></i><span id="tutor-engine-status-text">ریاضی‌یار آماده است</span></span></div>
+        <p class="tutor-chat-intro">ریاضی‌یار صبورانه و مرحله‌به‌مرحله درس می‌دهد. حالت آفلاین همیشه در دسترس است؛ برای گفت‌وگوی آنلاین، گزینه را خودت روشن کن.</p>
+        <label class="tutor-llm-optin"><input id="tutor-llm-optin" type="checkbox"><span><strong>گفت‌وگوی آنلاین با ریاضی‌یار</strong><small id="tutor-llm-notice">با روشن‌کردن این گزینه، پیام و حداکثر ۸ پیام اخیر گفت‌وگو به سرویس هوش مصنوعی ارسال می‌شوند. نام و کارنامهٔ پروفایل ارسال نمی‌شوند. فقط پیام‌های آموزشی بنویس.</small></span></label>
         <div id="tutor-chat-log" class="tutor-chat-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="گفت‌وگو با راهنمای آموزشی"></div>
         <div class="tutor-prompt-row" aria-label="پرسش‌های پیشنهادی">
           <button type="button" data-tutor-prompt="احتمال را توضیح بده">احتمال را توضیح بده</button>
@@ -1501,7 +1501,7 @@ function createTutorMessageNode(entry) {
   article.className = `tutor-chat-message ${entry.role === "user" ? "is-user" : "is-assistant"}`;
   const speaker = document.createElement("span");
   speaker.className = "tutor-chat-speaker";
-  speaker.textContent = entry.role === "user" ? "تو" : entry.source === "llm" ? "راهنمای LLM" : "راهنمای آموزشی آفلاین";
+  speaker.textContent = entry.role === "user" ? "تو" : entry.source === "llm" ? "ریاضی‌یار · آنلاین" : "ریاضی‌یار · آفلاین";
   const body = document.createElement("p");
   body.textContent = entry.text;
   article.append(speaker, body);
@@ -1587,7 +1587,7 @@ async function sendTutorChatMessage(rawMessage) {
   let source = "offline";
   const status = document.getElementById("tutor-engine-status-text");
   if (llmOptIn && MadarLLMClient.isConfigured()) {
-    if (status) status.textContent = "در حال دریافت پاسخ از LLM…";
+    if (status) status.textContent = "ریاضی‌یار آنلاین در حال پاسخ‌گویی…";
     try {
       const topic = response.topicId ? MadarCurriculum.get(response.topicId) : null;
       const context = topic
@@ -1597,11 +1597,11 @@ async function sendTutorChatMessage(rawMessage) {
       source = "llm";
     } catch (_) {
       reply = `به سرویس LLM وصل نشدم؛ پاسخ آفلاین: ${response.text}`;
-      if (status) status.textContent = "اتصال LLM ناموفق · پاسخ آفلاین";
+      if (status) status.textContent = "اتصال آنلاین ناموفق · پاسخ آفلاین";
       showToast("ارتباط با LLM برقرار نشد؛ پاسخ آفلاین نمایش داده شد.");
     }
   } else if (llmOptIn) {
-    if (status) status.textContent = "نشانی سرویس LLM تنظیم نشده · پاسخ آفلاین";
+    if (status) status.textContent = "اتصال آنلاین هنوز تنظیم نشده · پاسخ آفلاین";
     showToast("اتصال آنلاین هنوز راه‌اندازی نشده؛ پاسخ آفلاین نمایش داده شد.");
   }
 
@@ -1619,8 +1619,8 @@ async function sendTutorChatMessage(rawMessage) {
   if (input?.isConnected) input.disabled = false;
   if (submit?.isConnected) submit.disabled = false;
   promptButtons.filter((button) => button.isConnected).forEach((button) => (button.disabled = false));
-  if (status && source === "llm") status.textContent = "پاسخ از LLM آنلاین";
-  else if (status && !llmOptIn) status.textContent = "پاسخ‌گوی آفلاین آماده";
+  if (status && source === "llm") status.textContent = "ریاضی‌یار آنلاین پاسخ داد";
+  else if (status && !llmOptIn) status.textContent = "ریاضی‌یار آفلاین آماده است";
 }
 
 function initTutorChat(progress) {
@@ -1634,9 +1634,9 @@ function initTutorChat(progress) {
     llmToggle.disabled = !MadarLLMClient.isConfigured();
     llmToggle.setAttribute("aria-describedby", "tutor-llm-notice");
   }
-  if (status && !MadarLLMClient.isConfigured()) status.textContent = "آفلاین آماده · اتصال LLM راه‌اندازی نشده";
+  if (status && !MadarLLMClient.isConfigured()) status.textContent = "ریاضی‌یار آفلاین آماده · اتصال آنلاین تنظیم نشده";
   llmToggle?.addEventListener("change", () => {
-    if (status) status.textContent = llmToggle.checked ? "ارسال آنلاین با اجازهٔ تو" : "پاسخ‌گوی آفلاین آماده";
+    if (status) status.textContent = llmToggle.checked ? "ریاضی‌یار آنلاین آمادهٔ گفت‌وگوست" : "ریاضی‌یار آفلاین آماده است";
   });
   form?.addEventListener("submit", (event) => {
     event.preventDefault();

@@ -78,6 +78,7 @@ test("unclear prompts ask for clarification without pretending to understand", (
 test("greeting explains the offline engine's actual capabilities", () => {
   const response = tutor.respond("سلام");
   assert.equal(response.intent, "greeting");
-  assert.match(response.text, /راهنمای آموزشی آفلاین/);
-  assert.match(response.text, /مدل زبانی/);
+  assert.match(response.text, /ریاضی‌یار آفلاین/);
+  assert.match(response.text, /تمرین/);
+  assert.match(response.text, /پیشرفت/);
 });
