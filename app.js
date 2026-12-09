@@ -491,21 +491,20 @@ const pageTemplates = {
       <p class="question-engine-note"><span>ⓘ</span> این نسخه موتور الگوریتمیِ آفلاین دارد، نه مدل زبانی مولد؛ تنوع سؤال‌ها کنترل‌شده است تا جواب ریاضی قابل‌وارسی بماند.</p>
     </section>`,
   geometry: () => `
-    <section class="generic-view geometry-view">
-      <header class="generic-head geometry-head"><div><p class="eyebrow">میز هندسه · نسخهٔ تعاملی ۱</p><h1>شکل را بساز؛ رابطه را کشف کن</h1><p>نقطه‌ها را بکش و ببین طول ضلع‌ها، محیط و مساحت چطور تغییر می‌کنند.</p></div><span class="geometry-local-badge"><i></i> رسم‌ها روی همین دستگاه می‌مانند</span></header>
-      <div class="geometry-toolbar" role="toolbar" aria-label="ابزارهای رسم">
-        <div class="geometry-tools">
-          <button class="geo-tool active" data-geo-tool="select" title="انتخاب و جابه‌جایی">↖ <span>انتخاب</span></button>
-          <button class="geo-tool" data-geo-tool="point" title="افزودن نقطه">• <span>نقطه</span></button>
-          <button class="geo-tool" data-geo-tool="segment" title="رسم پاره‌خط">╱ <span>پاره‌خط</span></button>
-          <button class="geo-tool" data-geo-tool="line" title="رسم خط راست">↔ <span>خط</span></button>
-          <button class="geo-tool" data-geo-tool="ray" title="رسم نیم‌خط">→ <span>نیم‌خط</span></button>
-          <button class="geo-tool" data-geo-tool="circle" title="رسم دایره">◯ <span>دایره</span></button>
-          <button class="geo-tool" data-geo-tool="triangle" title="ساخت مثلث">△ <span>مثلث</span></button>
-          <button class="geo-tool" data-geo-tool="angle" title="اندازه‌گیری زاویه (۳ نقطه)">∠ <span>زاویه</span></button>
-          <button class="geo-tool" data-geo-tool="midpoint" title="نقطهٔ میانی (۲ نقطه)">◫ <span>میانی</span></button>
+    <section class="generic-view ggb-shell" aria-label="میز رسم پویا شبیه جئوجبرا">
+      <div class="ggb-toolbar" role="toolbar" aria-label="ابزارهای رسم جئوجبرا">
+        <div class="ggb-tool-group">
+          <button class="geo-tool active" data-geo-tool="select" title="انتخاب و جابه‌جایی">↖<span>حرکت</span></button>
+          <button class="geo-tool" data-geo-tool="point" title="افزودن نقطه">•<span>نقطه</span></button>
+          <button class="geo-tool" data-geo-tool="segment" title="رسم پاره‌خط">╱<span>پاره‌خط</span></button>
+          <button class="geo-tool" data-geo-tool="line" title="رسم خط راست">↔<span>خط</span></button>
+          <button class="geo-tool" data-geo-tool="ray" title="رسم نیم‌خط">→<span>نیم‌خط</span></button>
+          <button class="geo-tool" data-geo-tool="circle" title="رسم دایره">◯<span>دایره</span></button>
+          <button class="geo-tool" data-geo-tool="triangle" title="ساخت چندضلعی / مثلث">△<span>مثلث</span></button>
+          <button class="geo-tool" data-geo-tool="angle" title="اندازه‌گیری زاویه (۳ نقطه)">∠<span>زاویه</span></button>
+          <button class="geo-tool" data-geo-tool="midpoint" title="نقطهٔ میانی (۲ نقطه)">◫<span>میانی</span></button>
         </div>
-        <div class="geometry-undo">
+        <div class="ggb-actions">
           <button id="geo-toggle-axes" type="button" title="نمایش/پنهان‌کردن محورهای مختصات">محورها</button>
           <button id="geo-export-svg" type="button" title="دانلود تصویر رسم">خروجی</button>
           <button id="geo-undo" title="واگرد" aria-label="واگرد">↶</button>
@@ -513,27 +512,34 @@ const pageTemplates = {
           <button id="geo-clear" title="پاک‌کردن صفحه">پاک‌کردن</button>
         </div>
       </div>
-      <form id="geo-algebra-form" class="geo-algebra-bar">
-        <label for="geo-algebra-input">رسم معادله / تابع:</label>
-        <input id="geo-algebra-input" type="text" dir="ltr" placeholder="مثلاً: y = 2x + 1  یا  y = 0.2x^2 - 3">
-        <button type="submit">رسم کن</button>
-        <button type="button" id="geo-clear-graphs">پاک‌کردن نمودارها</button>
-      </form>
-      <div class="geometry-layout">
-        <section class="geometry-board-panel">
-          <div class="geometry-board-top"><div><strong id="geo-board-title">مثلث ABC</strong><span id="geo-tool-hint">نقطه‌ها را بکش تا اندازه‌ها تغییر کنند.</span></div><span class="board-scale">شبکه: ۱ واحد</span></div>
-          <div class="geometry-board-wrap"><svg id="geometry-canvas" class="geometry-canvas" viewBox="0 0 800 500" role="application" aria-label="صفحهٔ رسم هندسی تعاملی؛ نقطه‌ها را با ماوس یا کلیدهای جهت‌نما جابه‌جا کن">
-            <defs><pattern id="geo-grid-small" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f0eff6" stroke-width="1"/></pattern><pattern id="geo-grid-large" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#geo-grid-small)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#e5e3ef" stroke-width="1.2"/></pattern></defs>
+      <div class="ggb-workspace">
+        <aside class="ggb-algebra-pane" aria-label="پنل جبر">
+          <form id="geo-algebra-form" class="ggb-input-bar">
+            <span class="ggb-plus">+</span>
+            <input id="geo-algebra-input" type="text" dir="ltr" placeholder="Input: y = 2x + 1">
+            <button type="submit" aria-label="رسم">↵</button>
+          </form>
+          <div class="ggb-algebra-head">
+            <span>جبر (Algebra)</span>
+            <button type="button" id="geo-clear-graphs">پاک‌کردن نمودارها</button>
+          </div>
+          <div id="geo-algebra-list" class="ggb-algebra-list"></div>
+          <div class="ggb-inspector-mini">
+            <div><small>شکل فعال:</small> <strong id="geo-shape-name">مثلث ABC</strong></div>
+            <div><small>مساحت:</small> <strong id="geo-area">—</strong> · <small>محیط:</small> <strong id="geo-perimeter">—</strong></div>
+            <div class="ggb-hidden-meta" hidden><span id="geo-board-title"></span><span id="geo-sides"></span><span id="geo-selected-name"></span><span id="geo-x"></span><span id="geo-y"></span><button id="geo-delete-point" disabled></button></div>
+          </div>
+        </aside>
+        <section class="ggb-graphics-pane">
+          <div class="ggb-graphics-bar">
+            <span id="geo-tool-hint">نقطه‌ها را بکش تا اندازه‌ها تغییر کنند.</span>
+            <span id="geo-object-count">۳ نقطه · ۱ شکل</span>
+          </div>
+          <div class="geometry-board-wrap ggb-canvas-wrap"><svg id="geometry-canvas" class="geometry-canvas" viewBox="0 0 800 500" role="application" aria-label="صفحهٔ رسم هندسی تعاملی؛ نقطه‌ها را با ماوس یا کلیدهای جهت‌نما جابه‌جا کن">
+            <defs><pattern id="geo-grid-small" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e9e8f2" stroke-width="1"/></pattern><pattern id="geo-grid-large" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#geo-grid-small)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#d5d3e5" stroke-width="1.2"/></pattern></defs>
             <rect class="geo-grid-bg" x="0" y="0" width="800" height="500" fill="url(#geo-grid-large)"/><g id="geo-axes-layer"></g><g id="geo-graph-layer"></g><g id="geo-drawing"></g><g id="geo-point-layer"></g>
           </svg></div>
-          <div class="geometry-board-footer"><span><i class="drag-hint-dot"></i> نقطه‌ها قابل‌کشیدن‌اند</span><span id="geo-object-count">۳ نقطه · ۱ شکل</span></div>
         </section>
-        <aside class="geometry-inspector">
-          <section class="geometry-side-card"><div class="geometry-side-heading"><div><small>ویژگی‌های شکل</small><strong id="geo-shape-name">مثلث ABC</strong></div><span class="shape-symbol">△</span></div><div class="geometry-measures"><div><small>مساحت</small><strong id="geo-area">—</strong></div><div><small>محیط</small><strong id="geo-perimeter">—</strong></div><div><small>طول ضلع‌ها</small><strong id="geo-sides">—</strong></div></div><p class="measure-unit">واحدها بر اساس فاصلهٔ شبکه محاسبه می‌شوند.</p></section>
-          <section class="geometry-side-card selected-point-card"><div class="geometry-side-heading"><div><small>نقطهٔ انتخاب‌شده</small><strong id="geo-selected-name">هیچ‌کدام</strong></div><span class="point-symbol">•</span></div><div class="coordinate-row"><span>مختصات افقی <b id="geo-x">—</b></span><span>مختصات عمودی <b id="geo-y">—</b></span></div><button id="geo-delete-point" class="delete-point" disabled>حذف نقطه</button></section>
-          <section class="geometry-discovery"><span>✦</span><div><small>چالش رها</small><strong>چه اتفاقی می‌افتد؟</strong><p>رأس C را بکش و شکل را باریک‌تر کن. محیط و مساحت با هم به یک نسبت تغییر می‌کنند؟</p><button type="button" data-action="teacher">دیدن مسیر پیشنهادی ←</button></div></section>
-          <p class="geometry-note">میز رسم پویا و نمودار تابع · آفلاین و تعاملی</p>
-        </aside>
       </div>
     </section>`,
   progress: () => `
@@ -2328,6 +2334,23 @@ function renderGeometryBoard() {
   if (count) count.textContent = geometryObjectCount();
   const undo = document.getElementById("geo-undo");
   if (undo) undo.disabled = geometryUndoStack.length === 0;
+  const algebraList = document.getElementById("geo-algebra-list");
+  if (algebraList) {
+    const items = [];
+    geometryState.points.forEach((p) => {
+      const gx = ((p.x - 400) / 100).toFixed(1);
+      const gy = ((250 - p.y) / 100).toFixed(1);
+      items.push(`<div class="ggb-alg-item"><span class="ggb-dot">●</span><b>${escapeHtml(p.id)}</b><span>= (${gx}, ${gy})</span></div>`);
+    });
+    geometryState.segments.forEach((s, i) => {
+      const a = geoPoint(s.a), b = geoPoint(s.b);
+      if (a && b) items.push(`<div class="ggb-alg-item"><span class="ggb-dot seg">╱</span><b>f${i + 1}</b><span>= ${(geoDistance(a, b) / 100).toFixed(2)}</span></div>`);
+    });
+    (geometryState.graphs || []).forEach((g, i) => {
+      items.push(`<div class="ggb-alg-item"><span class="ggb-dot fn">ƒ</span><b>g${i + 1}(x)</b><span>= ${g.a ? `${g.a}x² ` : ""}${g.b ? `${g.b}x ` : ""}${g.c >= 0 ? `+ ${g.c}` : g.c}</span></div>`);
+    });
+    algebraList.innerHTML = items.join("") || `<p class="ggb-alg-empty">هنوز موردی رسم نشده است.</p>`;
+  }
 }
 
 function renderGeometryInspector() {
@@ -2531,6 +2554,7 @@ function initGeometryBoard() {
   if (!canvas) return;
   const progress = getStudentProgress();
   geometryState = cloneData(progress.geometry || defaultGeometryState());
+  if (geometryState.showAxes === undefined) geometryState.showAxes = true;
   if (!geometryState.activeObject) geometryState.activeObject = { type: "polygon", index: 0 };
   geometryUndoStack = [];
   geometryPendingPoints = [];
