@@ -605,3 +605,16 @@ html[data-visual-theme="jade"] .geometry-3d-card {
   filter: none !important;
   backface-visibility: visible !important;
 }
+
+/* The top bar was a translated 3D layer; keep all header copy on the sharp 2D plane. */
+.app-shell .topbar,
+.app-shell .breadcrumb,
+.app-shell .top-actions,
+.app-shell .top-actions > * {
+  transform: none !important;
+  transform-style: flat !important;
+  perspective: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  backface-visibility: visible !important;
+}
