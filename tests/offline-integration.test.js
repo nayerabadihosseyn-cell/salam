@@ -34,7 +34,7 @@ test("question studio builds topic choices from the curriculum, not a short hard
 
 test("service worker precaches both new offline scripts and uses a fresh cache version", () => {
   const worker = read("service-worker.js");
-  assert.match(worker, /madar-shell-v20/);
+  assert.match(worker, /madar-shell-v21/);
   assert.match(worker, /\.\/curriculum\.js/);
   assert.match(worker, /\.\/question-engine\.js/);
   assert.match(worker, /\.\/visuals\/\$\{topic\}\.svg/);
@@ -125,6 +125,28 @@ test("progress dashboard uses per-profile activity and real answers across all c
   assert.match(css, /\.progress-week-bars/);
   assert.match(css, /@media \(max-width: 680px\)/);
   assert.match(readme, /مرحلهٔ ۸: داشبورد پیشرفت یادگیری/);
+});
+
+test("achievement badges are earned from measurable, profile-local learning activity", () => {
+  const app = read("app.js");
+  const css = read("styles.css");
+  const readme = read("README.md");
+  assert.match(app, /function getAchievementRecords\(progress = getStudentProgress\(\)\)/);
+  assert.match(app, /unlocked: totalAnswers >= 1/);
+  assert.match(app, /unlocked: startedTopics >= 5/);
+  assert.match(app, /unlocked: experimentCount >= 1/);
+  assert.match(app, /unlocked: trialCount >= 1000/);
+  assert.match(app, /unlocked: streak >= 3/);
+  assert.match(app, /unlocked: totalAnswers >= 5 && accuracy >= 0\.8/);
+  assert.match(app, /unlocked: masteredTopics\.length > 0/);
+  assert.match(app, /function renderAchievements\(\)/);
+  assert.match(app, /if \(name === "achievements"\) renderAchievements\(\)/);
+  assert.equal((app.match(/currentViewName === "achievements"/g) || []).length, 4);
+  assert.match(app, /achievements: \(\) =>/);
+  assert.match(app, /id="achievement-list"/);
+  assert.match(css, /\.achievement-grid/);
+  assert.match(css, /@media \(max-width: 540px\)/);
+  assert.match(readme, /مرحلهٔ ۹: نشان‌های واقعی یادگیری/);
 });
 
 test("offline feature disclosure accurately distinguishes algorithmic practice from generative AI", () => {

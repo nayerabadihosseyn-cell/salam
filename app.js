@@ -475,7 +475,10 @@ const pageTemplates = {
       <section class="progress-panel recent-activity-panel"><div class="progress-panel-head"><div><span class="section-kicker">ثبت‌های تازه</span><h2>آخرین فعالیت‌ها</h2></div><span class="progress-panel-chip">ذخیرهٔ محلی</span></div><div id="progress-recent-list" class="progress-recent-list"></div></section>
     </section>`,
   achievements: () => `
-    <section class="generic-view"><header class="generic-head"><p class="eyebrow">نشان‌های یادگیری</p><h1>هر کشف کوچک ارزشمنده</h1><p>نشان‌ها برای تلاش، پشتکار و پیشرفت طراحی می‌شوند؛ نه فقط برای پاسخ‌های سریع و بی‌اشتباه.</p></header><div class="generic-grid">${card("✹", "چهار روز پیوسته", "هر روز یک قدم برای یادگیری برداشتی.", "به‌دست‌آمده", "streak")}${card("⌕", "کاوشگر احتمال", "یک مسیر تازه در احتمال را شروع کردی.", "به‌دست‌آمده", "explorer")}${card("✦", "پرسشگر کنجکاو", "در مسیر گفت‌وگو با معلم هوشمند.", "قفل‌شده", "curious")}</div></section>`,
+    <section class="generic-view achievements-view">
+      <header class="generic-head achievements-hero"><p class="eyebrow">نشان‌های واقعی · پروفایل محلی</p><h1>هر قدم واقعی به چشم می‌آید</h1><p>نشان‌ها از پاسخ‌ها، آزمایش‌ها و استمرار همین پروفایل محاسبه می‌شوند؛ چیزی از قبل باز یا ساختگی نیست.</p><div class="achievement-summary"><strong id="achievements-earned">۰ از ۸</strong><span id="achievements-summary">هنوز نشانی گرفته نشده؛ اولین تمرینت را شروع کن.</span></div></header>
+      <div id="achievement-list" class="achievement-grid" aria-live="polite"></div>
+    </section>`,
 };
 
 const PROGRESS_KEY = "madar.student.v1"; // Legacy key, imported once into the first local profile.
@@ -698,6 +701,7 @@ function saveStudentProgress(progress) {
   renderHomeProgress();
   renderActiveProfile();
   if (currentViewName === "progress") renderProgressOverview();
+  if (currentViewName === "achievements") renderAchievements();
 }
 
 function recordLearningActivity(progress, entry) {
@@ -871,6 +875,131 @@ function calculateLearningStreak(activity) {
   return streak;
 }
 
+function getAchievementRecords(progress = getStudentProgress()) {
+  const topicRows = getProgressTopicRows(progress);
+  const totalAnswers = progress.questionStudio.answered + progress.probability.answered;
+  const totalCorrect = progress.questionStudio.correct + progress.probability.correct;
+  const accuracy = totalAnswers ? totalCorrect / totalAnswers : null;
+  const startedTopics = topicRows.filter((topic) => topic.answered > 0).length;
+  const masteredTopics = topicRows.filter(
+    (topic) => topic.answered >= 5 && topic.accuracy >= 0.8,
+  );
+  const bestTopic = topicRows
+    .filter((topic) => topic.answered > 0)
+    .sort((first, second) => {
+      const score = (topic) =>
+        Math.min(topic.answered / 5, topic.accuracy / 0.8);
+      return score(second) - score(first);
+    })[0];
+  const bestTopicProgress = bestTopic
+    ? Math.round(Math.min(bestTopic.answered / 5, bestTopic.accuracy / 0.8) * 100)
+    : 0;
+  const streak = calculateLearningStreak(progress.activity);
+  const trialCount = Number(progress.probability.trials) || 0;
+  const experimentCount = Number(progress.probability.experiments) || 0;
+  const accuracyProgress = Math.min(
+    100,
+    Math.round(Math.min(totalAnswers / 5, (accuracy || 0) / 0.8) * 100),
+  );
+  const accuracyDetail =
+    totalAnswers < 5
+      ? `${faNum(totalAnswers)} از ۵ پاسخ · دقت فعلی ${accuracy === null ? "—" : `${faNum(Math.round(accuracy * 100))}٪`}`
+      : `دقت فعلی ${faNum(Math.round((accuracy || 0) * 100))}٪ · حدنصاب ۸۰٪`;
+
+  return [
+    {
+      icon: "🌱",
+      title: "اولین پاسخ",
+      description: "یک تمرین را تا مرحلهٔ ثبت پاسخ پیش بردی.",
+      unlocked: totalAnswers >= 1,
+      progress: Math.min(100, totalAnswers * 100),
+      detail: totalAnswers ? "اولین پاسخ ثبت شد." : "با پاسخ‌دادن به یک تمرین باز می‌شود.",
+    },
+    {
+      icon: "⌕",
+      title: "کاوشگر پنج مبحث",
+      description: "در چند شاخهٔ متفاوت ریاضی دست به تمرین زدی.",
+      unlocked: startedTopics >= 5,
+      progress: Math.min(100, Math.round((startedTopics / 5) * 100)),
+      detail: `${faNum(startedTopics)} از ۵ مبحث تمرین‌شده`,
+    },
+    {
+      icon: "🗺",
+      title: "نقشه‌گرد برنامهٔ درسی",
+      description: "دست‌کم یک تمرین از هر یک از ۱۳ مبحث را پاسخ بده.",
+      unlocked: startedTopics === topicRows.length,
+      progress: Math.min(100, Math.round((startedTopics / topicRows.length) * 100)),
+      detail: `${faNum(startedTopics)} از ${faNum(topicRows.length)} مبحث`,
+    },
+    {
+      icon: "◉",
+      title: "آزمایشگر احتمال",
+      description: "یک شبیه‌سازی احتمال را اجرا کن.",
+      unlocked: experimentCount >= 1,
+      progress: Math.min(100, experimentCount * 100),
+      detail: `${faNum(experimentCount)} اجرای آزمایش`,
+    },
+    {
+      icon: "▤",
+      title: "هزار مشاهده",
+      description: "در مجموع دست‌کم ۱٬۰۰۰ بار پرتاب سکه یا تاس را شبیه‌سازی کن.",
+      unlocked: trialCount >= 1000,
+      progress: Math.min(100, Math.round((trialCount / 1000) * 100)),
+      detail: `${faNum(trialCount)} از ۱٬۰۰۰ آزمایش`,
+    },
+    {
+      icon: "✹",
+      title: "سه روز پیوسته",
+      description: "سه روز پیاپی دست‌کم یک پاسخ یا آزمایش ثبت کن.",
+      unlocked: streak >= 3,
+      progress: Math.min(100, Math.round((streak / 3) * 100)),
+      detail: `${faNum(streak)} از ۳ روز پیاپی`,
+    },
+    {
+      icon: "✓",
+      title: "دقتِ در حال رشد",
+      description: "پس از دست‌کم پنج پاسخ، دقت کلی‌ات را به ۸۰٪ برسان.",
+      unlocked: totalAnswers >= 5 && accuracy >= 0.8,
+      progress: accuracyProgress,
+      detail: accuracyDetail,
+    },
+    {
+      icon: "✦",
+      title: "تثبیت یک مهارت",
+      description: "در یک مبحث دست‌کم پنج پاسخ بده و دقت آن را به ۸۰٪ برسان.",
+      unlocked: masteredTopics.length > 0,
+      progress: bestTopicProgress,
+      detail: bestTopic
+        ? `${bestTopic.shortTitle}: ${faNum(bestTopic.answered)} پاسخ · ${faNum(Math.round((bestTopic.accuracy || 0) * 100))}٪ دقت`
+        : "برای شروع، پنج تمرین را در یک مبحث پاسخ بده.",
+    },
+  ];
+}
+
+function renderAchievements() {
+  const list = document.getElementById("achievement-list");
+  if (!list) return;
+  const records = getAchievementRecords();
+  const earned = records.filter((record) => record.unlocked).length;
+  const earnedNode = document.getElementById("achievements-earned");
+  const summaryNode = document.getElementById("achievements-summary");
+  if (earnedNode) earnedNode.textContent = `${faNum(earned)} از ${faNum(records.length)}`;
+  if (summaryNode)
+    summaryNode.textContent = earned
+      ? `${faNum(earned)} نشان واقعی بر اساس کارنامهٔ همین پروفایل گرفته‌ای.`
+      : "هنوز نشانی گرفته نشده؛ اولین تمرینت را شروع کن.";
+  list.innerHTML = records
+    .map(
+      (record) => `<article class="achievement-card${record.unlocked ? " is-earned" : " is-locked"}">
+        <div class="achievement-card-head"><span class="achievement-icon" aria-hidden="true">${record.icon}</span><span class="achievement-state">${record.unlocked ? "گرفته شد" : "در انتظار"}</span></div>
+        <h2>${record.title}</h2><p>${record.description}</p>
+        <div class="achievement-progress" role="progressbar" aria-label="پیشرفت نشان ${record.title}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${record.unlocked ? 100 : record.progress}"><i style="width:${record.unlocked ? 100 : record.progress}%"></i></div>
+        <small class="achievement-detail">${record.detail}</small>
+      </article>`,
+    )
+    .join("");
+}
+
 function renderProgressOverview() {
   const overallProgressNode = document.getElementById("overall-progress");
   if (!overallProgressNode) return;
@@ -995,6 +1124,7 @@ function switchProfile(id) {
   if (
     currentViewName === "probability" ||
     currentViewName === "progress" ||
+    currentViewName === "achievements" ||
     currentViewName === "teacher" ||
     currentViewName === "geometry" ||
     currentViewName === "questions"
@@ -1037,6 +1167,7 @@ function createLocalProfile(name, avatar) {
   if (
     currentViewName === "probability" ||
     currentViewName === "progress" ||
+    currentViewName === "achievements" ||
     currentViewName === "teacher" ||
     currentViewName === "geometry" ||
     currentViewName === "questions"
@@ -1063,6 +1194,7 @@ function deleteLocalProfile(id) {
   if (
     currentViewName === "probability" ||
     currentViewName === "progress" ||
+    currentViewName === "achievements" ||
     currentViewName === "teacher" ||
     currentViewName === "geometry" ||
     currentViewName === "questions"
@@ -2083,10 +2215,6 @@ function initProfileControls() {
   });
 }
 
-function card(icon, title, description, badge, action) {
-  return `<article class="generic-card"><span class="feature-badge">${badge}</span><div class="card-icon">${icon}</div><h3>${title}</h3><p>${description}</p><button data-action="${action}">جزئیات بیشتر</button></article>`;
-}
-
 function getEventConfig(experiment, eventId) {
   return (
     probabilityEvents[experiment].find((item) => item.id === eventId) ||
@@ -2469,6 +2597,7 @@ function setView(name) {
       .getElementById("progress-topic-filter")
       ?.addEventListener("change", renderProgressTopicList);
   }
+  if (name === "achievements") renderAchievements();
 }
 
 document.querySelectorAll("[data-view]").forEach((button) =>
@@ -2564,8 +2693,6 @@ document.addEventListener("click", (event) => {
     numbers: "ماژول عدد و ریشه در نقشهٔ محتوایی پایهٔ نهم قرار دارد.",
     inequalities: "مبحث نامعادله در نقشهٔ محتوایی پایهٔ نهم قرار دارد.",
     missions: "مأموریت‌های ترکیبی پس از ساخت ماژول‌های اصلی اضافه می‌شوند.",
-    explorer: "نشان‌های تعاملی به پیشرفت واقعی متصل خواهند شد.",
-    curious: "با کنجکاوی ادامه بده؛ این نشان هنوز قفل است.",
   };
   showToast(messages[action] || "این بخش در نقشهٔ ساخت پروژه قرار دارد.");
 });
