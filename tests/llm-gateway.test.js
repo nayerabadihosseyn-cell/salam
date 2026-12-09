@@ -59,15 +59,26 @@ test("system instructions are isolated and conversation roles are normalized", (
   assert.deepEqual(messages.slice(2).map((message) => message.role), ["user", "assistant", "user"]);
 });
 
-test("provider failures return a generic error without exposing credentials or upstream details", async () => {
-  const response = await handleRequest(
-    makeRequest("/api/chat", { message: "سلام" }),
-    { LLM_PROVIDER: "gemini", GEMINI_API_KEY: "test-secret" },
-    async () => new Response(JSON.stringify({ error: { message: "upstream leaked test-secret" } }), { status: 429 }),
-  );
+test("provider failures return generic errors and redact credentials from diagnostic logs", async () => {
+  const logs = [];
+  const originalError = console.error;
+  console.error = (...args) => logs.push(args.map(String).join(" "));
+  let response;
+  try {
+    response = await handleRequest(
+      makeRequest("/api/chat", { message: "سلام" }),
+      { LLM_PROVIDER: "gemini", GEMINI_API_KEY: "test-secret" },
+      async () => { throw new Error("upstream failed with test-secret"); },
+    );
+  } finally {
+    console.error = originalError;
+  }
   assert.equal(response.status, 502);
   const body = await response.text();
-  assert.doesNotMatch(body, /test-secret|upstream leaked/);
+  assert.doesNotMatch(body, /test-secret|upstream failed/);
+  assert.match(body, /provider_request_failed/);
+  assert.match(logs.join(" "), /Madar LLM provider request failed/);
+  assert.doesNotMatch(logs.join(" "), /test-secret/);
 });
 
 test("OpenAI-compatible providers use server-side credentials and return only the reply", async () => {

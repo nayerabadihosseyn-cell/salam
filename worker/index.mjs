@@ -155,8 +155,22 @@ export async function handleRequest(request, env = {}, fetcher = fetch) {
     if (!reply) return json({ error: "Provider is not configured." }, 503, cors);
     return json({ reply }, 200, cors);
   } catch (error) {
+    const provider = String(env.LLM_PROVIDER || "workers-ai").toLowerCase();
+    let diagnostic = String(error?.message || "Unknown provider error");
+    for (const secret of [env.GEMINI_API_KEY, env.OPENAI_API_KEY]) {
+      if (typeof secret === "string" && secret) diagnostic = diagnostic.split(secret).join("[redacted]");
+    }
+    diagnostic = diagnostic.replace(/https:\/\/generativelanguage\.googleapis\.com[^\s]*/g, "[provider-url]").slice(0, 240);
+    console.error("Madar LLM provider request failed", { provider, name: error?.name || "Error", diagnostic });
     const status = error.message === "Provider is not configured." ? 503 : 502;
-    return json({ error: status === 503 ? "LLM service is not configured." : "LLM request failed." }, status, cors);
+    return json(
+      {
+        error: status === 503 ? "LLM service is not configured." : "LLM request failed.",
+        code: status === 503 ? "provider_not_configured" : "provider_request_failed",
+      },
+      status,
+      cors,
+    );
   }
 }
 
