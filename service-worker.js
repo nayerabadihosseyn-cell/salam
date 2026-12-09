@@ -1,4 +1,4 @@
-const CACHE_NAME = "madar-shell-v23";
+const CACHE_NAME = "madar-shell-v24";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const CORE_ASSETS = [
   "./app.js",
   "./curriculum.js",
   "./question-engine.js",
+  "./tutor-engine.js",
   ...[
     "probability",
     "linear-equations",

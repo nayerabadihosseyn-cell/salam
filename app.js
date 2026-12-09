@@ -397,6 +397,22 @@ const pageTemplates = {
         <section class="teacher-panel diagnostic-panel"><div class="teacher-section-head"><div><span class="section-kicker">مرحلهٔ اول · تشخیص آغازین</span><h2>سه پرسش کوتاه</h2></div><span id="diagnostic-status" class="diagnostic-status">آماده</span></div><p class="teacher-intro">این یک آزمون کوچک برای انتخاب مسیر بهتر است، نه نمره‌دهی. هر پرسش روی یک مهارت متفاوت تمرکز دارد.</p><div id="diagnostic-question-list" class="diagnostic-question-list"></div><div class="diagnostic-footer"><p id="diagnostic-feedback" aria-live="polite">یک گزینه برای هر پرسش انتخاب کن.</p><div><button id="retake-diagnostic" class="retake-button" hidden>شروع دوباره</button><button id="submit-diagnostic" class="submit-diagnostic">بررسی و ساخت مسیر <span>←</span></button></div></div></section>
         <aside class="teacher-panel recommendation-panel"><div class="teacher-section-head"><div><span class="section-kicker">مسیر بعدی تو</span><h2>پیشنهاد رها</h2></div><span class="path-spark">✦</span></div><div id="teacher-recommendation"></div><div class="teacher-disclosure"><span>ⓘ</span> این نسخه از قواعد آموزشی و پاسخ‌های وارسی‌شده استفاده می‌کند؛ مدل زبانی مولد هنوز به آن متصل نیست.</div></aside>
       </div>
+      <section class="teacher-panel tutor-chat-panel" aria-labelledby="tutor-chat-title">
+        <div class="teacher-section-head"><div><span class="section-kicker">راهنمای محاوره‌ای · روی همین دستگاه</span><h2 id="tutor-chat-title">دربارهٔ یادگیری‌ات بپرس</h2></div><span class="tutor-engine-badge"><i></i> آفلاین و قاعده‌محور</span></div>
+        <p class="tutor-chat-intro">این نسخه از نقشهٔ درسی و کارنامهٔ همین پروفایل استفاده می‌کند. پاسخ‌ها مرحله‌ای‌اند و مدل زبانی مولد به آن متصل نیست.</p>
+        <div id="tutor-chat-log" class="tutor-chat-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="گفت‌وگو با راهنمای آموزشی"></div>
+        <div class="tutor-prompt-row" aria-label="پرسش‌های پیشنهادی">
+          <button type="button" data-tutor-prompt="احتمال را توضیح بده">احتمال را توضیح بده</button>
+          <button type="button" data-tutor-prompt="برای معادله راهنمایی می‌خواهم">راهنمایی معادله</button>
+          <button type="button" data-tutor-prompt="پیشرفتم چطور است؟">خلاصهٔ پیشرفت</button>
+        </div>
+        <form id="tutor-chat-form" class="tutor-chat-form">
+          <label class="visually-hidden" for="tutor-chat-input">پیامت را برای راهنمای آموزشی بنویس</label>
+          <textarea id="tutor-chat-input" rows="2" maxlength="300" placeholder="مثلاً: چرا احتمال تجربی با نظری فرق دارد؟" required></textarea>
+          <button type="submit" class="tutor-chat-send">فرستادن <span aria-hidden="true">↑</span></button>
+        </form>
+        <p class="tutor-chat-privacy">گفت‌وگو روی همین دستگاه و جداگانه در پروفایل فعال ذخیره می‌شود؛ اطلاعات خصوصی ننویس.</p>
+      </section>
       <section class="teacher-panel teacher-how"><div class="teacher-section-head"><div><span class="section-kicker">چطور شخصی‌سازی می‌شود؟</span><h2>هر قدم از روی شواهد تو</h2></div><span class="feature-badge">نسخهٔ محلی</span></div><div class="teacher-logic-grid"><div><b>۱</b><strong>پاسخ‌ها</strong><small>تشخیص مفهوم‌هایی که نیاز به مرور دارند</small></div><div><b>۲</b><strong>پیشرفت</strong><small>استفاده از آزمایش‌ها و تمرین‌های قبلی همین پروفایل</small></div><div><b>۳</b><strong>پیشنهاد</strong><small>انتخاب مرور، تمرین یا چالش بعدی</small></div></div></section>
     </section>`,
   questions: () => `
@@ -588,7 +604,7 @@ const defaultStudentProgress = () => ({
     simulationDone: false,
     quizDone: false,
   },
-  tutor: { diagnostic: { done: false, score: null, answers: [], completedAt: null } },
+  tutor: { diagnostic: { done: false, score: null, answers: [], completedAt: null }, conversation: [] },
   geometry: defaultGeometryState(),
   questionStudio: { generated: 0, answered: 0, correct: 0, topics: {} },
   activity: [],
@@ -660,6 +676,28 @@ function getActiveProfile() {
   return store.profiles.find((profile) => profile.id === store.activeId) || store.profiles[0];
 }
 
+function normalizeTutorConversation(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries
+    .filter(
+      (entry) =>
+        ["user", "assistant"].includes(entry?.role) &&
+        typeof entry.text === "string" &&
+        Number.isFinite(entry.at) &&
+        Number.isFinite(new Date(entry.at).getTime()),
+    )
+    .slice(-40)
+    .map((entry) => ({
+      role: entry.role,
+      text: entry.text.slice(0, 500),
+      at: entry.at,
+      ...(MadarCurriculum.get(entry.topicId) ? { topicId: entry.topicId } : {}),
+      ...(entry.action?.type === "practice" && MadarCurriculum.get(entry.action.topicId)
+        ? { action: { type: "practice", topicId: entry.action.topicId } }
+        : {}),
+    }));
+}
+
 function getStudentProgress() {
   const profile = getActiveProfile();
   const defaults = defaultStudentProgress();
@@ -670,6 +708,7 @@ function getStudentProgress() {
       ...defaults.tutor,
       ...(profile?.progress?.tutor || {}),
       diagnostic: { ...defaults.tutor.diagnostic, ...(profile?.progress?.tutor?.diagnostic || {}) },
+      conversation: normalizeTutorConversation(profile?.progress?.tutor?.conversation),
     },
     geometry: profile?.progress?.geometry || defaults.geometry,
     questionStudio: {
@@ -692,7 +731,11 @@ function saveStudentProgress(progress) {
     active.progress = {
       ...(active.progress || {}),
       probability: { ...progress.probability },
-      tutor: { ...progress.tutor, diagnostic: { ...progress.tutor.diagnostic } },
+      tutor: {
+        ...progress.tutor,
+        diagnostic: { ...progress.tutor.diagnostic },
+        conversation: normalizeTutorConversation(progress.tutor.conversation),
+      },
       geometry: progress.geometry || active.progress?.geometry || defaultGeometryState(),
       questionStudio: { ...progress.questionStudio, topics: { ...progress.questionStudio.topics } },
       activity: (progress.activity || []).slice(-400),
@@ -1451,6 +1494,117 @@ function speakTeacherAvatar() {
   window.speechSynthesis.speak(utterance);
 }
 
+function createTutorMessageNode(entry) {
+  const article = document.createElement("article");
+  article.className = `tutor-chat-message ${entry.role === "user" ? "is-user" : "is-assistant"}`;
+  const speaker = document.createElement("span");
+  speaker.className = "tutor-chat-speaker";
+  speaker.textContent = entry.role === "user" ? "تو" : "راهنمای آموزشی آفلاین";
+  const body = document.createElement("p");
+  body.textContent = entry.text;
+  article.append(speaker, body);
+  if (entry.action?.type === "practice") {
+    const topic = MadarCurriculum.get(entry.action.topicId);
+    if (topic) {
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "tutor-chat-action";
+      action.dataset.tutorPractice = topic.id;
+      action.setAttribute("aria-label", `رفتن به تمرین ${topic.title}`);
+      action.textContent = `رفتن به تمرین ${topic.shortTitle} ←`;
+      article.append(action);
+    }
+  }
+  const time = document.createElement("time");
+  time.dateTime = new Date(entry.at).toISOString();
+  time.textContent = new Intl.DateTimeFormat("fa-IR", { hour: "2-digit", minute: "2-digit" }).format(
+    new Date(entry.at),
+  );
+  article.append(time);
+  return article;
+}
+
+function renderTutorConversation(entries) {
+  const log = document.getElementById("tutor-chat-log");
+  if (!log) return;
+  const history = normalizeTutorConversation(entries);
+  log.replaceChildren();
+  if (!history.length) {
+    const welcome = document.createElement("p");
+    welcome.className = "tutor-chat-empty";
+    welcome.textContent = "سلام! یکی از پیشنهادها را انتخاب کن یا سؤال خودت را بنویس.";
+    log.append(welcome);
+    return;
+  }
+  history.forEach((entry) => log.append(createTutorMessageNode(entry)));
+  log.scrollTop = log.scrollHeight;
+}
+
+function appendTutorMessage(entry) {
+  const log = document.getElementById("tutor-chat-log");
+  if (!log) return;
+  log.querySelector(".tutor-chat-empty")?.remove();
+  log.append(createTutorMessageNode(entry));
+  log.scrollTop = log.scrollHeight;
+}
+
+function sendTutorChatMessage(rawMessage) {
+  const message = String(rawMessage || "").trim().slice(0, 300);
+  if (!message) return;
+  const progress = getStudentProgress();
+  const response = MadarTutorEngine.respond(message, progress, progress.tutor.conversation);
+  const userEntry = {
+    role: "user",
+    text: message,
+    at: Date.now(),
+    ...(response.topicId ? { topicId: response.topicId } : {}),
+  };
+  const assistantEntry = {
+    role: "assistant",
+    text: response.text,
+    at: Date.now(),
+    ...(response.topicId ? { topicId: response.topicId } : {}),
+    ...(response.action ? { action: response.action } : {}),
+  };
+  progress.tutor.conversation = normalizeTutorConversation([
+    ...(progress.tutor.conversation || []),
+    userEntry,
+    assistantEntry,
+  ]);
+  saveStudentProgress(progress);
+  appendTutorMessage(userEntry);
+  appendTutorMessage(assistantEntry);
+  const input = document.getElementById("tutor-chat-input");
+  if (input) input.value = "";
+}
+
+function initTutorChat(progress) {
+  renderTutorConversation(progress.tutor.conversation);
+  const form = document.getElementById("tutor-chat-form");
+  const input = document.getElementById("tutor-chat-input");
+  const log = document.getElementById("tutor-chat-log");
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    sendTutorChatMessage(input?.value);
+  });
+  input?.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      form?.requestSubmit();
+    }
+  });
+  document.querySelectorAll("[data-tutor-prompt]").forEach((button) => {
+    button.addEventListener("click", () => {
+      sendTutorChatMessage(button.dataset.tutorPrompt);
+      input?.focus();
+    });
+  });
+  log?.addEventListener("click", (event) => {
+    const action = event.target.closest("[data-tutor-practice]");
+    if (action) openQuestionStudioForTopic(action.dataset.tutorPractice);
+  });
+}
+
 function initTeacher() {
   const profile = getActiveProfile();
   const name = document.getElementById("teacher-profile-name");
@@ -1461,6 +1615,7 @@ function initTeacher() {
   const diagnostic = progress.tutor.diagnostic;
   renderTeacherQuestions(diagnostic);
   renderTeacherRecommendation();
+  initTutorChat(progress);
   const status = document.getElementById("diagnostic-status");
   const feedback = document.getElementById("diagnostic-feedback");
   const submit = document.getElementById("submit-diagnostic");
