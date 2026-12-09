@@ -8276,3 +8276,570 @@ html[data-visual-theme="jade"] .cube-motion-toggle:hover:not(:disabled) {
     will-change: auto;
   }
 }
+
+/* Full-interface depth system: every screen gets a shared 3D camera and layered lighting. */
+.main-area {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  perspective: 1800px;
+  perspective-origin: 50% 16%;
+  transform-style: preserve-3d;
+}
+
+.main-area::before {
+  position: absolute;
+  z-index: -1;
+  top: 70px;
+  right: -8%;
+  left: -8%;
+  height: min(58vh, 580px);
+  background:
+    radial-gradient(ellipse at 72% 20%, rgba(126, 108, 221, 0.1), transparent 42%),
+    radial-gradient(ellipse at 14% 66%, rgba(67, 185, 151, 0.075), transparent 39%);
+  content: "";
+  filter: blur(2px);
+  pointer-events: none;
+  transform: translateZ(-140px) scale(1.13);
+}
+
+.view-root {
+  position: relative;
+  z-index: 1;
+  perspective: 1500px;
+  perspective-origin: 50% 12%;
+  transform-style: preserve-3d;
+}
+
+.view-root::before {
+  position: absolute;
+  z-index: 0;
+  top: 2%;
+  right: 6%;
+  width: 38%;
+  height: 28%;
+  border: 1px solid rgba(128, 109, 217, 0.055);
+  border-radius: 50%;
+  content: "";
+  opacity: 0.65;
+  pointer-events: none;
+  transform: translateZ(-90px) rotateX(72deg) rotateZ(-12deg);
+}
+
+.view-root > * {
+  position: relative;
+  z-index: 1;
+  transform-style: preserve-3d;
+}
+
+.view-root.page-depth-enter > * {
+  animation: page-depth-arrive 620ms cubic-bezier(0.2, 0.72, 0.2, 1) both;
+}
+
+.view-root.page-depth-enter > *:nth-child(1) {
+  animation-delay: 20ms;
+}
+
+.view-root.page-depth-enter > *:nth-child(2) {
+  animation-delay: 75ms;
+}
+
+.view-root.page-depth-enter > *:nth-child(3) {
+  animation-delay: 130ms;
+}
+
+.view-root.page-depth-enter > *:nth-child(4) {
+  animation-delay: 185ms;
+}
+
+@keyframes page-depth-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, -72px) rotateX(2.2deg);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0);
+    filter: blur(0);
+  }
+}
+
+.sidebar,
+.topbar,
+.brand,
+.school-pill,
+.main-nav,
+.sidebar-bottom,
+.top-actions {
+  transform-style: preserve-3d;
+}
+
+.brand-mark,
+.school-dot,
+.nav-icon,
+.profile-avatar,
+.theme-switch-glyph,
+.icon-button,
+.install-button {
+  transform: translateZ(8px);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.brand:hover .brand-mark,
+.profile-switch:hover .profile-avatar,
+.top-profile:hover .profile-avatar,
+.theme-switch-button:hover .theme-switch-glyph {
+  transform: translateZ(19px) rotateY(-8deg) rotateX(5deg);
+}
+
+.nav-item {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.nav-item:hover {
+  transform: translateX(-2px) translateZ(8px) rotateY(-1.5deg);
+}
+
+.nav-item.active {
+  transform: translateZ(5px);
+}
+
+.topbar {
+  transform: translateZ(24px);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.welcome-row,
+.hero-card,
+.stats-grid,
+.content-grid,
+.bottom-grid,
+.question-studio-grid,
+.prob-overview,
+.prob-main-grid,
+.prob-lower-grid,
+.geometry-layout,
+.teacher-top-grid,
+.teacher-how {
+  transform-style: preserve-3d;
+  perspective: 1300px;
+  perspective-origin: 50% 30%;
+}
+
+.hero-card,
+.prob-hero,
+.generic-head,
+.question-studio-hero,
+.geometry-head,
+.progress-hero {
+  transform: translateZ(22px);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.hero-art,
+.prob-hero-art,
+.teacher-avatar-art,
+.recommendation-illustration,
+.progress-ring {
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.hero-avatar,
+.avatar-head,
+.avatar-body,
+.prob-big-coin,
+.math-float,
+.orbit-label,
+.prob-formula,
+.teacher-avatar-head,
+.teacher-avatar-body,
+.teacher-chat-bubble,
+.teacher-spark,
+.art-orbit,
+.prob-orbit {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.hero-avatar {
+  transform: translateZ(32px);
+}
+
+.avatar-head,
+.teacher-avatar-head {
+  transform: translateZ(25px);
+}
+
+.avatar-body,
+.teacher-avatar-body {
+  transform: translateZ(12px);
+}
+
+.math-float,
+.prob-formula,
+.teacher-chat-bubble {
+  transform: translateZ(38px);
+}
+
+.orbit-label,
+.prob-big-coin {
+  transform: translateZ(28px);
+}
+
+.art-orbit,
+.prob-orbit {
+  filter: drop-shadow(0 10px 20px rgba(74, 56, 150, 0.12));
+}
+
+.stat-card,
+.panel,
+.teacher-panel,
+.generic-card,
+.prob-stat,
+.prob-panel,
+.quiz-panel,
+.diagnostic-question,
+.recommendation-card,
+.teacher-logic-grid > div,
+.weekly-panel,
+.achievement-card,
+.sim-display,
+.concept-card,
+.mission-panel,
+.geometry-board-panel,
+.geometry-side-card,
+.geometry-3d-card,
+.question-builder-panel,
+.question-workspace,
+.question-stats-panel,
+.topic-atlas,
+.topic-visual-card {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.stat-card,
+.generic-card,
+.prob-stat,
+.diagnostic-question,
+.recommendation-card,
+.teacher-logic-grid > div,
+.weekly-panel,
+.achievement-card,
+.concept-card,
+.sim-display,
+.geometry-side-card,
+.geometry-board-panel,
+.question-builder-panel,
+.question-workspace,
+.question-stats-panel,
+.topic-visual-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.stat-card::before,
+.generic-card::before,
+.prob-stat::before,
+.diagnostic-question::before,
+.recommendation-card::before,
+.teacher-logic-grid > div::before,
+.weekly-panel::before,
+.achievement-card::before,
+.concept-card::before,
+.sim-display::before,
+.geometry-side-card::before,
+.geometry-board-panel::before,
+.question-builder-panel::before,
+.question-workspace::before,
+.question-stats-panel::before {
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.3), transparent 45%);
+  content: "";
+  opacity: 0.38;
+  pointer-events: none;
+  transform: translateZ(1px);
+}
+
+.generic-card,
+.prob-stat,
+.diagnostic-question,
+.recommendation-card,
+.teacher-logic-grid > div,
+.weekly-panel,
+.achievement-card,
+.concept-card,
+.sim-display,
+.geometry-side-card,
+.geometry-board-panel,
+.question-builder-panel,
+.question-workspace,
+.question-stats-panel,
+.topic-visual-card {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.72, 0.2, 1),
+    box-shadow 220ms ease,
+    border-color 180ms ease;
+}
+
+.generic-card > *,
+.prob-stat > *,
+.diagnostic-question > *,
+.recommendation-card > *,
+.teacher-logic-grid > *,
+.weekly-panel > *,
+.achievement-card > *,
+.concept-card > *,
+.sim-display > *,
+.geometry-side-card > *,
+.geometry-board-panel > *,
+.question-builder-panel > *,
+.question-workspace > *,
+.question-stats-panel > * {
+  transform: translateZ(8px);
+  transform-style: preserve-3d;
+}
+
+.generic-card .card-icon,
+.recommendation-illustration,
+.prob-stat-icon,
+.concept-glyph,
+.mini-avatar,
+.stat-icon,
+.question-stat-icon,
+.geometry-side-heading > span {
+  transform: translateZ(18px) rotateX(0.5deg);
+  transform-style: preserve-3d;
+  transition:
+    transform 200ms ease,
+    filter 200ms ease;
+}
+
+.generic-card:hover .card-icon,
+.recommendation-card:hover .recommendation-illustration,
+.prob-stat:hover .prob-stat-icon,
+.concept-card:hover .concept-glyph,
+.weekly-panel:hover .mini-avatar,
+.geometry-side-card:hover .shape-symbol,
+.geometry-side-card:hover .point-symbol {
+  filter: drop-shadow(0 8px 10px rgba(67, 48, 139, 0.16));
+  transform: translateZ(30px) rotateY(-8deg) rotateX(7deg);
+}
+
+.top-actions > *,
+.question-tags span,
+.topic-atlas-count,
+.feature-badge,
+.offline-chip,
+.builder-icon,
+.geometry-local-badge,
+.sample-count {
+  transform: translateZ(5px);
+}
+
+button,
+a,
+select,
+input,
+textarea {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+button:not(:disabled):active {
+  transform: translateZ(2px) scale(0.985);
+}
+
+.question-options,
+.generated-options,
+.diagnostic-options,
+.geometry-tools,
+.result-pills,
+.hero-actions {
+  transform-style: preserve-3d;
+}
+
+.generated-option,
+.diagnostic-option,
+.result-pill,
+.geo-tool,
+.button {
+  transform: translateZ(4px);
+  transition:
+    transform 170ms ease,
+    box-shadow 170ms ease,
+    background 170ms ease;
+}
+
+.generated-option:hover,
+.diagnostic-option:hover,
+.geo-tool:hover,
+.result-pill:hover,
+.button:hover {
+  transform: translateZ(13px) rotateX(2deg);
+}
+
+.geometry-board-wrap,
+.geometry-canvas,
+.chart-wrap,
+.chart,
+.prob-comparison,
+.compare-track,
+.question-content {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.geometry-board-wrap,
+.chart-wrap,
+.comparison-box,
+.question-content {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 8px 24px rgba(46, 37, 96, 0.055);
+  transform: translateZ(7px);
+}
+
+.geometry-canvas {
+  transform: translateZ(2px);
+}
+
+.compare-track i,
+.mini-progress i,
+.prob-stat-mini i,
+.geometry-measures strong,
+.coordinate-row b {
+  transform: translateZ(10px);
+}
+
+.toast,
+.profile-modal,
+.theme-dialog,
+.profile-modal-backdrop {
+  transform-style: preserve-3d;
+  perspective: 1100px;
+}
+
+.profile-modal,
+.theme-dialog {
+  transform: translateZ(50px);
+}
+
+.modal-kicker,
+.theme-dialog-head,
+.profile-avatar,
+.theme-choice,
+.create-profile-form {
+  transform-style: preserve-3d;
+}
+
+.profile-avatar,
+.theme-choice-check,
+.theme-preview,
+.avatar-choice {
+  transform: translateZ(12px);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .generic-card:hover,
+  .prob-stat:hover,
+  .diagnostic-question:hover,
+  .recommendation-card:hover,
+  .teacher-logic-grid > div:hover,
+  .weekly-panel:hover,
+  .achievement-card:hover,
+  .concept-card:hover,
+  .sim-display:hover,
+  .geometry-side-card:hover,
+  .geometry-board-panel:hover,
+  .question-builder-panel:hover,
+  .question-workspace:hover,
+  .question-stats-panel:hover {
+    transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+      translateY(-3px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.62),
+      0 18px 38px rgba(36, 29, 78, 0.14),
+      0 4px 10px rgba(36, 29, 78, 0.08);
+  }
+
+  .stat-card:hover,
+  .mission-panel:hover,
+  .prob-panel:hover,
+  .quiz-panel:hover {
+    transform: perspective(1300px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+      translateY(-4px);
+  }
+}
+
+html[data-visual-theme="jade"] .main-area::before {
+  background:
+    radial-gradient(ellipse at 72% 20%, rgba(62, 255, 145, 0.13), transparent 42%),
+    radial-gradient(ellipse at 14% 66%, rgba(31, 209, 144, 0.11), transparent 39%);
+}
+
+html[data-visual-theme="jade"] .view-root::before {
+  border-color: rgba(117, 255, 174, 0.12);
+  box-shadow: 0 0 38px rgba(47, 255, 143, 0.055);
+}
+
+html[data-visual-theme="jade"] .stat-card::before,
+html[data-visual-theme="jade"] .generic-card::before,
+html[data-visual-theme="jade"] .prob-stat::before,
+html[data-visual-theme="jade"] .diagnostic-question::before,
+html[data-visual-theme="jade"] .recommendation-card::before,
+html[data-visual-theme="jade"] .teacher-logic-grid > div::before,
+html[data-visual-theme="jade"] .weekly-panel::before,
+html[data-visual-theme="jade"] .achievement-card::before,
+html[data-visual-theme="jade"] .concept-card::before,
+html[data-visual-theme="jade"] .sim-display::before,
+html[data-visual-theme="jade"] .geometry-side-card::before,
+html[data-visual-theme="jade"] .geometry-board-panel::before,
+html[data-visual-theme="jade"] .question-builder-panel::before,
+html[data-visual-theme="jade"] .question-workspace::before,
+html[data-visual-theme="jade"] .question-stats-panel::before {
+  background: linear-gradient(145deg, rgba(231, 255, 238, 0.12), transparent 45%);
+}
+
+@media (max-width: 760px) {
+  .view-root {
+    perspective: 2000px;
+    perspective-origin: 50% 18%;
+  }
+
+  .view-root::before {
+    right: 0;
+    width: 62%;
+    opacity: 0.35;
+  }
+
+  .main-area::before {
+    right: 0;
+    left: 0;
+    height: 360px;
+    opacity: 0.6;
+  }
+
+  .view-root.page-depth-enter > * {
+    animation-duration: 420ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-root.page-depth-enter > *,
+  .main-area::before,
+  .view-root::before {
+    animation: none !important;
+    transform: none !important;
+  }
+}

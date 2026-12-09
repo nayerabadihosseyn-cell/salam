@@ -2157,7 +2157,7 @@ function initDepthEffects(root = document) {
   if (!finePointer || reducedMotion) return;
   root
     .querySelectorAll(
-      ".topic-visual-card, .stat-card, .mission-panel, .geometry-side-card, .question-workspace, .question-builder-panel, .question-stats-panel",
+      ".topic-visual-card, .stat-card, .mission-panel, .geometry-side-card, .question-workspace, .question-builder-panel, .question-stats-panel, .generic-card, .prob-stat, .prob-panel, .quiz-panel, .diagnostic-question, .recommendation-card, .teacher-logic-grid > div, .weekly-panel, .achievement-card, .sim-display, .concept-card, .geometry-board-panel",
     )
     .forEach((card) => {
       if (card.dataset.depthReady) return;
@@ -2223,6 +2223,11 @@ function setView(name) {
     return;
   }
   viewRoot.innerHTML = view();
+  viewRoot.dataset.currentView = name;
+  viewRoot.classList.remove("page-depth-enter");
+  void viewRoot.offsetWidth;
+  viewRoot.classList.add("page-depth-enter");
+  window.setTimeout(() => viewRoot.classList.remove("page-depth-enter"), 900);
   initDepthEffects(viewRoot);
   currentViewName = name;
   crumb.textContent = pageNames[name] || "فضای یادگیری";

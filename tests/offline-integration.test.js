@@ -34,7 +34,7 @@ test("question studio builds topic choices from the curriculum, not a short hard
 
 test("service worker precaches both new offline scripts and uses a fresh cache version", () => {
   const worker = read("service-worker.js");
-  assert.match(worker, /madar-shell-v8/);
+  assert.match(worker, /madar-shell-v9/);
   assert.match(worker, /\.\/curriculum\.js/);
   assert.match(worker, /\.\/question-engine\.js/);
   assert.match(worker, /\.\/visuals\/\$\{topic\}\.svg/);
@@ -95,6 +95,9 @@ test("3D view includes a rotatable six-face cube, pointer tilt, and reduced-moti
   assert.match(app, /function initCubeScene\(\)/);
   assert.match(app, /pointermove/);
   assert.match(app, /prefers-reduced-motion: reduce/);
+  assert.match(app, /viewRoot\.classList\.add\("page-depth-enter"\)/);
+  assert.match(css, /\.view-root \{/);
+  assert.match(css, /perspective: 1500px/);
   assert.match(css, /perspective: 760px/);
   assert.match(css, /transform-style: preserve-3d/);
   assert.match(css, /@keyframes cube-turn/);
