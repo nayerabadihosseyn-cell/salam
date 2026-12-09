@@ -187,6 +187,13 @@ test("home activity summary is data-driven and primary controls expose keyboard 
   assert.match(readme, /## دسترس‌پذیری و شفافیت داده/);
 });
 
+test("Cloudflare deployment enables sampled Worker logs for safe runtime diagnosis", () => {
+  const config = read("wrangler.toml");
+  assert.match(config, /\[observability\][\s\S]*?enabled = true/);
+  assert.match(config, /\[observability\.logs\][\s\S]*?enabled = true/);
+  assert.match(config, /invocation_logs = true/);
+});
+
 test("Cloudflare worker deploy is optional and uses GitHub Actions secrets", () => {
   const workflow = read(".github/workflows/pages.yml");
   assert.match(workflow, /Deploy LLM gateway to Cloudflare when credentials are configured/);
