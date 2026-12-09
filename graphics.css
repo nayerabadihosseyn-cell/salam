@@ -436,6 +436,59 @@ html[data-visual-theme="midnight"] .mission-panel::after {
   }
 }
 
+@media (max-width: 680px) {
+  .app-shell .topbar {
+    height: auto;
+    min-height: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    padding-block: 10px;
+  }
+
+  .app-shell .breadcrumb {
+    flex: 1 0 100%;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .app-shell .top-actions {
+    width: 100%;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .app-shell .top-actions > * {
+    min-height: 38px;
+    font-size: 11px;
+  }
+
+  .app-shell .theme-switch-button {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .app-shell .offline-chip {
+    max-width: 160px;
+    min-height: 36px;
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+
+  .app-shell .install-button {
+    height: 36px;
+    padding-inline: 10px;
+    font-size: 10px;
+  }
+
+  .app-shell .icon-button {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 @media (max-width: 420px) {
   .math-atmosphere {
     opacity: calc(var(--atmosphere-opacity) * 0.58);
