@@ -34,7 +34,7 @@ test("question studio builds topic choices from the curriculum, not a short hard
 
 test("service worker precaches both new offline scripts and uses a fresh cache version", () => {
   const worker = read("service-worker.js");
-  assert.match(worker, /madar-shell-v21/);
+  assert.match(worker, /madar-shell-v23/);
   assert.match(worker, /\.\/curriculum\.js/);
   assert.match(worker, /\.\/question-engine\.js/);
   assert.match(worker, /\.\/visuals\/\$\{topic\}\.svg/);
@@ -147,6 +147,32 @@ test("achievement badges are earned from measurable, profile-local learning acti
   assert.match(css, /\.achievement-grid/);
   assert.match(css, /@media \(max-width: 540px\)/);
   assert.match(readme, /مرحلهٔ ۹: نشان‌های واقعی یادگیری/);
+});
+
+test("home activity summary is data-driven and primary controls expose keyboard state", () => {
+  const app = read("app.js");
+  const html = read("index.html");
+  const css = read("styles.css");
+  const readme = read("README.md");
+  assert.match(app, /function getLearningWeekDays\(activity = \[\]\)/);
+  assert.match(app, /setText\("home-week-count", faNum\(weekCount\)\)/);
+  assert.match(app, /setText\("home-streak-count", `\$\{faNum\(streak\)\} روز`\)/);
+  assert.match(app, /setText\("home-focus-topic", recommendationName\)/);
+  assert.match(app, /if \(active\) item\.setAttribute\("aria-current", "page"\)/);
+  assert.match(app, /event\.key !== "Tab" \|\| !modal \|\| modal\.hidden/);
+  assert.match(app, /item\.setAttribute\("aria-pressed", String\(selected\)\)/);
+  assert.match(html, /aria-current="page"/);
+  assert.match(html, /class="skip-link" href="#main-content"/);
+  assert.match(html, /<main class="main-area" id="main-content" tabindex="-1">/);
+  assert.match(html, /data-view-link="home" aria-label="مدار، صفحهٔ خانه"/);
+  assert.match(app, /initialView !== "home"/);
+  assert.match(app, /action === "open-recommended-practice"/);
+  assert.match(html, /role="group" aria-label="انتخاب آیکن پروفایل"/);
+  assert.match(html, /id="home-week-bars"/);
+  assert.doesNotMatch(html, /۳۲<span>٪<\/span>|۱۸<span class="unit"> سؤال/);
+  assert.match(css, /\.home-week-bars/);
+  assert.match(css, /@media \(max-width: 560px\)/);
+  assert.match(readme, /## دسترس‌پذیری و شفافیت داده/);
 });
 
 test("offline feature disclosure accurately distinguishes algorithmic practice from generative AI", () => {

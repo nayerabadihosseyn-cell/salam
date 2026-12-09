@@ -7,7 +7,7 @@ let pendingQuestionTopic = null;
 const pageNames = {
   home: "نمای کلی",
   labs: "آزمایشگاه‌ها",
-  teacher: "معلم هوشمند",
+  teacher: "راهنمای تطبیقی",
   questions: "کارگاه سؤال‌سازی",
   geometry: "میز رسم پویا",
   progress: "پیشرفت من",
@@ -390,7 +390,7 @@ const pageTemplates = {
   teacher: () => `
     <section class="generic-view teacher-view">
       <header class="teacher-hero">
-        <div class="teacher-hero-copy"><span class="teacher-mode"><i></i> مسیرساز تطبیقی · آفلاین</span><h1>معلم هوشمندت اینجاست</h1><p id="teacher-hero-message">با چند پرسش کوتاه، نقطهٔ شروع مناسب خودت را پیدا می‌کنیم.</p><div class="teacher-hero-foot"><span class="teacher-learner-chip"><b id="teacher-profile-avatar">آ</b><span id="teacher-profile-name">دانش‌آموز</span></span><span class="teacher-privacy">پاسخ‌ها روی همین دستگاه می‌مانند</span></div><div class="teacher-avatar-message"><button id="teacher-avatar-speak" type="button" aria-label="پخش پیام آواتار با صدای فارسی محلی">🔊</button><button id="teacher-avatar-stop" type="button" aria-label="توقف صدا" hidden>■</button><p id="teacher-avatar-caption" aria-live="polite">سلام! با چند پرسش کوتاه، مسیر مناسب خودت را پیدا می‌کنیم.</p></div></div>
+        <div class="teacher-hero-copy"><span class="teacher-mode"><i></i> مسیرساز تطبیقی · آفلاین</span><h1>راهنمای تمرینت اینجاست</h1><p id="teacher-hero-message">با چند پرسش کوتاه، نقطهٔ شروع مناسب خودت را پیدا می‌کنیم.</p><div class="teacher-hero-foot"><span class="teacher-learner-chip"><b id="teacher-profile-avatar">آ</b><span id="teacher-profile-name">دانش‌آموز</span></span><span class="teacher-privacy">پاسخ‌ها روی همین دستگاه می‌مانند</span></div><div class="teacher-avatar-message"><button id="teacher-avatar-speak" type="button" aria-label="پخش پیام آواتار با صدای فارسی محلی">🔊</button><button id="teacher-avatar-stop" type="button" aria-label="توقف صدا" hidden>■</button><p id="teacher-avatar-caption" aria-live="polite">سلام! با چند پرسش کوتاه، مسیر مناسب خودت را پیدا می‌کنیم.</p></div></div>
         <div class="teacher-avatar-art" aria-hidden="true"><div class="teacher-glow"></div><div class="teacher-avatar-head"><span class="teacher-hair"></span><i></i><i></i><b></b></div><div class="teacher-avatar-body"><span>✦</span></div><span class="teacher-spark t-spark-one">✧</span><span class="teacher-spark t-spark-two">✦</span><span class="teacher-chat-bubble">از کجا شروع کنیم؟</span></div>
       </header>
       <div class="teacher-top-grid">
@@ -450,7 +450,7 @@ const pageTemplates = {
         <aside class="geometry-inspector">
           <section class="geometry-side-card"><div class="geometry-side-heading"><div><small>ویژگی‌های شکل</small><strong id="geo-shape-name">مثلث ABC</strong></div><span class="shape-symbol">△</span></div><div class="geometry-measures"><div><small>مساحت</small><strong id="geo-area">—</strong></div><div><small>محیط</small><strong id="geo-perimeter">—</strong></div><div><small>طول ضلع‌ها</small><strong id="geo-sides">—</strong></div></div><p class="measure-unit">واحدها بر اساس فاصلهٔ شبکه محاسبه می‌شوند.</p></section>
           <section class="geometry-side-card selected-point-card"><div class="geometry-side-heading"><div><small>نقطهٔ انتخاب‌شده</small><strong id="geo-selected-name">هیچ‌کدام</strong></div><span class="point-symbol">•</span></div><div class="coordinate-row"><span>مختصات افقی <b id="geo-x">—</b></span><span>مختصات عمودی <b id="geo-y">—</b></span></div><button id="geo-delete-point" class="delete-point" disabled>حذف نقطه</button></section>
-          <section class="geometry-discovery"><span>✦</span><div><small>چالش رها</small><strong>چه اتفاقی می‌افتد؟</strong><p>رأس C را بکش و شکل را باریک‌تر کن. محیط و مساحت با هم به یک نسبت تغییر می‌کنند؟</p><button data-action="teacher">از معلم هوشمند بپرس ←</button></div></section>
+          <section class="geometry-discovery"><span>✦</span><div><small>چالش رها</small><strong>چه اتفاقی می‌افتد؟</strong><p>رأس C را بکش و شکل را باریک‌تر کن. محیط و مساحت با هم به یک نسبت تغییر می‌کنند؟</p><button type="button" data-action="teacher">دیدن مسیر پیشنهادی ←</button></div></section>
           <p class="geometry-note">این ابزار نسخهٔ آموزشیِ محدود است، نه جایگزین کامل جئوجبرا.</p>
         </aside>
       </div>
@@ -718,23 +718,79 @@ function probabilityPercent(numerator, denominator) {
 }
 
 function renderHomeProgress() {
-  const progress = getStudentProgress().probability;
-  const pct =
-    (progress.simulationDone ? 34 : 0) +
-    (progress.quizDone ? 33 : 0) +
-    (progress.correct > 0 ? 33 : 0);
+  const studentProgress = getStudentProgress();
+  const probability = studentProgress.probability;
+  const probabilityPercentDone =
+    (probability.simulationDone ? 34 : 0) +
+    (probability.quizDone ? 33 : 0) +
+    (probability.correct > 0 ? 33 : 0);
   const module = document.querySelector('[data-module="probability"]');
   if (module) {
     const fill = module.querySelector(".module-progress i");
     const meta = module.querySelector(".module-meta");
     const status = module.querySelector(".module-status");
-    if (fill) fill.style.width = `${pct}%`;
+    if (fill) fill.style.width = `${probabilityPercentDone}%`;
     if (meta)
-      meta.innerHTML = `${faNum(pct)}٪ تکمیل <b>·</b> ${faNum(progress.experiments)} آزمایش انجام‌شده`;
+      meta.innerHTML = `${faNum(probabilityPercentDone)}٪ تکمیل <b>·</b> ${faNum(probability.experiments)} آزمایش انجام‌شده`;
     if (status) {
-      status.textContent = progress.simulationDone ? "در حال یادگیری" : "آمادهٔ تجربه";
-      status.className = `module-status ${progress.simulationDone ? "in-progress" : "new-status"}`;
+      status.textContent = probability.simulationDone ? "در حال یادگیری" : "آمادهٔ تجربه";
+      status.className = `module-status ${probability.simulationDone ? "in-progress" : "new-status"}`;
     }
+  }
+
+  const topicRows = getProgressTopicRows(studentProgress);
+  const startedTopics = topicRows.filter((topic) => topic.answered > 0).length;
+  const masteredTopics = topicRows.filter((topic) => topic.state === "steady").length;
+  const coveredUnits = topicRows.reduce((sum, topic) => sum + Math.min(5, topic.answered), 0);
+  const totalUnits = topicRows.length * 5;
+  const coursePercent = totalUnits ? Math.round((coveredUnits / totalUnits) * 100) : 0;
+  const setText = (id, value) => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = value;
+  };
+  setText("home-progress-rate", faNum(coursePercent));
+  setText("home-progress-topics", `${faNum(startedTopics)} از ${faNum(topicRows.length)} مبحث · ${faNum(coveredUnits)} از ${faNum(totalUnits)} پاسخ معیار`);
+  const homeProgressFill = document.getElementById("home-progress-fill");
+  if (homeProgressFill) {
+    homeProgressFill.style.width = `${coursePercent}%`;
+    homeProgressFill.parentElement.setAttribute("aria-valuenow", String(coursePercent));
+  }
+  setText("home-mastered-count", faNum(masteredTopics));
+  setText("home-started-topics", `${faNum(startedTopics)} از ${faNum(topicRows.length)} آغازشده`);
+  const activityDots = [...document.querySelectorAll(".skill-dots i")];
+  const filledDots = Math.round((startedTopics / Math.max(1, topicRows.length)) * activityDots.length);
+  activityDots.forEach((dot, index) => dot.classList.toggle("is-active", index < filledDots));
+
+  const days = getLearningWeekDays(studentProgress.activity);
+  const weekCount = days.reduce((sum, day) => sum + day.count, 0);
+  const activeDays = days.filter((day) => day.count > 0).length;
+  setText("home-week-count", faNum(weekCount));
+  setText(
+    "home-week-detail",
+    weekCount ? `${faNum(activeDays)} روز فعال در هفت روز اخیر` : "هنوز پاسخی یا آزمایشی ثبت نشده",
+  );
+  renderWeeklyActivityBars(document.getElementById("home-week-bars"), days);
+  setText("home-week-summary", weekCount ? `${faNum(weekCount)} فعالیت ثبت‌شده` : "هنوز فعالیتی ثبت نشده");
+  setText(
+    "home-week-caption",
+    weekCount ? `${faNum(activeDays)} روز از هفت روز گذشته فعال بودی.` : "پس از اولین پاسخ یا شبیه‌سازی، نمودار اینجا به‌روز می‌شود.",
+  );
+
+  const streak = calculateLearningStreak(studentProgress.activity);
+  setText("home-streak-count", `${faNum(streak)} روز`);
+  setText("home-streak-label", streak ? "پیاپی فعالیت ثبت کردی" : "هنوز زنجیره‌ای ثبت نشده");
+
+  const recommendation = getLearningRecommendation(studentProgress);
+  if (recommendation?.topic) {
+    const stats = recommendation.stats;
+    const recommendationName = recommendation.topic.shortTitle;
+    const recommendationReason = stats.answered
+      ? `${faNum(stats.answered)} پاسخ · ${faNum(Math.round((stats.correct / stats.answered) * 100))}٪ دقت`
+      : "هنوز پاسخی ثبت نشده؛ با یک تمرین شروع کن.";
+    setText("home-focus-topic", recommendationName);
+    setText("home-focus-note", recommendationReason);
+    setText("home-tutor-suggestion", `تمرین ${recommendationName}`);
+    setText("home-tutor-reason", recommendationReason);
   }
 }
 
@@ -761,6 +817,54 @@ function getProgressTopicRows(progress = getStudentProgress()) {
             : "started";
     return { ...topic, ...stats, accuracy, state };
   });
+}
+
+function getLearningRecommendation(progress) {
+  const statsByTopic = Object.fromEntries(
+    Object.entries(progress.questionStudio.topics || {}).map(([id, stats]) => [id, { ...stats }]),
+  );
+  if (progress.probability.answered) {
+    const probabilityStats = (statsByTopic.probability ||= { generated: 0, answered: 0, correct: 0 });
+    probabilityStats.generated = Math.max(probabilityStats.generated || 0, progress.probability.answered);
+    probabilityStats.answered = (probabilityStats.answered || 0) + progress.probability.answered;
+    probabilityStats.correct = (probabilityStats.correct || 0) + progress.probability.correct;
+  }
+  const id = MadarQuestionEngine.recommendTopic(statsByTopic);
+  return {
+    topic: MadarCurriculum.topics.find((item) => item.id === id),
+    stats: statsByTopic[id] || {},
+  };
+}
+
+function getLearningWeekDays(activity = []) {
+  const today = new Date();
+  return Array.from({ length: 7 }, (_, offset) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - (6 - offset));
+    const count = activity.filter((item) => new Date(item.at).toDateString() === date.toDateString()).length;
+    return {
+      date,
+      count,
+      label: new Intl.DateTimeFormat("fa-IR", { weekday: "short" }).format(date),
+    };
+  });
+}
+
+function renderWeeklyActivityBars(bars, days) {
+  if (!bars) return;
+  const maxCount = Math.max(1, ...days.map((day) => day.count));
+  const today = new Date().toDateString();
+  bars.setAttribute(
+    "aria-label",
+    `فعالیت‌های هفت روز اخیر: ${days.map((day) => `${day.label} ${faNum(day.count)}`).join("، ")}`,
+  );
+  bars.innerHTML = days
+    .map((day) => {
+      const height = day.count ? Math.max(13, Math.round((day.count / maxCount) * 100)) : 5;
+      const todayClass = day.date.toDateString() === today ? " is-today" : "";
+      return `<div class="progress-week-column${todayClass}" aria-label="${day.label}: ${faNum(day.count)} فعالیت"><div class="progress-week-track"><i style="height:${height}%"></i><span>${faNum(day.count)}</span></div><small>${day.label}</small></div>`;
+    })
+    .join("");
 }
 
 function renderProgressTopicList() {
@@ -798,27 +902,9 @@ function renderProgressActivity(progress) {
   const caption = document.getElementById("progress-week-caption");
   if (!bars) return;
 
-  const activity = Array.isArray(progress.activity) ? progress.activity : [];
-  const today = new Date();
-  const days = Array.from({ length: 7 }, (_, offset) => {
-    const date = new Date(today);
-    date.setDate(today.getDate() - (6 - offset));
-    const entries = activity.filter((item) => new Date(item.at).toDateString() === date.toDateString());
-    return {
-      date,
-      count: entries.length,
-      label: new Intl.DateTimeFormat("fa-IR", { weekday: "short" }).format(date),
-    };
-  });
-  const maxCount = Math.max(1, ...days.map((day) => day.count));
+  const days = getLearningWeekDays(progress.activity);
   const total = days.reduce((sum, day) => sum + day.count, 0);
-  bars.innerHTML = days
-    .map((day) => {
-      const height = day.count ? Math.max(13, Math.round((day.count / maxCount) * 100)) : 5;
-      const todayClass = day.date.toDateString() === today.toDateString() ? " is-today" : "";
-      return `<div class="progress-week-column${todayClass}" aria-label="${day.label}: ${faNum(day.count)} فعالیت"><div class="progress-week-track"><i style="height:${height}%"></i><span>${faNum(day.count)}</span></div><small>${day.label}</small></div>`;
-    })
-    .join("");
+  renderWeeklyActivityBars(bars, days);
   if (weekTotal) weekTotal.textContent = `${faNum(total)} فعالیت`;
   if (caption) {
     const activeDays = days.filter((day) => day.count > 0).length;
@@ -1012,20 +1098,7 @@ function renderProgressOverview() {
   const completedUnits = rows.reduce((sum, topic) => sum + Math.min(5, topic.answered), 0);
   const totalUnits = rows.length * 5;
   const percent = totalUnits ? Math.round((completedUnits / totalUnits) * 100) : 0;
-  const recommendationStatsByTopic = { ...progress.questionStudio.topics };
-  if (progress.probability.answered) {
-    const probabilityStats = (recommendationStatsByTopic.probability ||= {
-      generated: 0,
-      answered: 0,
-      correct: 0,
-    });
-    probabilityStats.generated = Math.max(probabilityStats.generated || 0, progress.probability.answered);
-    probabilityStats.answered = (probabilityStats.answered || 0) + progress.probability.answered;
-    probabilityStats.correct = (probabilityStats.correct || 0) + progress.probability.correct;
-  }
-  const recommendationId = MadarQuestionEngine.recommendTopic(recommendationStatsByTopic);
-  const recommendation = MadarCurriculum.topics.find((topic) => topic.id === recommendationId);
-  const recommendationStats = recommendationStatsByTopic[recommendationId] || {};
+  const { topic: recommendation, stats: recommendationStats } = getLearningRecommendation(progress);
 
   overallProgressNode.textContent = `${faNum(percent)}٪`;
   document.getElementById("progress-overall-fill").style.width = `${percent}%`;
@@ -2182,7 +2255,11 @@ function initProfileControls() {
       selectedAvatar = "✦";
       document
         .querySelectorAll(".avatar-choice")
-        .forEach((button, index) => button.classList.toggle("selected", index === 0));
+        .forEach((button, index) => {
+          const selected = index === 0;
+          button.classList.toggle("selected", selected);
+          button.setAttribute("aria-pressed", String(selected));
+        });
     }
   });
   document
@@ -2193,7 +2270,11 @@ function initProfileControls() {
       selectedAvatar = button.dataset.avatarValue;
       document
         .querySelectorAll(".avatar-choice")
-        .forEach((item) => item.classList.toggle("selected", item === button));
+        .forEach((item) => {
+          const selected = item === button;
+          item.classList.toggle("selected", selected);
+          item.setAttribute("aria-pressed", String(selected));
+        });
     }),
   );
   document.addEventListener("click", (event) => {
@@ -2211,7 +2292,25 @@ function initProfileControls() {
       closeProfileModal();
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeProfileModal();
+    const modal = document.getElementById("profile-modal");
+    if (event.key === "Escape") {
+      closeProfileModal();
+      return;
+    }
+    if (event.key !== "Tab" || !modal || modal.hidden) return;
+    const focusable = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')].filter(
+      (node) => !node.hidden && node.getAttribute("aria-hidden") !== "true",
+    );
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   });
 }
 
@@ -2570,20 +2669,23 @@ function openQuestionStudioForTopic(topicId) {
 }
 
 function setView(name) {
-  const view = pageTemplates[name];
-  if (!view) return;
-  if (currentViewName === "teacher") stopTeacherAvatar();
   if (name === "home") {
     window.location.hash = "home";
     window.location.reload();
     return;
   }
+  const view = pageTemplates[name];
+  if (!view) return;
+  if (currentViewName === "teacher") stopTeacherAvatar();
   viewRoot.innerHTML = view();
   currentViewName = name;
   crumb.textContent = pageNames[name] || "فضای یادگیری";
-  document
-    .querySelectorAll(".nav-item")
-    .forEach((item) => item.classList.toggle("active", item.dataset.view === name));
+  document.querySelectorAll(".nav-item").forEach((item) => {
+    const active = item.dataset.view === name;
+    item.classList.toggle("active", active);
+    if (active) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  });
   window.location.hash = name;
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (name === "labs") initLabsView();
@@ -2627,8 +2729,17 @@ document.addEventListener("click", (event) => {
   }
   const action = event.target.closest("[data-action]")?.dataset.action;
   if (!action) return;
-  if (action === "probability") {
+  if (action === "probability" || action === "start-mission") {
     setView("probability");
+    return;
+  }
+  if (action === "open-recommended-practice") {
+    const recommendation = getLearningRecommendation(getStudentProgress());
+    if (recommendation.topic) openQuestionStudioForTopic(recommendation.topic.id);
+    return;
+  }
+  if (action === "streak") {
+    setView("progress");
     return;
   }
   if (action === "profile") {
@@ -2665,14 +2776,8 @@ document.addEventListener("click", (event) => {
     return;
   }
   const messages = {
-    "start-path": "مسیر شخصی‌سازی‌شده در مرحلهٔ بعد فعال می‌شود؛ فعلاً نقشهٔ تجربه آماده است.",
-    "tutor-chat": "معلم هوشمند در مرحلهٔ پیاده‌سازی است؛ این بخش فعلاً پیش‌نمایش رابط است.",
-    "start-mission": "مأموریت احتمال به‌زودی تعاملی می‌شود.",
-    streak: "آفرین! پیوستگی تمرین در نسخهٔ نهایی روی پروفایل محلی ثبت می‌شود.",
-    profile: "پروفایل فعلی نمایشی است؛ حساب محلی در مرحلهٔ بعد ساخته می‌شود.",
     notifications: "فعلاً اعلان تازه‌ای نداری.",
     tip: "نکتهٔ امروز: قبل از محاسبه، همهٔ حالت‌های ممکن را مشخص کن.",
-    week: "نمایش هفتگی در نسخهٔ بعدی به داده‌های واقعی متصل می‌شود.",
     "avatar-preview":
       "آواتار دوبعدی، صدای اختیاری و زیرنویس در مرحلهٔ معلم هوشمند پیاده‌سازی می‌شوند.",
     "learn-validation":
@@ -2778,6 +2883,6 @@ initInstallPrompt();
 initOfflineShell();
 readProfileStore(); // Initialize or migrate the first local profile.
 renderActiveProfile();
-if (window.location.hash && pageTemplates[window.location.hash.slice(1)])
-  setView(window.location.hash.slice(1));
+const initialView = window.location.hash.slice(1);
+if (initialView && initialView !== "home" && pageTemplates[initialView]) setView(initialView);
 renderHomeProgress();

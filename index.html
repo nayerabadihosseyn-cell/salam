@@ -14,9 +14,10 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
     <div class="app-shell">
       <aside class="sidebar" aria-label="ناوبری اصلی">
-        <a class="brand" href="#home" aria-label="مدار، صفحهٔ خانه">
+        <a class="brand" href="#home" data-view-link="home" aria-label="مدار، صفحهٔ خانه">
           <span class="brand-mark"><span></span><i></i></span>
           <span class="brand-copy"><strong>مدار</strong><small>آزمایشگاه ریاضی</small></span>
         </a>
@@ -24,29 +25,29 @@
           <span class="school-dot"></span><span>پایهٔ نهم</span><span class="chevron">⌄</span>
         </div>
         <div class="nav-caption">فضای یادگیری</div>
-        <nav class="main-nav">
-          <button class="nav-item active" data-view="home">
+        <nav class="main-nav" aria-label="بخش‌های آموزشی">
+          <button class="nav-item active" data-view="home" aria-current="page" type="button">
             <span class="nav-icon">⌂</span><span>نمای کلی</span><kbd>۱</kbd>
           </button>
-          <button class="nav-item" data-view="labs">
+          <button class="nav-item" data-view="labs" type="button">
             <span class="nav-icon">◈</span><span>آزمایشگاه‌ها</span>
           </button>
-          <button class="nav-item" data-view="teacher">
-            <span class="nav-icon">✦</span><span>معلم هوشمند</span><span class="nav-new">AI</span>
+          <button class="nav-item" data-view="teacher" type="button">
+            <span class="nav-icon" aria-hidden="true">✦</span><span>راهنمای تطبیقی</span><span class="nav-new">آفلاین</span>
           </button>
-          <button class="nav-item" data-view="questions">
+          <button class="nav-item" data-view="questions" type="button">
             <span class="nav-icon">▤</span><span>کارگاه سؤال‌سازی</span>
           </button>
-          <button class="nav-item" data-view="geometry">
+          <button class="nav-item" data-view="geometry" type="button">
             <span class="nav-icon">△</span><span>میز رسم پویا</span>
           </button>
         </nav>
         <div class="nav-caption nav-caption-spaced">شخصی</div>
-        <nav class="main-nav">
-          <button class="nav-item" data-view="progress">
+        <nav class="main-nav" aria-label="حساب و پیشرفت">
+          <button class="nav-item" data-view="progress" type="button">
             <span class="nav-icon">◷</span><span>پیشرفت من</span>
           </button>
-          <button class="nav-item" data-view="achievements">
+          <button class="nav-item" data-view="achievements" type="button">
             <span class="nav-icon">♧</span><span>نشان‌ها</span>
           </button>
         </nav>
@@ -65,7 +66,7 @@
         </div>
       </aside>
 
-      <main class="main-area">
+      <main class="main-area" id="main-content" tabindex="-1">
         <header class="topbar">
           <div class="breadcrumb">
             <span>فضای یادگیری</span><b>/</b><strong id="current-crumb">نمای کلی</strong>
@@ -108,25 +109,25 @@
               <h1><span id="welcome-name">سلام آراد،</span> <span>آمادهٔ کشفی؟</span></h1>
               <p class="welcome-sub">امروز یک قدم کوچک در ریاضی، یک جهش بزرگ در فکرته.</p>
             </div>
-            <button class="streak-card" data-action="streak">
-              <span class="streak-icon">✹</span
-              ><span><b>۴ روز</b><small>پشت‌سرهم تمرین کردی</small></span
-              ><span class="streak-arrow">↗</span>
+            <button class="streak-card" type="button" data-action="streak">
+              <span class="streak-icon" aria-hidden="true">✹</span
+              ><span><b id="home-streak-count">۰ روز</b><small id="home-streak-label">هنوز زنجیره‌ای ثبت نشده</small></span
+              ><span class="streak-arrow" aria-hidden="true">↗</span>
             </button>
           </section>
 
           <section class="hero-card">
             <div class="hero-copy">
               <div class="hero-tag">
-                <span class="sparkle">✦</span> مسیر یادگیری تو، با کمک هوش مصنوعی
+                <span class="sparkle" aria-hidden="true">✦</span> راهنمای یادگیری تطبیقی · آفلاین
               </div>
               <h2>ریاضی را فقط<br /><em>حل نکن؛ کشفش کن.</em></h2>
-              <p>معلم هوشمندت از نقطه‌ای که هستی شروع می‌کند و قدم‌به‌قدم کنارت می‌ماند.</p>
+              <p>مسیرساز آفلاین با توجه به پاسخ‌های همین پروفایل، موضوع و سطح تمرین بعدی را پیشنهاد می‌کند.</p>
               <div class="hero-actions">
-                <button class="button button-light" data-action="start-path">
+                <button class="button button-light" type="button" data-action="open-recommended-practice">
                   ادامهٔ مسیر من <span>←</span></button
                 ><button class="button button-ghost" data-view-link="teacher">
-                  آشنایی با معلم هوشمند <span>↗</span>
+                  آشنایی با راهنمای تطبیقی <span aria-hidden="true">↗</span>
                 </button>
               </div>
               <div class="hero-foot">
@@ -159,31 +160,29 @@
 
           <section class="stats-grid" aria-label="آمار یادگیری">
             <article class="stat-card">
-              <span class="stat-icon purple">◈</span>
-              <div class="stat-label">پیشرفت دوره</div>
-              <div class="stat-value">۳۲<span>٪</span></div>
-              <div class="mini-progress"><i style="width: 32%"></i></div>
-              <small>از ۱۲ مبحث پایهٔ نهم</small>
+              <span class="stat-icon purple" aria-hidden="true">◈</span>
+              <div class="stat-label">پوشش تمرین‌ها</div>
+              <div class="stat-value"><b id="home-progress-rate">۰</b><span>٪</span></div>
+              <div class="mini-progress" role="progressbar" aria-label="پوشش پاسخ‌های معیار از ۱۳ مبحث" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="home-progress-fill" style="width: 0%"></i></div>
+              <small id="home-progress-topics">۰ از ۱۳ مبحث، پنج پاسخ معیار</small>
             </article>
             <article class="stat-card">
-              <span class="stat-icon mint">✓</span>
-              <div class="stat-label">تمرین‌های این هفته</div>
-              <div class="stat-value">۱۸<span class="unit"> سؤال</span></div>
-              <div class="stat-note positive">↑ ۴ سؤال بیشتر از هفتهٔ قبل</div>
+              <span class="stat-icon mint" aria-hidden="true">✓</span>
+              <div class="stat-label">فعالیت‌های ۷ روز اخیر</div>
+              <div class="stat-value"><b id="home-week-count">۰</b><span class="unit"> فعالیت</span></div>
+              <div class="stat-note" id="home-week-detail">پاسخ‌ها و شبیه‌سازی‌های ثبت‌شده</div>
             </article>
             <article class="stat-card">
-              <span class="stat-icon amber">✧</span>
-              <div class="stat-label">مهارت‌های مسلط</div>
-              <div class="stat-value">۴<span class="unit"> مبحث</span></div>
-              <div class="skill-dots">
-                <i></i><i></i><i></i><i></i><i></i><span>از ۱۲ مهارت</span>
-              </div>
+              <span class="stat-icon amber" aria-hidden="true">✧</span>
+              <div class="stat-label">مهارت‌های تثبیت‌شده</div>
+              <div class="stat-value"><b id="home-mastered-count">۰</b><span class="unit"> مبحث</span></div>
+              <div class="skill-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><span id="home-started-topics">۰ از ۱۳ آغازشده</span></div>
             </article>
             <article class="stat-card focus-card">
-              <span class="stat-icon rose">◎</span>
-              <div class="stat-label">تمرکز پیشنهادی معلم</div>
-              <div class="focus-value">احتمال و مجموعه</div>
-              <div class="stat-note">یک مرور کوتاه، بعد آمادهٔ مرحلهٔ بعدی!</div>
+              <span class="stat-icon rose" aria-hidden="true">◎</span>
+              <div class="stat-label">پیشنهاد تمرین بعدی</div>
+              <div class="focus-value" id="home-focus-topic">—</div>
+              <div class="stat-note" id="home-focus-note">بر پایهٔ عملکرد همین پروفایل</div>
             </article>
           </section>
 
@@ -243,26 +242,25 @@
               <div class="section-heading tutor-heading">
                 <div>
                   <span class="section-kicker">همراه یادگیری</span>
-                  <h3>معلم هوشمندت</h3>
+                  <h3>راهنمای تطبیقی</h3>
                 </div>
-                <span class="online-status"><i></i> آماده</span>
+                <span class="online-status"><i></i> قاعده‌محور · آفلاین</span>
               </div>
               <div class="tutor-message">
                 <div class="mini-avatar"><span class="mini-face">●ᴗ●</span><i>✦</i></div>
                 <div class="message-bubble">
-                  <span class="message-name">رها <small>معلم هوشمند</small></span>
+                  <span class="message-name">رها <small>راهنمای آفلاین</small></span>
                   <p>
-                    سلام آراد! می‌دونستی گاهی نتیجهٔ یک آزمایش با پیش‌بینی ما فرق می‌کنه؟ بیا با هم
-                    کشف کنیم چرا.
+                    گاهی نتیجهٔ یک آزمایش با پیش‌بینی ما فرق می‌کند. با یک شبیه‌سازی، تفاوت احتمال نظری و تجربی را ببین.
                   </p>
-                  <button data-action="tutor-chat">از رها بپرس <span>←</span></button>
+                  <button type="button" data-action="teacher">دیدن مسیر پیشنهادی <span aria-hidden="true">←</span></button>
                 </div>
               </div>
               <div class="tutor-suggestion">
                 <span class="suggestion-icon">✧</span>
                 <div>
-                  <small>پیشنهاد شخصی امروز</small><strong>یک آزمایش احتمال انجام بده</strong>
-                  <p>بر اساس تمرین‌های قبلی‌ات پیشنهاد شده</p>
+                  <small>پیشنهاد بعدی بر اساس کارنامه</small><strong id="home-tutor-suggestion">—</strong>
+                  <p id="home-tutor-reason">با ثبت پاسخ، پیشنهاد متناسب با همین پروفایل نمایش داده می‌شود.</p>
                 </div>
                 <span class="suggestion-arrow">↗</span>
               </div>
@@ -278,45 +276,15 @@
               <div class="section-heading">
                 <div>
                   <span class="section-kicker">ریتم یادگیری</span>
-                  <h3>این هفتهٔ تو</h3>
+                  <h3>هفت روز اخیر</h3>
                 </div>
-                <button class="select-small" data-action="week">این هفته⌄</button>
+                <button class="select-small" type="button" data-view-link="progress">جزئیات فعالیت ←</button>
               </div>
-              <div class="chart-wrap">
-                <div class="chart-y">
-                  <span>۴</span><span>۳</span><span>۲</span><span>۱</span><span>۰</span>
-                </div>
-                <div class="chart">
-                  <div class="chart-lines"><i></i><i></i><i></i><i></i><i></i></div>
-                  <svg
-                    viewBox="0 0 600 170"
-                    preserveAspectRatio="none"
-                    aria-label="نمودار فعالیت هفتگی"
-                  >
-                    <defs>
-                      <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
-                        <stop offset="0" stop-color="#9274ff" stop-opacity=".24" />
-                        <stop offset="1" stop-color="#9274ff" stop-opacity="0" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      class="chart-area"
-                      d="M0 122 C35 112 49 130 85 112 S143 82 170 98 S222 130 255 83 S310 107 340 72 S400 82 425 54 S482 76 510 40 S558 52 600 18 L600 170 L0 170Z"
-                    />
-                    <path
-                      class="chart-line"
-                      d="M0 122 C35 112 49 130 85 112 S143 82 170 98 S222 130 255 83 S310 107 340 72 S400 82 425 54 S482 76 510 40 S558 52 600 18"
-                    />
-                    <circle cx="510" cy="40" r="5" class="chart-point" />
-                  </svg>
-                  <div class="chart-x">
-                    <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span
-                    ><span>پ</span><span>ج</span>
-                  </div>
-                </div>
-                <div class="chart-summary">
-                  <span class="chart-summary-icon">↗</span><strong>رشد خوبی داری!</strong
-                  ><small>این هفته ۲ روز بیشتر تمرین کردی.</small>
+              <div class="chart-wrap home-chart-wrap">
+                <div id="home-week-bars" class="progress-week-bars home-week-bars" role="img" aria-label="تعداد پاسخ‌ها و شبیه‌سازی‌ها در هفت روز اخیر"></div>
+                <div class="chart-summary" aria-live="polite">
+                  <span class="chart-summary-icon" aria-hidden="true">↗</span><strong id="home-week-summary">هنوز فعالیتی ثبت نشده</strong>
+                  <small id="home-week-caption">فعالیت‌های این هفته برای همین پروفایل نمایش داده می‌شوند.</small>
                 </div>
               </div>
             </article>
@@ -328,7 +296,7 @@
               <p>یک آزمایش بساز و حدس بزن کدام نتیجه بیشتر رخ می‌دهد.</p>
               <div class="mission-bottom">
                 <span><b>۰</b> از ۳ گام</span
-                ><button data-action="start-mission" aria-label="شروع مأموریت">←</button>
+                ><button type="button" data-action="start-mission" aria-label="شروع مأموریت احتمال">←</button>
               </div>
             </article>
           </section>
@@ -390,11 +358,11 @@
               required
             /><button type="submit">ساختن <span>←</span></button>
           </div>
-          <div class="avatar-picker" aria-label="انتخاب آیکن">
-            <button type="button" class="avatar-choice selected" data-avatar-value="✦">✦</button
-            ><button type="button" class="avatar-choice" data-avatar-value="△">△</button
-            ><button type="button" class="avatar-choice" data-avatar-value="◉">◉</button
-            ><button type="button" class="avatar-choice" data-avatar-value="★">★</button>
+          <div class="avatar-picker" role="group" aria-label="انتخاب آیکن پروفایل">
+            <button type="button" class="avatar-choice selected" data-avatar-value="✦" aria-label="درخشش" aria-pressed="true">✦</button
+            ><button type="button" class="avatar-choice" data-avatar-value="△" aria-label="مثلث" aria-pressed="false">△</button
+            ><button type="button" class="avatar-choice" data-avatar-value="◉" aria-label="دایره" aria-pressed="false">◉</button
+            ><button type="button" class="avatar-choice" data-avatar-value="★" aria-label="ستاره" aria-pressed="false">★</button>
           </div>
         </form>
         <div class="local-data-note">

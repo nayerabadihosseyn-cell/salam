@@ -9074,3 +9074,87 @@ html[data-visual-theme="jade"] .achievement-card.is-earned .achievement-state {
     gap: 2px;
   }
 }
+
+.home-week-bars {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 108px;
+  gap: 4px;
+  padding-top: 0;
+}
+
+.home-week-bars .progress-week-track {
+  width: min(100%, 27px);
+  height: 78px;
+}
+
+.home-week-bars .progress-week-column small {
+  font-size: 7px;
+}
+
+.skill-dots i {
+  background: color-mix(in srgb, var(--theme-accent, #7556e8) 12%, transparent);
+}
+
+.skill-dots i.is-active {
+  background: var(--theme-accent, #7556e8);
+}
+
+@media (max-width: 560px) {
+  .home-chart-wrap {
+    height: auto;
+    min-height: 0;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .home-week-bars {
+    min-height: 104px;
+  }
+
+  .home-week-bars .progress-week-track {
+    height: 70px;
+  }
+
+  .home-chart-wrap .chart-summary {
+    min-width: 0;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    border-top: 1px solid var(--theme-line, #f0eff5);
+    border-right: 0;
+    padding: 8px 0 0;
+  }
+
+  .home-chart-wrap .chart-summary small {
+    flex-basis: 100%;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 10000;
+  top: 10px;
+  right: 10px;
+  transform: translateY(-160%);
+  border: 2px solid var(--theme-accent, #7556e8);
+  border-radius: 9px;
+  background: var(--theme-surface, #fff);
+  color: var(--theme-ink, #28253e);
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 26px rgba(22, 18, 55, 0.2);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+#home-progress-rate + span {
+  margin-inline-start: 3px;
+  color: var(--theme-muted, #87899e);
+  font-size: 13px;
+}
