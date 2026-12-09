@@ -116,13 +116,15 @@ python -m http.server 4173 --bind 0.0.0.0
 
 ## راه‌اندازی دروازهٔ LLM (Cloudflare)
 
-در این نسخه از Cloudflare Workers AI به‌عنوان مسیر پیش‌فرض استفاده می‌شود تا نیازی به قراردادن کلید مدل در مرورگر نباشد. سهمیه و شرایط رایگان ارائه‌دهنده ممکن است با زمان/حساب تغییر کند؛ رایگان‌بودن نامحدود تضمین‌شده نیست. این مراحل از داشبورد Cloudflare و Wrangler استفاده می‌کنند:
+در این نسخه از Cloudflare Workers AI به‌عنوان مسیر پیش‌فرض استفاده می‌شود تا نیازی به کلید مدل در مرورگر نباشد. سهمیه و شرایط رایگان ارائه‌دهنده ممکن است تغییر کند؛ رایگان‌بودن نامحدود تضمین‌شده نیست. می‌توان Worker را بدون ترمینال از رابط GitHub Actions منتشر کرد:
 
-1. یک حساب Cloudflare بسازید و در ریشهٔ پروژه `npx wrangler login` را اجرا کنید.
-2. Worker را منتشر کنید: `npx wrangler deploy`. فایل `wrangler.toml` اتصال AI و مدل پیش‌فرض را تعریف می‌کند.
-3. نشانی Worker که Wrangler نمایش می‌دهد را به‌عنوان متغیر عمومی `MADAR_LLM_ENDPOINT` در GitHub مخزن → Settings → Secrets and variables → Actions → Variables ثبت کنید؛ URL عمومی است و Secret نیست. Workflow انتشار همین URL را در `llm-config.js` خروجی قرار می‌دهد. (برای آزمایش محلی می‌توانید `llm-config.js` را دستی تنظیم کنید.)
-4. سایت را دوباره روی GitHub Pages منتشر کنید. گزینهٔ LLM تا وقتی URL معتبر تنظیم نشده باشد غیرفعال می‌ماند.
-5. برای بازکردن دسترسی محلی هنگام توسعه، موقتاً `ALLOWED_ORIGINS` را در `wrangler.toml` با مبدأ دقیق localhost تکمیل کنید؛ در انتشار، فقط مبدأ Pages مجاز بماند.
+1. در Cloudflare یک حساب بسازید و از **Workers & Pages** کپیِ **Account ID** را بردارید.
+2. در **My Profile → API Tokens** یک Token برای ویرایش Cloudflare Workers بسازید و آن را فقط به حساب خود محدود کنید.
+3. در مخزن GitHub به **Settings → Secrets and variables → Actions** بروید. متغیر `CLOUDFLARE_ACCOUNT_ID` را با Account ID بسازید و Secret `CLOUDFLARE_API_TOKEN` را با Token بسازید. Token را در چت یا کد قرار ندهید.
+4. در تب **Actions**، گردش‌کار **Deploy LLM gateway to Cloudflare** را باز و **Run workflow** را انتخاب کنید. پس از موفقیت، نشانی `https://madar-llm-gateway.<your-subdomain>.workers.dev` را از گزارش همان اجرا بردارید.
+5. مقدار URL عمومی را در **Settings → Secrets and variables → Actions → Variables** با نام `MADAR_LLM_ENDPOINT` ذخیره کنید؛ این URL محرمانه نیست. سپس از تب **Actions**، گردش‌کار **Deploy static site to GitHub Pages** را با شاخهٔ فعال اجرا کنید. گزینهٔ LLM بعد از این انتشار فعال می‌شود.
+
+اگر ترمینال را ترجیح می‌دهید، همین Worker با `npx wrangler login` و `npx wrangler deploy` هم منتشر می‌شود. برای بازکردن دسترسی محلی هنگام توسعه، موقتاً `ALLOWED_ORIGINS` را در `wrangler.toml` با مبدأ دقیق localhost تکمیل کنید؛ در انتشار، فقط مبدأ Pages مجاز بماند.
 
 اگر به‌جای Workers AI از Gemini یا OpenAI-compatible استفاده می‌کنید، مقدار `LLM_PROVIDER` را در تنظیمات Worker عوض کنید و کلید را فقط با `npx wrangler secret put GEMINI_API_KEY` یا `npx wrangler secret put OPENAI_API_KEY` وارد کنید. برای سرویس سازگار، `OPENAI_BASE_URL` و `OPENAI_MODEL` نیز تنظیم می‌شوند. هیچ‌گاه کلید را در `llm-config.js`، GitHub Pages، یا گفت‌وگو وارد نکنید.
 

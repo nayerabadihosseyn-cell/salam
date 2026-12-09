@@ -187,6 +187,14 @@ test("home activity summary is data-driven and primary controls expose keyboard 
   assert.match(readme, /## دسترس‌پذیری و شفافیت داده/);
 });
 
+test("Cloudflare worker deployment is manual and reads credentials only from GitHub secrets", () => {
+  const workflow = read(".github/workflows/deploy-llm-worker.yml");
+  assert.match(workflow, /workflow_dispatch/);
+  assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN/);
+  assert.match(workflow, /vars\.CLOUDFLARE_ACCOUNT_ID/);
+  assert.doesNotMatch(workflow, /CLOUDFLARE_API_TOKEN\s*:\s*["'][^$]/);
+});
+
 test("offline and opt-in LLM tutoring are profile-local, curriculum-aware, and privacy-disclosed", () => {
   const app = read("app.js");
   const worker = read("service-worker.js");
