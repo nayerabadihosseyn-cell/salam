@@ -542,26 +542,3 @@ html[data-visual-theme="jade"] .geometry-3d-card {
     translate: 0 0;
   }
 }
-
-/* Large headline surfaces stay on the crisp text-rendering plane, not a 3D texture. */
-.hero-card {
-  transform: none !important;
-  transform-style: flat;
-  backface-visibility: visible;
-}
-
-.hero-card .hero-copy,
-.hero-card .hero-copy h2,
-.hero-card .hero-copy p,
-.hero-card .hero-actions,
-.hero-card .hero-foot {
-  filter: none !important;
-  transform: none !important;
-  backface-visibility: visible;
-}
-
-.view-root.page-depth-enter > .hero-card {
-  animation: none !important;
-  opacity: 1 !important;
-  translate: none !important;
-}
