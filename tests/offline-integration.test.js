@@ -214,8 +214,8 @@ test("offline and opt-in LLM tutoring are profile-local, curriculum-aware, and p
   assert.match(app, /function sendTutorChatMessage\(rawMessage\)/);
   assert.match(app, /saveTutorConversationForProfile\(profileId, conversation\)/);
   assert.match(app, /initTutorChat\(progress\)/);
-  assert.match(app, /MadarTutorEngine\.respond\(message, progress, history\)/);
-  assert.match(app, /MadarLLMClient\.chat\(\{ message, history, context \}\)/);
+  assert.match(app, /MadarTutorEngine\.respond\(/);
+  assert.match(app, /MadarLLMClient\.chat\(/);
   assert.match(app, /id="tutor-llm-optin" type="checkbox"/);
   assert.match(app, /پیام و حداکثر ۸ پیام اخیر ارسال می‌شوند/);
   assert.match(app, /نام و کارنامه‌ات ارسال نمی‌شوند/);

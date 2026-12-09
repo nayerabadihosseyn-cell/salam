@@ -390,28 +390,59 @@ const pageTemplates = {
     </section>`,
   chat: () => `
     <section class="generic-view riaziyar-chat-view" aria-labelledby="riaziyar-chat-title">
-      <header class="riaziyar-chat-heading">
-        <div class="riaziyar-chat-brand"><span class="riaziyar-chat-mark" aria-hidden="true">✦</span><div><span class="section-kicker">همراه یادگیری ریاضی</span><h1 id="riaziyar-chat-title">ریاضی‌یار</h1></div></div>
-        <span class="tutor-engine-badge" id="tutor-engine-status"><i></i><span id="tutor-engine-status-text">ریاضی‌یار آماده است</span></span>
-      </header>
-      <p class="riaziyar-chat-subtitle">سؤال‌هایت را بپرس؛ با هم قدم‌به‌قدم حلشان می‌کنیم.</p>
-      <div class="riaziyar-chat-stage">
-        <div id="tutor-chat-log" class="tutor-chat-log riaziyar-chat-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="گفت‌وگو با ریاضی‌یار"></div>
-        <div class="riaziyar-chat-welcome" aria-hidden="true"><span>✦</span><strong>امروز چه چیزی را یاد بگیریم؟</strong><small>هر سؤالی دربارهٔ ریاضی نهم داری، از ریاضی‌یار بپرس.</small></div>
-      </div>
-      <div class="riaziyar-chat-compose">
-        <div class="tutor-prompt-row riaziyar-prompt-row" aria-label="پرسش‌های پیشنهادی">
-          <button type="button" data-tutor-prompt="تشابه دو مثلث را ساده توضیح بده">تشابه مثلث‌ها</button>
-          <button type="button" data-tutor-prompt="برای حل یک معادله راهنمایی‌ام کن">راهنمایی معادله</button>
-          <button type="button" data-tutor-prompt="یک تمرین احتمال برایم بساز">تمرین احتمال</button>
+      <aside class="riaziyar-sidebar" id="riaziyar-sidebar" aria-label="تاریخچهٔ گفت‌وگوها">
+        <div class="riaziyar-sidebar-top">
+          <button type="button" class="riaziyar-new-chat" id="tutor-new-chat"><span>+</span> گفت‌وگوی جدید</button>
+          <div class="riaziyar-mode-switch" role="tablist" aria-label="حالت گفت‌وگو">
+            <button type="button" role="tab" id="tutor-mode-offline" data-tutor-mode="offline" aria-selected="true">آفلاین</button>
+            <button type="button" role="tab" id="tutor-mode-online" data-tutor-mode="online" aria-selected="false">آنلاین</button>
+          </div>
         </div>
-        <label class="tutor-llm-optin riaziyar-online-toggle"><input id="tutor-llm-optin" type="checkbox"><span><strong>پاسخ‌گویی آنلاین</strong><small id="tutor-llm-notice">اختیاری؛ پیام و حداکثر ۸ پیام اخیر ارسال می‌شوند. نام و کارنامه‌ات ارسال نمی‌شوند.</small></span></label>
-        <form id="tutor-chat-form" class="tutor-chat-form riaziyar-chat-form">
-          <label class="visually-hidden" for="tutor-chat-input">پیامت را برای ریاضی‌یار بنویس</label>
-          <textarea id="tutor-chat-input" rows="1" maxlength="300" placeholder="از ریاضی‌یار بپرس…" required></textarea>
-          <button type="submit" class="tutor-chat-send" aria-label="فرستادن پیام"><span aria-hidden="true">↑</span></button>
-        </form>
-        <p class="tutor-chat-privacy riaziyar-chat-privacy">پاسخ آفلاین همیشه در دسترس است · Ctrl/⌘ + Enter برای ارسال</p>
+        <div class="riaziyar-chat-list" id="tutor-chat-list" role="list"></div>
+        <div class="riaziyar-sidebar-foot">
+          <small id="tutor-llm-notice">در حالت آنلاین، پیام و حداکثر ۸ پیام اخیر ارسال می‌شوند. نام و کارنامه‌ات ارسال نمی‌شوند.</small>
+        </div>
+      </aside>
+      <div class="riaziyar-main">
+        <header class="riaziyar-chat-heading">
+          <div class="riaziyar-chat-brand">
+            <button type="button" class="riaziyar-sidebar-toggle" id="tutor-sidebar-toggle" aria-label="نمایش یا پنهان‌کردن گفت‌وگوها">☰</button>
+            <span class="riaziyar-chat-mark" aria-hidden="true">✦</span>
+            <div><span class="section-kicker">همراه یادگیری ریاضی</span><h1 id="riaziyar-chat-title">ریاضی‌یار</h1></div>
+          </div>
+          <div class="riaziyar-heading-actions">
+            <span class="tutor-engine-badge" id="tutor-engine-status"><i></i><span id="tutor-engine-status-text">ریاضی‌یار آفلاین آماده است</span></span>
+            <button type="button" class="riaziyar-share-btn" id="tutor-share-chat" title="کپی لینک اشتراک‌گذاری این گفت‌وگو">اشتراک‌گذاری</button>
+          </div>
+        </header>
+        <div class="riaziyar-shared-banner" id="tutor-shared-banner" hidden>
+          <span>در حال مشاهدهٔ گفت‌وگوی اشتراک‌گذاری‌شده (فقط‌خواندنی)</span>
+          <button type="button" id="tutor-exit-shared">شروع گفت‌وگوی خودت</button>
+        </div>
+        <div class="riaziyar-chat-stage">
+          <div id="tutor-chat-log" class="tutor-chat-log riaziyar-chat-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="گفت‌وگو با ریاضی‌یار"></div>
+          <div class="riaziyar-chat-welcome" aria-hidden="true"><span>✦</span><strong>امروز چه چیزی را یاد بگیریم؟</strong><small>هر سؤالی دربارهٔ ریاضی نهم داری، از ریاضی‌یار بپرس.</small></div>
+        </div>
+        <div class="riaziyar-chat-compose">
+          <div class="tutor-prompt-row riaziyar-prompt-row" aria-label="پرسش‌های پیشنهادی">
+            <button type="button" data-tutor-prompt="تشابه دو مثلث را ساده توضیح بده">تشابه مثلث‌ها</button>
+            <button type="button" data-tutor-prompt="برای حل یک معادله راهنمایی‌ام کن">راهنمایی معادله</button>
+            <button type="button" data-tutor-prompt="یک تمرین احتمال برایم بساز">تمرین احتمال</button>
+          </div>
+          <input id="tutor-llm-optin" type="checkbox" class="visually-hidden">
+          <div class="riaziyar-file-chip" id="tutor-file-chip" hidden>
+            <span id="tutor-file-name"></span>
+            <button type="button" id="tutor-file-clear" aria-label="حذف فایل پیوست">✕</button>
+          </div>
+          <form id="tutor-chat-form" class="tutor-chat-form riaziyar-chat-form">
+            <input type="file" id="tutor-file-input" class="visually-hidden" accept=".txt,.md,.csv,.json,.js,.py,.html,.css">
+            <button type="button" class="riaziyar-attach-btn" id="tutor-attach-btn" aria-label="پیوست فایل متنی" title="پیوست فایل متنی (.txt, .md, .csv, .json)">📎</button>
+            <label class="visually-hidden" for="tutor-chat-input">پیامت را برای ریاضی‌یار بنویس</label>
+            <textarea id="tutor-chat-input" rows="1" maxlength="300" placeholder="از ریاضی‌یار بپرس…" required></textarea>
+            <button type="submit" class="tutor-chat-send" aria-label="فرستادن پیام"><span aria-hidden="true">↑</span></button>
+          </form>
+          <p class="tutor-chat-privacy riaziyar-chat-privacy">گفت‌وگوی آفلاین و آنلاین کاملاً جدا ذخیره می‌شوند · Enter برای ارسال</p>
+        </div>
       </div>
     </section>`,
   teacher: () => `
@@ -1530,12 +1561,31 @@ function createTutorMessageNode(entry) {
       article.append(action);
     }
   }
+  const footer = document.createElement("div");
+  footer.className = "tutor-chat-meta";
   const time = document.createElement("time");
   time.dateTime = new Date(entry.at).toISOString();
   time.textContent = new Intl.DateTimeFormat("fa-IR", { hour: "2-digit", minute: "2-digit" }).format(
     new Date(entry.at),
   );
-  article.append(time);
+  const copyBtn = document.createElement("button");
+  copyBtn.type = "button";
+  copyBtn.className = "tutor-copy-btn";
+  copyBtn.setAttribute("aria-label", "کپی متن پیام");
+  copyBtn.textContent = "کپی";
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(entry.text);
+      copyBtn.textContent = "کپی شد ✓";
+      setTimeout(() => {
+        copyBtn.textContent = "کپی";
+      }, 1500);
+    } catch (_) {
+      showToast("کپی خودکار در این مرورگر ممکن نشد.");
+    }
+  });
+  footer.append(time, copyBtn);
+  article.append(footer);
   return article;
 }
 
@@ -1565,6 +1615,56 @@ function appendTutorMessage(entry) {
   log.scrollTop = log.scrollHeight;
 }
 
+let pendingTutorAttachment = null;
+let activeTutorMode = "offline";
+
+function normalizeTutorChats(tutor = {}) {
+  const chats = Array.isArray(tutor.chats)
+    ? tutor.chats
+        .filter((item) => item && typeof item.id === "string")
+        .map((item) => ({
+          id: item.id,
+          title: String(item.title || "گفت‌وگوی جدید").slice(0, 60),
+          mode: item.mode === "online" ? "online" : "offline",
+          updatedAt: Number(item.updatedAt) || Date.now(),
+          messages: normalizeTutorConversation(item.messages),
+        }))
+    : [];
+  if (!chats.length && Array.isArray(tutor.conversation) && tutor.conversation.length) {
+    const legacyMessages = normalizeTutorConversation(tutor.conversation);
+    const hasOnline = legacyMessages.some((m) => m.source === "llm");
+    chats.push({
+      id: `chat-${Date.now()}`,
+      title: legacyMessages[0]?.text?.slice(0, 42) || "گفت‌وگوی قبلی",
+      mode: hasOnline ? "online" : "offline",
+      updatedAt: legacyMessages.at(-1)?.at || Date.now(),
+      messages: legacyMessages,
+    });
+  }
+  return chats;
+}
+
+function getTutorChatState(progress, mode = activeTutorMode) {
+  const tutor = progress?.tutor || {};
+  const chats = normalizeTutorChats(tutor);
+  const modeChats = chats.filter((c) => c.mode === mode);
+  let activeChat = modeChats.find((c) => c.id === tutor.activeChatId) || modeChats[0] || null;
+  return { chats, modeChats, activeChat };
+}
+
+function saveTutorChatState(profileId, chats, activeChatId) {
+  const store = readProfileStore();
+  const profile = store.profiles.find((item) => item.id === profileId);
+  if (!profile) return;
+  profile.progress = profile.progress || {};
+  profile.progress.tutor = profile.progress.tutor || defaultStudentProgress().tutor;
+  profile.progress.tutor.chats = chats;
+  profile.progress.tutor.activeChatId = activeChatId || null;
+  const active = chats.find((c) => c.id === activeChatId);
+  profile.progress.tutor.conversation = active ? normalizeTutorConversation(active.messages) : [];
+  writeProfileStore(store);
+}
+
 function saveTutorConversationForProfile(profileId, conversation) {
   const store = readProfileStore();
   const profile = store.profiles.find((item) => item.id === profileId);
@@ -1575,25 +1675,143 @@ function saveTutorConversationForProfile(profileId, conversation) {
   writeProfileStore(store);
 }
 
+function encodeSharedChat(chat) {
+  const payload = {
+    title: chat.title || "گفت‌وگو با ریاضی‌یار",
+    mode: chat.mode === "online" ? "online" : "offline",
+    messages: normalizeTutorConversation(chat.messages).slice(-20),
+  };
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  let binary = "";
+  bytes.forEach((b) => {
+    binary += String.fromCharCode(b);
+  });
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeSharedChat(hash) {
+  const match = String(hash || "").match(/#shared-chat=([A-Za-z0-9_-]+)/);
+  if (!match) return null;
+  try {
+    const base64 = match[1].replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    if (!parsed || !Array.isArray(parsed.messages)) return null;
+    return {
+      title: String(parsed.title || "گفت‌وگوی اشتراک‌گذاری‌شده").slice(0, 60),
+      mode: parsed.mode === "online" ? "online" : "offline",
+      messages: normalizeTutorConversation(parsed.messages),
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+function renderTutorChatList(progress) {
+  const list = document.getElementById("tutor-chat-list");
+  if (!list) return;
+  const { modeChats, activeChat } = getTutorChatState(progress, activeTutorMode);
+  list.replaceChildren();
+  if (!modeChats.length) {
+    const empty = document.createElement("p");
+    empty.className = "riaziyar-list-empty";
+    empty.textContent =
+      activeTutorMode === "online"
+        ? "هنوز گفت‌وگوی آنلاینی نداری."
+        : "هنوز گفت‌وگوی آفلاینی نداری.";
+    list.append(empty);
+    return;
+  }
+  modeChats
+    .slice()
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .forEach((chat) => {
+      const row = document.createElement("div");
+      row.className = `riaziyar-chat-item ${activeChat?.id === chat.id ? "is-active" : ""}`;
+      row.setAttribute("role", "listitem");
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "riaziyar-chat-item-open";
+      openBtn.textContent = chat.title || "گفت‌وگوی جدید";
+      openBtn.addEventListener("click", () => {
+        const profileId = getActiveProfile().id;
+        const { chats } = getTutorChatState(getStudentProgress(), activeTutorMode);
+        saveTutorChatState(profileId, chats, chat.id);
+        renderTutorChatList(getStudentProgress());
+        renderTutorConversation(chat.messages);
+        document.getElementById("riaziyar-sidebar")?.classList.remove("is-open");
+      });
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "riaziyar-chat-item-del";
+      delBtn.setAttribute("aria-label", "حذف این گفت‌وگو");
+      delBtn.textContent = "✕";
+      delBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const profileId = getActiveProfile().id;
+        const { chats } = getTutorChatState(getStudentProgress(), activeTutorMode);
+        const remaining = chats.filter((c) => c.id !== chat.id);
+        const nextInMode = remaining.find((c) => c.mode === activeTutorMode);
+        saveTutorChatState(profileId, remaining, nextInMode?.id || null);
+        const updated = getStudentProgress();
+        renderTutorChatList(updated);
+        renderTutorConversation(nextInMode?.messages || []);
+      });
+      row.append(openBtn, delBtn);
+      list.append(row);
+    });
+}
+
+function clearPendingTutorAttachment() {
+  pendingTutorAttachment = null;
+  const chip = document.getElementById("tutor-file-chip");
+  const name = document.getElementById("tutor-file-name");
+  const fileInput = document.getElementById("tutor-file-input");
+  if (chip) chip.hidden = true;
+  if (name) name.textContent = "";
+  if (fileInput) fileInput.value = "";
+}
+
 async function sendTutorChatMessage(rawMessage) {
-  const message = String(rawMessage || "").trim().slice(0, 300);
-  if (!message) return;
+  const baseMessage = String(rawMessage || "").trim().slice(0, 300);
+  if (!baseMessage && !pendingTutorAttachment) return;
+  const attachment = pendingTutorAttachment;
+  clearPendingTutorAttachment();
+  const displayMessage = attachment
+    ? `${baseMessage || "این فایل را بررسی کن:"}\n📎 ${attachment.name}`
+    : baseMessage;
+  const messageForModel = attachment
+    ? `${baseMessage || "این فایل را بررسی کن:"}\n\n[محتوای فایل ${attachment.name}]:\n${attachment.content.slice(0, 1200)}`
+    : baseMessage;
+
   const progress = getStudentProgress();
   const profileId = getActiveProfile().id;
-  const history = normalizeTutorConversation(progress.tutor.conversation);
-  const response = MadarTutorEngine.respond(message, progress, history);
+  const { chats, activeChat } = getTutorChatState(progress, activeTutorMode);
+  const currentChat = activeChat || {
+    id: `chat-${Date.now()}`,
+    title: (baseMessage || attachment?.name || "گفت‌وگوی جدید").slice(0, 42),
+    mode: activeTutorMode,
+    updatedAt: Date.now(),
+    messages: [],
+  };
+  const history = normalizeTutorConversation(currentChat.messages);
+  const response = MadarTutorEngine.respond(baseMessage || attachment?.name || "", progress, history);
   const userEntry = {
     role: "user",
-    text: message,
+    text: displayMessage,
     at: Date.now(),
     ...(response.topicId ? { topicId: response.topicId } : {}),
   };
   const input = document.getElementById("tutor-chat-input");
   const submit = document.querySelector("#tutor-chat-form button[type='submit']");
   const promptButtons = [...document.querySelectorAll("[data-tutor-prompt]")];
-  const llmOptIn = document.getElementById("tutor-llm-optin")?.checked === true;
-  if (input) input.value = "";
-  if (input) input.disabled = true;
+  const llmOptIn = activeTutorMode === "online" || document.getElementById("tutor-llm-optin")?.checked === true;
+  if (input) {
+    input.value = "";
+    input.style.height = "auto";
+    input.disabled = true;
+  }
   if (submit) submit.disabled = true;
   promptButtons.forEach((button) => (button.disabled = true));
   appendTutorMessage(userEntry);
@@ -1608,7 +1826,7 @@ async function sendTutorChatMessage(rawMessage) {
       const context = topic
         ? `Topic: ${topic.title}. Learning goals: ${(topic.objectives || []).join("; ")}. Guidance: ${topic.guidance || ""}`
         : "";
-      reply = await MadarLLMClient.chat({ message, history, context });
+      reply = await MadarLLMClient.chat({ message: messageForModel, history, context });
       source = "llm";
     } catch (_) {
       reply = `به سرویس LLM وصل نشدم؛ پاسخ آفلاین: ${response.text}`;
@@ -1628,9 +1846,21 @@ async function sendTutorChatMessage(rawMessage) {
     ...(response.topicId ? { topicId: response.topicId } : {}),
     ...(response.action ? { action: response.action } : {}),
   };
-  const conversation = normalizeTutorConversation([...history, userEntry, assistantEntry]);
-  saveTutorConversationForProfile(profileId, conversation);
-  if (getActiveProfile().id === profileId && currentViewName === "chat") appendTutorMessage(assistantEntry);
+  const updatedMessages = normalizeTutorConversation([...history, userEntry, assistantEntry]);
+  const updatedChat = {
+    ...currentChat,
+    title: currentChat.messages.length ? currentChat.title : (baseMessage || attachment?.name || "گفت‌وگوی جدید").slice(0, 42),
+    updatedAt: Date.now(),
+    messages: updatedMessages,
+  };
+  const nextChats = chats.some((c) => c.id === updatedChat.id)
+    ? chats.map((c) => (c.id === updatedChat.id ? updatedChat : c))
+    : [updatedChat, ...chats];
+  saveTutorChatState(profileId, nextChats, updatedChat.id);
+  if (getActiveProfile().id === profileId && currentViewName === "chat") {
+    appendTutorMessage(assistantEntry);
+    renderTutorChatList(getStudentProgress());
+  }
   if (input?.isConnected) input.disabled = false;
   if (submit?.isConnected) submit.disabled = false;
   promptButtons.filter((button) => button.isConnected).forEach((button) => (button.disabled = false));
@@ -1639,19 +1869,126 @@ async function sendTutorChatMessage(rawMessage) {
 }
 
 function initTutorChat(progress) {
-  renderTutorConversation(progress.tutor.conversation);
+  const shared = decodeSharedChat(window.location.hash);
+  const sharedBanner = document.getElementById("tutor-shared-banner");
   const form = document.getElementById("tutor-chat-form");
   const input = document.getElementById("tutor-chat-input");
   const log = document.getElementById("tutor-chat-log");
   const llmToggle = document.getElementById("tutor-llm-optin");
   const status = document.getElementById("tutor-engine-status-text");
+  const modeOfflineBtn = document.getElementById("tutor-mode-offline");
+  const modeOnlineBtn = document.getElementById("tutor-mode-online");
+  const newChatBtn = document.getElementById("tutor-new-chat");
+  const shareBtn = document.getElementById("tutor-share-chat");
+  const sidebarToggle = document.getElementById("tutor-sidebar-toggle");
+  const sidebar = document.getElementById("riaziyar-sidebar");
+  const attachBtn = document.getElementById("tutor-attach-btn");
+  const fileInput = document.getElementById("tutor-file-input");
+  const fileClear = document.getElementById("tutor-file-clear");
+
+  function syncModeUI(mode) {
+    activeTutorMode = mode === "online" ? "online" : "offline";
+    if (llmToggle) llmToggle.checked = activeTutorMode === "online";
+    modeOfflineBtn?.setAttribute("aria-selected", String(activeTutorMode === "offline"));
+    modeOnlineBtn?.setAttribute("aria-selected", String(activeTutorMode === "online"));
+    if (status) {
+      if (activeTutorMode === "online") {
+        status.textContent = MadarLLMClient.isConfigured()
+          ? "ریاضی‌یار آنلاین آمادهٔ گفت‌وگوست"
+          : "اتصال آنلاین هنوز تنظیم نشده";
+      } else {
+        status.textContent = "ریاضی‌یار آفلاین آماده است";
+      }
+    }
+    const currentProgress = getStudentProgress();
+    const { activeChat } = getTutorChatState(currentProgress, activeTutorMode);
+    renderTutorChatList(currentProgress);
+    renderTutorConversation(activeChat?.messages || []);
+  }
+
+  if (shared) {
+    if (sharedBanner) sharedBanner.hidden = false;
+    if (form) form.hidden = true;
+    renderTutorChatList(progress);
+    renderTutorConversation(shared.messages);
+    document.getElementById("tutor-exit-shared")?.addEventListener("click", () => {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      if (sharedBanner) sharedBanner.hidden = true;
+      if (form) form.hidden = false;
+      syncModeUI(activeTutorMode);
+    });
+  } else {
+    if (sharedBanner) sharedBanner.hidden = true;
+    if (form) form.hidden = false;
+    syncModeUI(activeTutorMode);
+  }
+
   if (llmToggle) {
     llmToggle.disabled = !MadarLLMClient.isConfigured();
     llmToggle.setAttribute("aria-describedby", "tutor-llm-notice");
   }
-  if (status && !MadarLLMClient.isConfigured()) status.textContent = "ریاضی‌یار آفلاین آماده · اتصال آنلاین تنظیم نشده";
-  llmToggle?.addEventListener("change", () => {
-    if (status) status.textContent = llmToggle.checked ? "ریاضی‌یار آنلاین آمادهٔ گفت‌وگوست" : "ریاضی‌یار آفلاین آماده است";
+  modeOfflineBtn?.addEventListener("click", () => syncModeUI("offline"));
+  modeOnlineBtn?.addEventListener("click", () => {
+    if (!MadarLLMClient.isConfigured()) {
+      showToast("اتصال آنلاین هنوز تنظیم نشده است؛ از حالت آفلاین استفاده کن.");
+      return;
+    }
+    syncModeUI("online");
+  });
+  newChatBtn?.addEventListener("click", () => {
+    const profileId = getActiveProfile().id;
+    const { chats } = getTutorChatState(getStudentProgress(), activeTutorMode);
+    const fresh = {
+      id: `chat-${Date.now()}`,
+      title: "گفت‌وگوی جدید",
+      mode: activeTutorMode,
+      updatedAt: Date.now(),
+      messages: [],
+    };
+    saveTutorChatState(profileId, [fresh, ...chats], fresh.id);
+    renderTutorChatList(getStudentProgress());
+    renderTutorConversation([]);
+    sidebar?.classList.remove("is-open");
+    input?.focus();
+  });
+  sidebarToggle?.addEventListener("click", () => {
+    sidebar?.classList.toggle("is-open");
+  });
+  shareBtn?.addEventListener("click", async () => {
+    const { activeChat } = getTutorChatState(getStudentProgress(), activeTutorMode);
+    if (!activeChat || !activeChat.messages.length) {
+      showToast("ابتدا یک گفت‌وگو را شروع کن تا لینک اشتراک‌گذاری ساخته شود.");
+      return;
+    }
+    const url = `${window.location.origin}${window.location.pathname}#shared-chat=${encodeSharedChat(activeChat)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("لینک اشتراک‌گذاری گفت‌وگو کپی شد.");
+    } catch (_) {
+      showToast("کپی خودکار لینک ممکن نشد.");
+    }
+  });
+  attachBtn?.addEventListener("click", () => fileInput?.click());
+  fileClear?.addEventListener("click", clearPendingTutorAttachment);
+  fileInput?.addEventListener("change", async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    if (file.size > 20 * 1024) {
+      showToast("حجم فایل متنی باید کمتر از ۲۰ کیلوبایت باشد.");
+      clearPendingTutorAttachment();
+      return;
+    }
+    try {
+      const content = await file.text();
+      pendingTutorAttachment = { name: file.name, content };
+      const chip = document.getElementById("tutor-file-chip");
+      const name = document.getElementById("tutor-file-name");
+      if (name) name.textContent = `📎 ${file.name}`;
+      if (chip) chip.hidden = false;
+    } catch (_) {
+      showToast("خواندن این فایل ممکن نشد.");
+      clearPendingTutorAttachment();
+    }
   });
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -3113,5 +3450,6 @@ initOfflineShell();
 readProfileStore(); // Initialize or migrate the first local profile.
 renderActiveProfile();
 const initialView = window.location.hash.slice(1);
-if (initialView && initialView !== "home" && pageTemplates[initialView]) setView(initialView);
+if (window.location.hash.startsWith("#shared-chat=")) setView("chat");
+else if (initialView && initialView !== "home" && pageTemplates[initialView]) setView(initialView);
 renderHomeProgress();
