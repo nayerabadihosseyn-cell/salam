@@ -10320,3 +10320,14 @@ html[data-visual-theme="jade"] .riaziyar-chat-form textarea { color: #e5fff0; }
 .geo-vector-head {
   fill: #e11d48;
 }
+
+.geo-axis {
+  stroke: #4b5168;
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+}
+.geo-axis-label {
+  fill: #4b5168;
+  font-weight: 600;
+}

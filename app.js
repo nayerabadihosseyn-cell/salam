@@ -550,7 +550,7 @@ const pageTemplates = {
             <button id="geo-export-svg" type="button" title="خروجی تصویر">⤓</button>
           </div>
           <div class="geometry-board-wrap ggb-canvas-wrap"><svg id="geometry-canvas" class="geometry-canvas" viewBox="0 0 800 500" role="application" aria-label="صفحهٔ رسم هندسی تعاملی">
-            <defs><pattern id="geo-grid-small" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e9e8f2" stroke-width="1"/></pattern><pattern id="geo-grid-large" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#geo-grid-small)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#d5d3e5" stroke-width="1.2"/></pattern></defs>
+            <defs><pattern id="geo-grid-small" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e4e7f2" stroke-width="1" vector-effect="non-scaling-stroke" shape-rendering="crispEdges"/></pattern><pattern id="geo-grid-large" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#geo-grid-small)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#c2c7dc" stroke-width="1.2" vector-effect="non-scaling-stroke" shape-rendering="crispEdges"/></pattern></defs>
             <rect class="geo-grid-bg" x="0" y="0" width="800" height="500" fill="url(#geo-grid-large)"/><g id="geo-axes-layer"></g><g id="geo-graph-layer"></g><g id="geo-drawing"></g><g id="geo-point-layer"></g>
           </svg></div>
         </section>
