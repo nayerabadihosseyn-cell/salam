@@ -543,6 +543,9 @@ const pageTemplates = {
             <span id="geo-tool-hint" class="ggb-float-hint">نقطه‌ها را بکش تا اندازه‌ها تغییر کنند.</span>
           </div>
           <div class="ggb-float-right">
+            <button id="geo-home-view" type="button" title="بازگشت به مرکز مختصات">⌂</button>
+            <button id="geo-zoom-in" type="button" title="بزرگنمایی">+</button>
+            <button id="geo-zoom-out" type="button" title="کوچک‌نمایی">−</button>
             <button id="geo-toggle-axes" type="button" title="محورهای مختصات">⌖</button>
             <button id="geo-export-svg" type="button" title="خروجی تصویر">⤓</button>
           </div>
@@ -2184,6 +2187,21 @@ let geoSuppressClick = false;
 const geoUnit = 100;
 const cloneData = (value) => JSON.parse(JSON.stringify(value));
 
+let geoView = { x: 0, y: 0, w: 800, h: 500 };
+
+function applyGeoViewBox() {
+  const canvas = document.getElementById("geometry-canvas");
+  if (!canvas) return;
+  canvas.setAttribute("viewBox", `${geoView.x.toFixed(1)} ${geoView.y.toFixed(1)} ${geoView.w.toFixed(1)} ${geoView.h.toFixed(1)}`);
+  const bg = canvas.querySelector(".geo-grid-bg");
+  if (bg) {
+    bg.setAttribute("x", geoView.x - 200);
+    bg.setAttribute("y", geoView.y - 200);
+    bg.setAttribute("width", geoView.w + 400);
+    bg.setAttribute("height", geoView.h + 400);
+  }
+}
+
 function setGeometryTool(tool) {
   geometryTool = tool;
   geometryPendingPoints = [];
@@ -2191,15 +2209,20 @@ function setGeometryTool(tool) {
     .querySelectorAll("[data-geo-tool]")
     .forEach((button) => button.classList.toggle("active", button.dataset.geoTool === tool));
   const hints = {
-    select: "نقطه‌ها را بکش تا اندازه‌ها تغییر کنند.",
+    select: "نقطه‌ها را بکش یا صفحهٔ خالی را برای جابه‌جایی بکش.",
+    pan: "صفحهٔ مختصات را بکش تا جابه‌جا شوی.",
     point: "روی صفحه کلیک کن تا نقطه‌ای بسازی.",
     segment: "دو نقطه را انتخاب کن تا پاره‌خط ساخته شود.",
     line: "دو نقطه را انتخاب کن تا خط راست رسم شود.",
     ray: "مبدأ و یک نقطهٔ دیگر را انتخاب کن تا نیم‌خط رسم شود.",
+    vector: "نقطهٔ شروع و پایان بردار را انتخاب کن.",
     circle: "مرکز و سپس نقطه‌ای روی محیط دایره را انتخاب کن.",
     triangle: "سه نقطه را انتخاب کن تا مثلث ساخته شود.",
+    polygon: "نقطه‌ها را به ترتیب بزن و برای بستن روی نقطهٔ اول کلیک کن.",
     angle: "سه نقطه (ضلع اول، رأس، ضلع دوم) را انتخاب کن تا زاویه اندازه گرفته شود.",
     midpoint: "دو نقطه را انتخاب کن تا نقطهٔ میانی ساخته شود.",
+    bisector: "دو نقطه را انتخاب کن تا عمودمنصف رسم شود.",
+    distance: "دو نقطه را انتخاب کن تا فاصلهٔ آن‌ها نمایش داده شود.",
   };
   const hint = document.getElementById("geo-tool-hint");
   if (hint) hint.textContent = hints[tool] || "";
@@ -2290,14 +2313,18 @@ function renderGeometryAxesAndGraphs() {
   const graphLayer = document.getElementById("geo-graph-layer");
   if (!axesLayer || !graphLayer || !geometryState) return;
   if (geometryState.showAxes) {
-    let axes = `<line class="geo-axis" x1="0" y1="250" x2="800" y2="250"/><line class="geo-axis" x1="400" y1="0" x2="400" y2="500"/>`;
-    for (let x = -3; x <= 3; x++) {
+    const xMin = Math.floor((geoView.x - 400) / 100) - 1;
+    const xMax = Math.ceil((geoView.x + geoView.w - 400) / 100) + 1;
+    const yMin = Math.floor((250 - (geoView.y + geoView.h)) / 100) - 1;
+    const yMax = Math.ceil((250 - geoView.y) / 100) + 1;
+    let axes = `<line class="geo-axis" x1="${geoView.x - 100}" y1="250" x2="${geoView.x + geoView.w + 100}" y2="250"/><line class="geo-axis" x1="400" y1="${geoView.y - 100}" x2="400" y2="${geoView.y + geoView.h + 100}"/>`;
+    for (let x = xMin; x <= xMax; x++) {
       if (x === 0) continue;
       axes += `<text class="geo-axis-label" x="${400 + x * 100}" y="266">${faNum(x)}</text>`;
     }
-    for (let y = -2; y <= 2; y++) {
+    for (let y = yMin; y <= yMax; y++) {
       if (y === 0) continue;
-      axes += `<text class="geo-axis-label" x="410" y="${250 - y * 100}">${faNum(y)}</text>`;
+      axes += `<text class="geo-axis-label" x="412" y="${250 - y * 100}">${faNum(y)}</text>`;
     }
     axesLayer.innerHTML = axes;
   } else {
@@ -2347,6 +2374,27 @@ function renderGeometryBoard() {
       const dx = b.x - a.x,
         dy = b.y - a.y;
       markup += `<line class="geo-ray" x1="${a.x}" y1="${a.y}" x2="${a.x + dx * 20}" y2="${a.y + dy * 20}"/>`;
+    }
+  });
+  (geometryState.vectors || []).forEach((vec) => {
+    const a = geoPoint(vec.a),
+      b = geoPoint(vec.b);
+    if (a && b && (a.x !== b.x || a.y !== b.y)) {
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      const hx1 = b.x - 12 * Math.cos(ang - 0.4),
+        hy1 = b.y - 12 * Math.sin(ang - 0.4);
+      const hx2 = b.x - 12 * Math.cos(ang + 0.4),
+        hy2 = b.y - 12 * Math.sin(ang + 0.4);
+      markup += `<line class="geo-vector" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><polygon class="geo-vector-head" points="${b.x},${b.y} ${hx1.toFixed(1)},${hy1.toFixed(1)} ${hx2.toFixed(1)},${hy2.toFixed(1)}"/>`;
+    }
+  });
+  (geometryState.distances || []).forEach((d) => {
+    const a = geoPoint(d.a),
+      b = geoPoint(d.b);
+    if (a && b) {
+      const mx = (a.x + b.x) / 2,
+        my = (a.y + b.y) / 2;
+      markup += `<line class="geo-segment" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><text class="geo-angle-label" x="${mx}" y="${my - 8}">${faNum((geoDistance(a, b) / 100).toFixed(2))}</text>`;
     }
   });
   geometryState.segments.forEach((segment, index) => {
@@ -2507,6 +2555,7 @@ function handleGeometryCanvasClick(event) {
   }
   const targetPoint = event.target.closest("[data-point-id]")?.dataset.pointId || null;
   const position = geometryCoordinate(event);
+  if (geometryTool === "pan") return;
   if (geometryTool === "select") {
     geometrySelectedPoint = targetPoint;
     renderGeometryBoard();
@@ -2593,6 +2642,59 @@ function handleGeometryCanvasClick(event) {
         `مرکز ${pointId} انتخاب شد؛ نقطه‌ای روی محیط را بزن.`;
     } else if (geometryPendingPoints[0] !== pointId)
       persistNewGeometryObject("circles", { center: geometryPendingPoints[0], rim: pointId });
+  } else if (geometryTool === "vector") {
+    if (!geometryPendingPoints.length) {
+      geometryPendingPoints = [pointId];
+      document.getElementById("geo-tool-hint").textContent = `مبدأ بردار ${pointId} انتخاب شد؛ انتهای بردار را بزن.`;
+    } else if (geometryPendingPoints[0] !== pointId) {
+      saveGeometryUndo();
+      geometryState.vectors = geometryState.vectors || [];
+      geometryState.vectors.push({ a: geometryPendingPoints[0], b: pointId });
+      geometryPendingPoints = [];
+      renderGeometryBoard();
+      saveGeometryProgress();
+    }
+  } else if (geometryTool === "polygon") {
+    if (geometryPendingPoints.length >= 3 && geometryPendingPoints[0] === pointId) {
+      persistNewGeometryObject("polygons", { points: [...geometryPendingPoints] });
+    } else if (!geometryPendingPoints.includes(pointId)) {
+      geometryPendingPoints.push(pointId);
+      document.getElementById("geo-tool-hint").textContent =
+        `${faNum(geometryPendingPoints.length)} نقطه انتخاب شد؛ برای بستن روی ${geometryPendingPoints[0]} کلیک کن.`;
+    }
+  } else if (geometryTool === "bisector") {
+    if (!geometryPendingPoints.length) {
+      geometryPendingPoints = [pointId];
+      document.getElementById("geo-tool-hint").textContent = `نقطهٔ ${pointId} انتخاب شد؛ نقطهٔ دوم را بزن.`;
+    } else if (geometryPendingPoints[0] !== pointId) {
+      const p1 = geoPoint(geometryPendingPoints[0]),
+        p2 = geoPoint(pointId);
+      if (p1 && p2) {
+        const mx = (p1.x + p2.x) / 2,
+          my = (p1.y + p2.y) / 2;
+        const dx = -(p2.y - p1.y),
+          dy = p2.x - p1.x;
+        const mId = addGeometryPoint({ x: Math.round(mx), y: Math.round(my) });
+        const nId = addGeometryPoint({ x: Math.round(mx + dx * 0.5), y: Math.round(my + dy * 0.5) });
+        geometryState.lines = geometryState.lines || [];
+        geometryState.lines.push({ a: mId, b: nId });
+        renderGeometryBoard();
+        saveGeometryProgress();
+      }
+      geometryPendingPoints = [];
+    }
+  } else if (geometryTool === "distance") {
+    if (!geometryPendingPoints.length) {
+      geometryPendingPoints = [pointId];
+      document.getElementById("geo-tool-hint").textContent = `نقطهٔ ${pointId} انتخاب شد؛ نقطهٔ دوم را بزن.`;
+    } else if (geometryPendingPoints[0] !== pointId) {
+      saveGeometryUndo();
+      geometryState.distances = geometryState.distances || [];
+      geometryState.distances.push({ a: geometryPendingPoints[0], b: pointId });
+      geometryPendingPoints = [];
+      renderGeometryBoard();
+      saveGeometryProgress();
+    }
   } else if (geometryTool === "triangle") {
     if (!geometryPendingPoints.includes(pointId)) geometryPendingPoints.push(pointId);
     document.getElementById("geo-tool-hint").textContent =
@@ -2615,8 +2717,35 @@ function initGeometryBoard() {
   geometryDraggedPoint = null;
   geometryDragSaved = false;
   geoSuppressClick = false;
+  geoView = { x: 0, y: 0, w: 800, h: 500 };
+  applyGeoViewBox();
   setGeometryTool("select");
   renderGeometryBoard();
+  let geoPanStart = null;
+  document.getElementById("geo-home-view")?.addEventListener("click", () => {
+    geoView = { x: 0, y: 0, w: 800, h: 500 };
+    applyGeoViewBox();
+    renderGeometryAxesAndGraphs();
+  });
+  function zoomGeo(factor) {
+    const cx = geoView.x + geoView.w / 2,
+      cy = geoView.y + geoView.h / 2;
+    const nw = Math.max(200, Math.min(2400, geoView.w * factor));
+    const nh = (nw * 500) / 800;
+    geoView = { x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh };
+    applyGeoViewBox();
+    renderGeometryAxesAndGraphs();
+  }
+  document.getElementById("geo-zoom-in")?.addEventListener("click", () => zoomGeo(0.8));
+  document.getElementById("geo-zoom-out")?.addEventListener("click", () => zoomGeo(1.25));
+  canvas.addEventListener(
+    "wheel",
+    (event) => {
+      event.preventDefault();
+      zoomGeo(event.deltaY < 0 ? 0.9 : 1.12);
+    },
+    { passive: false },
+  );
   document.getElementById("geo-toggle-axes")?.addEventListener("click", () => {
     geometryState.showAxes = !geometryState.showAxes;
     renderGeometryBoard();
@@ -2698,6 +2827,10 @@ function initGeometryBoard() {
   canvas.onclick = handleGeometryCanvasClick;
   canvas.onpointerdown = (event) => {
     const point = event.target.closest("[data-point-id]");
+    if (geometryTool === "pan" || (geometryTool === "select" && !point)) {
+      geoPanStart = { cx: event.clientX, cy: event.clientY, vx: geoView.x, vy: geoView.y };
+      return;
+    }
     if (geometryTool !== "select" || !point) return;
     geometrySelectedPoint = point.dataset.pointId;
     geometryDraggedPoint = geometrySelectedPoint;
@@ -2711,6 +2844,17 @@ function initGeometryBoard() {
     renderGeometryBoard();
   };
   canvas.onpointermove = (event) => {
+    if (geoPanStart) {
+      const rect = canvas.getBoundingClientRect();
+      const dx = ((event.clientX - geoPanStart.cx) / Math.max(1, rect.width)) * geoView.w;
+      const dy = ((event.clientY - geoPanStart.cy) / Math.max(1, rect.height)) * geoView.h;
+      geoView.x = geoPanStart.vx - dx;
+      geoView.y = geoPanStart.vy - dy;
+      applyGeoViewBox();
+      renderGeometryAxesAndGraphs();
+      geoSuppressClick = true;
+      return;
+    }
     if (!geometryDraggedPoint) return;
     const point = geoPoint(geometryDraggedPoint);
     if (!point) return;
@@ -2726,6 +2870,7 @@ function initGeometryBoard() {
     renderGeometryBoard();
   };
   const finishDrag = () => {
+    geoPanStart = null;
     if (geometryDraggedPoint) {
       geometryDraggedPoint = null;
       if (geometryDragSaved) saveGeometryProgress();

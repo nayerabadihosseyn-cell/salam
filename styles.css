@@ -10312,3 +10312,11 @@ html[data-visual-theme="jade"] .riaziyar-chat-form textarea { color: #e5fff0; }
   .ggb-kbd-toggle { margin-top: 0; }
   .ggb-suite-panel { border-left: 0; border-bottom: 1px solid var(--theme-line, #e0deec); max-height: 220px; }
 }
+
+.geo-vector {
+  stroke: #e11d48;
+  stroke-width: 2.4;
+}
+.geo-vector-head {
+  fill: #e11d48;
+}
