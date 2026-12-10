@@ -3366,7 +3366,16 @@ function initGeometryBoard() {
         reply = MadarTutorEngine.respond(q, getStudentProgress(), []).text;
       }
     }
-    const drew = applyAiDrawCommands(reply);
+    let drew = applyAiDrawCommands(reply);
+    if (!drew && /نیم[\s‌]*دایره/i.test(q)) {
+      const numMatch = q.replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).match(/(\d*\.?\d+)/);
+      const d = numMatch ? Number(numMatch[1]) : 4;
+      const p1 = nextLabel(); state.points.push({ id: p1, x: 0, y: 0, color: "#2563eb", visible: true });
+      const p2 = nextLabel(); state.points.push({ id: p2, x: d, y: 0, color: "#2563eb", visible: true });
+      state.objects.push({ id: "o" + Date.now(), type: "semicircle", a: p1, b: p2, color: nextColor(), visible: true });
+      draw(); renderAlgebra();
+      drew = true;
+    }
     addMsg("bot", drew ? `${reply}\n✓ روی صفحه رسم شد.` : reply);
   });
   document.querySelectorAll("[data-kbd]").forEach((btn) => {
