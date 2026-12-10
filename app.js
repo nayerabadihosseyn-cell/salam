@@ -3290,6 +3290,13 @@ function initGeometryBoard() {
   function applyAiDrawCommands(rawText) {
     const text = String(rawText || "").replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
     let drew = false;
+    for (const m of text.matchAll(/\[CIRCLE:\s*\(\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*\)\s*,\s*([+-]?\d*\.?\d+)\s*\]/gi)) {
+      const cx = Number(m[1]), cy = Number(m[2]), r = Math.abs(Number(m[3]));
+      const cId = nextLabel(); state.points.push({ id: cId, x: cx, y: cy, color: "#2563eb", visible: true });
+      const rId = nextLabel(); state.points.push({ id: rId, x: cx + r, y: cy, color: "#2563eb", visible: true });
+      state.objects.push({ id: "o" + Date.now() + Math.random(), type: "circle", a: cId, b: rId, color: nextColor(), visible: true });
+      drew = true;
+    }
     const drawMatches = [...text.matchAll(/\[DRAW:\s*([^\]]+)\]/gi)];
     drawMatches.forEach((m) => {
       const expr = m[1].replace(/^(y|f\(x\))\s*=\s*/i, "").trim();
