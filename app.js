@@ -516,14 +516,22 @@ const pageTemplates = {
             <div class="ggb-tools-grid">
               <button class="geo-tool active" data-geo-tool="select">↖<span>حرکت</span></button>
               <button class="geo-tool" data-geo-tool="point">•<span>نقطه</span></button>
+              <button class="geo-tool" data-geo-tool="midpoint">◫<span>میانی</span></button>
               <button class="geo-tool" data-geo-tool="segment">╱<span>پاره‌خط</span></button>
-              <button class="geo-tool" data-geo-tool="line">↔<span>خط</span></button>
+              <button class="geo-tool" data-geo-tool="line">↔<span>خط راست</span></button>
               <button class="geo-tool" data-geo-tool="ray">→<span>نیم‌خط</span></button>
               <button class="geo-tool" data-geo-tool="vector">↗<span>بردار</span></button>
+              <button class="geo-tool" data-geo-tool="perpendicular">⊥<span>خط عمود</span></button>
+              <button class="geo-tool" data-geo-tool="parallel">∥<span>خط موازی</span></button>
+              <button class="geo-tool" data-geo-tool="bisector">⌖<span>عمودمنصف</span></button>
               <button class="geo-tool" data-geo-tool="circle">◯<span>دایره</span></button>
+              <button class="geo-tool" data-geo-tool="semicircle">◠<span>نیم‌دایره</span></button>
+              <button class="geo-tool" data-geo-tool="triangle">△<span>مثلث</span></button>
               <button class="geo-tool" data-geo-tool="polygon">⬠<span>چندضلعی</span></button>
+              <button class="geo-tool" data-geo-tool="square">□<span>مربع</span></button>
               <button class="geo-tool" data-geo-tool="angle">∠<span>زاویه</span></button>
-              <button class="geo-tool" data-geo-tool="midpoint">◫<span>میانی</span></button>
+              <button class="geo-tool" data-geo-tool="distance">📏<span>فاصله</span></button>
+              <button class="geo-tool" data-geo-tool="reflect">⇄<span>قرینه</span></button>
             </div>
           </div>
           <div class="ggb-tab-pane" data-ggb-pane="table" hidden>
@@ -2827,7 +2835,7 @@ function initGeometryBoard() {
 
     // Minor grid
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "#f1f3f9";
+    ctx.strokeStyle = "#e2e8f0";
     ctx.beginPath();
     for (let x = Math.floor(left / minor) * minor; x <= right; x += minor) {
       const sx = Math.round(toScreen(x, 0).x) + 0.5;
@@ -2840,7 +2848,7 @@ function initGeometryBoard() {
     ctx.stroke();
 
     // Major grid
-    ctx.strokeStyle = "#d9deec";
+    ctx.strokeStyle = "#cbd5e1";
     ctx.beginPath();
     for (let x = Math.floor(left / step) * step; x <= right; x += step) {
       const sx = Math.round(toScreen(x, 0).x) + 0.5;
@@ -2928,6 +2936,26 @@ function initGeometryBoard() {
           ctx.closePath();
           ctx.fill();
         }
+      } else if (obj.type === "semicircle") {
+        const p1 = getPt(obj.a), p2 = getPt(obj.b);
+        if (!p1 || !p2) return;
+        const s1 = toScreen(p1.x, p1.y), s2 = toScreen(p2.x, p2.y);
+        const cx = (s1.x + s2.x) / 2, cy = (s1.y + s2.y) / 2;
+        const rad = Math.hypot(s2.x - s1.x, s2.y - s1.y) / 2;
+        const ang = Math.atan2(s2.y - s1.y, s2.x - s1.x);
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(2, rad), ang, ang + Math.PI, true);
+        ctx.stroke();
+      } else if (obj.type === "distance") {
+        const p1 = getPt(obj.a), p2 = getPt(obj.b);
+        if (!p1 || !p2) return;
+        const s1 = toScreen(p1.x, p1.y), s2 = toScreen(p2.x, p2.y);
+        ctx.beginPath();
+        ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y);
+        ctx.stroke();
+        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        ctx.font = "bold 12px system-ui, sans-serif";
+        ctx.fillText(dist.toFixed(2), (s1.x + s2.x) / 2 + 6, (s1.y + s2.y) / 2 - 6);
       } else if (obj.type === "circle") {
         const c = getPt(obj.a), r = getPt(obj.b);
         if (!c || !r) return;
@@ -3061,7 +3089,7 @@ function initGeometryBoard() {
     })();
     if (tool === "point") { pending = []; draw(); renderAlgebra(); return; }
     pending.push(ptId);
-    if ((tool === "segment" || tool === "line" || tool === "ray" || tool === "vector" || tool === "circle") && pending.length === 2) {
+    if ((tool === "segment" || tool === "line" || tool === "ray" || tool === "vector" || tool === "circle" || tool === "semicircle" || tool === "distance") && pending.length === 2) {
       if (pending[0] !== pending[1]) {
         pushUndo();
         state.objects.push({ id: "o" + Date.now(), type: tool, a: pending[0], b: pending[1], color: nextColor(), visible: true });
@@ -3073,6 +3101,42 @@ function initGeometryBoard() {
         pushUndo();
         state.points.push({ id: nextLabel(), x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2, color: "#9333ea", visible: true });
       }
+      pending = [];
+    } else if (tool === "reflect" && pending.length === 2) {
+      const p1 = getPt(pending[0]), p2 = getPt(pending[1]);
+      if (p1 && p2) {
+        pushUndo();
+        state.points.push({ id: nextLabel(), x: 2 * p2.x - p1.x, y: 2 * p2.y - p1.y, color: "#ea580c", visible: true });
+      }
+      pending = [];
+    } else if ((tool === "perpendicular" || tool === "parallel" || tool === "bisector") && pending.length === 2) {
+      const p1 = getPt(pending[0]), p2 = getPt(pending[1]);
+      if (p1 && p2) {
+        pushUndo();
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const mx = tool === "bisector" ? (p1.x + p2.x) / 2 : p1.x;
+        const my = tool === "bisector" ? (p1.y + p2.y) / 2 : p1.y;
+        const nx = tool === "parallel" ? mx + dx : mx - dy;
+        const ny = tool === "parallel" ? my + dy : my + dx;
+        const aId = tool === "bisector" ? (() => { const id = nextLabel(); state.points.push({ id, x: mx, y: my, color: "#0891b2", visible: true }); return id; })() : pending[0];
+        const bId = nextLabel();
+        state.points.push({ id: bId, x: nx, y: ny, color: "#0891b2", visible: false });
+        state.objects.push({ id: "o" + Date.now(), type: "line", a: aId, b: bId, color: "#0891b2", visible: true });
+      }
+      pending = [];
+    } else if (tool === "square" && pending.length === 2) {
+      const p1 = getPt(pending[0]), p2 = getPt(pending[1]);
+      if (p1 && p2) {
+        pushUndo();
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const p3Id = nextLabel(); state.points.push({ id: p3Id, x: p2.x - dy, y: p2.y + dx, color: "#2563eb", visible: true });
+        const p4Id = nextLabel(); state.points.push({ id: p4Id, x: p1.x - dy, y: p1.y + dx, color: "#2563eb", visible: true });
+        state.objects.push({ id: "o" + Date.now(), type: "polygon", points: [pending[0], pending[1], p3Id, p4Id], color: nextColor(), visible: true });
+      }
+      pending = [];
+    } else if (tool === "triangle" && pending.length === 3) {
+      pushUndo();
+      state.objects.push({ id: "o" + Date.now(), type: "polygon", points: [...pending], color: nextColor(), visible: true });
       pending = [];
     } else if (tool === "angle" && pending.length === 3) {
       pushUndo();
@@ -3109,11 +3173,33 @@ function initGeometryBoard() {
     draw();
   }, { passive: false });
 
+  const toolHints = {
+    select: "نقطه‌ها را بکش یا فضای خالی را برای جابه‌جایی صفحه بکش.",
+    point: "روی صفحه کلیک کن تا یک نقطهٔ جدید بسازی.",
+    midpoint: "دو نقطه را انتخاب کن تا نقطهٔ میانی آن‌ها ساخته شود.",
+    segment: "دو نقطه را انتخاب کن تا پاره‌خط بین آن‌ها رسم شود.",
+    line: "دو نقطه را انتخاب کن تا خط راست بی‌پایان رسم شود.",
+    ray: "مبدأ و یک نقطهٔ دیگر را انتخاب کن تا نیم‌خط رسم شود.",
+    vector: "نقطهٔ شروع و پایان بردار را انتخاب کن.",
+    perpendicular: "دو نقطه را انتخاب کن تا خط عمود بر آن رسم شود.",
+    parallel: "دو نقطه را انتخاب کن تا خط موازی با آن رسم شود.",
+    bisector: "دو نقطه را انتخاب کن تا عمودمنصف پاره‌خط رسم شود.",
+    circle: "مرکز دایره و سپس یک نقطه روی محیط آن را انتخاب کن.",
+    semicircle: "دو سرِ قطر را انتخاب کن تا نیم‌دایره رسم شود.",
+    triangle: "سه نقطه را انتخاب کن تا مثلث ساخته شود.",
+    polygon: "نقطه‌ها را به ترتیب بزن و برای بستن، دوباره روی نقطهٔ اول کلیک کن.",
+    square: "دو رأسِ یک ضلع را انتخاب کن تا مربع ساخته شود.",
+    angle: "سه نقطه (ضلع اول، رأس، ضلع دوم) را انتخاب کن تا زاویه اندازه گرفته شود.",
+    distance: "دو نقطه را انتخاب کن تا فاصلهٔ دقیق آن‌ها نمایش داده شود.",
+    reflect: "ابتدا نقطهٔ اصلی و سپس نقطهٔ مرکز تقارن را انتخاب کن.",
+  };
   document.querySelectorAll("[data-geo-tool]").forEach((btn) => {
     btn.onclick = () => {
       tool = btn.dataset.geoTool;
       pending = [];
       document.querySelectorAll("[data-geo-tool]").forEach((b) => b.classList.toggle("active", b === btn));
+      const hint = document.getElementById("geo-tool-hint");
+      if (hint) hint.textContent = toolHints[tool] || toolHints.select;
     };
   });
   document.getElementById("geo-algebra-form")?.addEventListener("submit", (e) => {
