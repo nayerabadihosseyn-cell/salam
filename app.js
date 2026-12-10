@@ -2027,6 +2027,7 @@ function initTutorChat(progress) {
   newChatTopBtn?.addEventListener("click", startNewChat);
   sidebarToggle?.addEventListener("click", () => {
     sidebar?.classList.toggle("is-open");
+    document.querySelector(".riaziyar-chat-view")?.classList.toggle("is-sidebar-collapsed");
   });
   shareBtn?.addEventListener("click", async () => {
     const { activeChat } = getTutorChatState(getStudentProgress(), activeTutorMode);
@@ -3254,9 +3255,18 @@ function initGeometryBoard() {
   document.querySelectorAll("[data-ggb-tab]").forEach((btn) => {
     btn.onclick = () => {
       const tab = btn.dataset.ggbTab;
+      const panel = document.getElementById("ggb-suite-panel");
+      const wasActive = btn.classList.contains("active");
+      if (wasActive && panel) {
+        panel.hidden = !panel.hidden;
+        setTimeout(draw, 20);
+        return;
+      }
+      if (panel) panel.hidden = false;
       document.querySelectorAll("[data-ggb-tab]").forEach((b) => b.classList.toggle("active", b === btn));
       document.querySelectorAll("[data-ggb-pane]").forEach((p) => { const s = p.dataset.ggbPane === tab; p.classList.toggle("active", s); p.hidden = !s; });
       if (tab === "table") renderTable();
+      setTimeout(draw, 20);
     };
   });
   document.getElementById("geo-kbd-toggle")?.addEventListener("click", () => {
@@ -4170,7 +4180,18 @@ if (dateNode) {
   }
 }
 
-initProfileControls();
+  const sidebarCollapseBtn = document.getElementById("main-sidebar-collapse");
+  if (sidebarCollapseBtn) {
+    const applyCollapsed = (collapsed) => {
+      document.body.classList.toggle("sidebar-collapsed", collapsed);
+      localStorage.setItem("madar.sidebarCollapsed", collapsed ? "1" : "0");
+    };
+    applyCollapsed(localStorage.getItem("madar.sidebarCollapsed") === "1");
+    sidebarCollapseBtn.addEventListener("click", () => {
+      applyCollapsed(!document.body.classList.contains("sidebar-collapsed"));
+    });
+  }
+  initProfileControls();
 initVisualThemePicker();
 initInstallPrompt();
 initOfflineShell();
