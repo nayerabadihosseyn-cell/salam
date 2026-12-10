@@ -497,6 +497,7 @@ const pageTemplates = {
           <button type="button" class="ggb-rail-btn active" data-ggb-tab="algebra"><span>🧮</span><small>جبر</small></button>
           <button type="button" class="ggb-rail-btn" data-ggb-tab="tools"><span>📐</span><small>ابزارها</small></button>
           <button type="button" class="ggb-rail-btn" data-ggb-tab="table"><span>▤</span><small>جدول</small></button>
+          <button type="button" class="ggb-rail-btn" data-ggb-tab="ai"><span>✦</span><small>ریاضی‌یار</small></button>
           <button type="button" class="ggb-rail-btn ggb-kbd-toggle" id="geo-kbd-toggle" title="صفحه‌کلید ریاضی"><span>⌨</span><small>کیبورد</small></button>
         </nav>
         <aside class="ggb-suite-panel" id="ggb-suite-panel">
@@ -537,6 +538,16 @@ const pageTemplates = {
           <div class="ggb-tab-pane" data-ggb-pane="table" hidden>
             <div class="ggb-algebra-head"><span>جدول مقادیر (Table)</span></div>
             <div id="geo-table-list" class="ggb-table-list"></div>
+          </div>
+          <div class="ggb-tab-pane" data-ggb-pane="ai" hidden>
+            <div class="ggb-algebra-head"><span>دستیار هوشمند هندسه</span></div>
+            <div id="geo-ai-log" class="ggb-ai-log">
+              <p class="ggb-alg-empty">از ریاضی‌یار بخواه روی صفحه برایت شکل یا نمودار بکشد و توضیح دهد (مثلاً: «یک سهمی بکش» یا «مثلث قائم‌الزاویه بساز»).</p>
+            </div>
+            <form id="geo-ai-form" class="ggb-input-bar ggb-ai-form">
+              <input id="geo-ai-input" type="text" placeholder="از ریاضی‌یار بپرس…">
+              <button type="submit" aria-label="ارسال">↑</button>
+            </form>
           </div>
         </aside>
         <section class="ggb-suite-canvas">
@@ -3272,6 +3283,71 @@ function initGeometryBoard() {
   document.getElementById("geo-kbd-toggle")?.addEventListener("click", () => {
     const kbd = document.getElementById("geo-math-kbd");
     if (kbd) kbd.hidden = !kbd.hidden;
+  });
+  function applyAiDrawCommands(text) {
+    let drew = false;
+    const drawMatches = [...text.matchAll(/\[DRAW:\s*([^\]]+)\]/gi)];
+    drawMatches.forEach((m) => {
+      const expr = m[1].replace(/^(y|f\(x\))\s*=\s*/i, "").trim();
+      if (expr) {
+        state.graphs.push({ expr, color: nextColor(), visible: true });
+        drew = true;
+      }
+    });
+    const ptMatches = [...text.matchAll(/\[POINT:\s*([A-Za-z])\s*=\s*\(\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*\)\]/gi)];
+    ptMatches.forEach((m) => {
+      const id = m[1].toUpperCase();
+      if (!getPt(id)) {
+        state.points.push({ id, x: Number(m[2]), y: Number(m[3]), color: "#2563eb", visible: true });
+        drew = true;
+      }
+    });
+    const segMatches = [...text.matchAll(/\[SEGMENT:\s*([A-Za-z])\s*,\s*([A-Za-z])\s*\]/gi)];
+    segMatches.forEach((m) => {
+      state.objects.push({ id: "o" + Date.now() + Math.random(), type: "segment", a: m[1].toUpperCase(), b: m[2].toUpperCase(), color: nextColor(), visible: true });
+      drew = true;
+    });
+    if (drew) { draw(); renderAlgebra(); }
+  }
+  document.getElementById("geo-ai-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("geo-ai-input");
+    const log = document.getElementById("geo-ai-log");
+    const q = (inp?.value || "").trim();
+    if (!q || !log) return;
+    inp.value = "";
+    const addMsg = (role, txt) => {
+      log.querySelector(".ggb-alg-empty")?.remove();
+      const div = document.createElement("div");
+      div.className = `ggb-ai-msg ${role === "user" ? "is-user" : "is-bot"}`;
+      div.textContent = txt.replace(/\[(DRAW|POINT|SEGMENT):[^\]]+\]/gi, "").trim();
+      log.append(div);
+      log.scrollTop = log.scrollHeight;
+    };
+    addMsg("user", q);
+    let reply = "";
+    if (MadarLLMClient.isConfigured()) {
+      try {
+        const boardSummary = `Points: ${state.points.map((p) => `${p.id}(${p.x.toFixed(1)},${p.y.toFixed(1)})`).join(", ")}. Graphs: ${state.graphs.map((g) => g.expr).join(", ")}.`;
+        const context = `You are RiaziYar teaching on a GeoGebra-like board. Current board: ${boardSummary}. You can draw on the board by including tags like [DRAW: x^2 - 2] or [POINT: P=(1,2)] or [SEGMENT: A,B] in your reply. Explain clearly in Persian.`;
+        reply = await MadarLLMClient.chat({ message: q, history: [], context });
+      } catch (_) {
+        reply = "";
+      }
+    }
+    if (!reply) {
+      if (/سهمی|درجه\s*دو|parabola/i.test(q)) {
+        reply = "این یک سهمی با معادلهٔ y = x^2 - 2 است که روی صفحه رسم کردم؛ رأس آن در (0, -2) قرار دارد. [DRAW: x^2 - 2]";
+      } else if (/خط|معادله/i.test(q)) {
+        reply = "نمودار خط راست y = 2x + 1 را رسم کردم؛ شیب خط ۲ و عرض از مبدأ ۱ است. [DRAW: 2*x + 1]";
+      } else if (/مثلث|فیثاغورس/i.test(q)) {
+        reply = "یک مثلث قائم‌الزاویه با رأس‌های D، E و F رسم کردم. [POINT: D=(0,0)] [POINT: E=(3,0)] [POINT: F=(0,4)] [SEGMENT: D,E] [SEGMENT: E,F] [SEGMENT: F,D]";
+      } else {
+        reply = MadarTutorEngine.respond(q, getStudentProgress(), []).text;
+      }
+    }
+    applyAiDrawCommands(reply);
+    addMsg("bot", reply);
   });
   document.querySelectorAll("[data-kbd]").forEach((btn) => {
     btn.onclick = () => {
