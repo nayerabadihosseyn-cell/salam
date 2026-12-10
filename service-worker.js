@@ -1,4 +1,4 @@
-const CACHE_NAME = "madar-shell-v43";
+const CACHE_NAME = "madar-shell-v44";
 const CORE_ASSETS = [
   "./",
   "./index.html",
