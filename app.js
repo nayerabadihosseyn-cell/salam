@@ -491,7 +491,7 @@ const pageTemplates = {
       <p class="question-engine-note"><span>ⓘ</span> این نسخه موتور الگوریتمیِ آفلاین دارد، نه مدل زبانی مولد؛ تنوع سؤال‌ها کنترل‌شده است تا جواب ریاضی قابل‌وارسی بماند.</p>
     </section>`,
   geometry: () => `
-    <section class="generic-view ggb-suite" aria-label="میز رسم پویا شبیه جئوجبرا">
+    <section class="generic-view ggb-suite" aria-label="آزمایشگاه هندسه و نمودار جئوجبرا">
       <div class="ggb-suite-main">
         <nav class="ggb-suite-rail" aria-label="بخش‌های جئوجبرا">
           <button type="button" class="ggb-rail-btn active" data-ggb-tab="algebra"><span>🧮</span><small>جبر</small></button>
@@ -503,12 +503,12 @@ const pageTemplates = {
           <div class="ggb-tab-pane active" data-ggb-pane="algebra">
             <form id="geo-algebra-form" class="ggb-input-bar">
               <span class="ggb-plus">+</span>
-              <input id="geo-algebra-input" type="text" dir="ltr" placeholder="y = 2x + 1">
-              <button type="submit" aria-label="رسم">↵</button>
+              <input id="geo-algebra-input" type="text" dir="ltr" placeholder="y = x^2 - 2  |  A = (2,3)  |  a = 1">
+              <button type="submit" aria-label="ثبت">↵</button>
             </form>
             <div class="ggb-algebra-head">
               <span>جبر (Algebra)</span>
-              <button type="button" id="geo-clear-graphs">پاک‌کردن نمودارها</button>
+              <button type="button" id="geo-clear-all">پاک‌کردن همه</button>
             </div>
             <div id="geo-algebra-list" class="ggb-algebra-list"></div>
           </div>
@@ -519,8 +519,9 @@ const pageTemplates = {
               <button class="geo-tool" data-geo-tool="segment">╱<span>پاره‌خط</span></button>
               <button class="geo-tool" data-geo-tool="line">↔<span>خط</span></button>
               <button class="geo-tool" data-geo-tool="ray">→<span>نیم‌خط</span></button>
+              <button class="geo-tool" data-geo-tool="vector">↗<span>بردار</span></button>
               <button class="geo-tool" data-geo-tool="circle">◯<span>دایره</span></button>
-              <button class="geo-tool" data-geo-tool="triangle">△<span>مثلث</span></button>
+              <button class="geo-tool" data-geo-tool="polygon">⬠<span>چندضلعی</span></button>
               <button class="geo-tool" data-geo-tool="angle">∠<span>زاویه</span></button>
               <button class="geo-tool" data-geo-tool="midpoint">◫<span>میانی</span></button>
             </div>
@@ -529,37 +530,33 @@ const pageTemplates = {
             <div class="ggb-algebra-head"><span>جدول مقادیر (Table)</span></div>
             <div id="geo-table-list" class="ggb-table-list"></div>
           </div>
-          <div class="ggb-inspector-mini">
-            <div><small>شکل فعال:</small> <strong id="geo-shape-name">مثلث ABC</strong></div>
-            <div><small>مساحت:</small> <strong id="geo-area">—</strong> · <small>محیط:</small> <strong id="geo-perimeter">—</strong></div>
-            <div class="ggb-hidden-meta" hidden><span id="geo-board-title"></span><span id="geo-sides"></span><span id="geo-selected-name"></span><span id="geo-x"></span><span id="geo-y"></span><button id="geo-delete-point" disabled></button><span id="geo-object-count"></span></div>
-          </div>
         </aside>
         <section class="ggb-suite-canvas">
           <div class="ggb-float-top">
             <button id="geo-undo" title="واگرد" aria-label="واگرد">↶</button>
-            <button id="geo-reset" title="بازگرداندن شکل نمونه">⟳</button>
-            <button id="geo-clear" title="پاک‌کردن صفحه">پاک‌کردن</button>
-            <span id="geo-tool-hint" class="ggb-float-hint">نقطه‌ها را بکش تا اندازه‌ها تغییر کنند.</span>
+            <button id="geo-reset" title="بازگرداندن">⟳</button>
+            <span id="geo-tool-hint" class="ggb-float-hint">صفحه را بکش یا در بخش جبر معادله بنویس.</span>
           </div>
           <div class="ggb-float-right">
-            <button id="geo-home-view" type="button" title="بازگشت به مرکز مختصات">⌂</button>
+            <button id="geo-home-view" type="button" title="بازگشت به مرکز">⌂</button>
             <button id="geo-zoom-in" type="button" title="بزرگنمایی">+</button>
             <button id="geo-zoom-out" type="button" title="کوچک‌نمایی">−</button>
             <button id="geo-toggle-axes" type="button" title="محورهای مختصات">⌖</button>
-            <button id="geo-export-svg" type="button" title="خروجی تصویر">⤓</button>
+            <button id="geo-export-png" type="button" title="دانلود تصویر PNG">⤓</button>
           </div>
-          <div class="geometry-board-wrap ggb-canvas-wrap"><svg id="geometry-canvas" class="geometry-canvas" viewBox="0 0 800 500" role="application" aria-label="صفحهٔ رسم هندسی تعاملی">
-            <rect class="geo-grid-bg" x="-5000" y="-5000" width="10000" height="10000" fill="#ffffff"/><g id="geo-axes-layer"></g><g id="geo-graph-layer"></g><g id="geo-drawing"></g><g id="geo-point-layer"></g>
-          </svg></div>
+          <canvas id="ggb-canvas" class="ggb-canvas" aria-label="صفحهٔ مختصات جئوجبرا"></canvas>
         </section>
       </div>
       <div class="ggb-math-kbd" id="geo-math-kbd">
         <div class="ggb-kbd-keys" dir="ltr">
           <button type="button" data-kbd="x">x</button>
           <button type="button" data-kbd="y">y</button>
+          <button type="button" data-kbd="pi">π</button>
+          <button type="button" data-kbd="sqrt(">√</button>
           <button type="button" data-kbd="^2">x²</button>
-          <button type="button" data-kbd="=">=</button>
+          <button type="button" data-kbd="sin(">sin</button>
+          <button type="button" data-kbd="cos(">cos</button>
+          <button type="button" data-kbd="abs(">|x|</button>
           <button type="button" data-kbd="7">7</button>
           <button type="button" data-kbd="8">8</button>
           <button type="button" data-kbd="9">9</button>
@@ -2721,300 +2718,466 @@ function handleGeometryCanvasClick(event) {
 }
 
 function initGeometryBoard() {
-  const canvas = document.getElementById("geometry-canvas");
+  const canvas = document.getElementById("ggb-canvas");
   if (!canvas) return;
-  const progress = getStudentProgress();
-  geometryState = cloneData(progress.geometry || defaultGeometryState());
-  if (geometryState.showAxes === undefined) geometryState.showAxes = true;
-  if (!geometryState.activeObject) geometryState.activeObject = { type: "polygon", index: 0 };
-  geometryUndoStack = [];
-  geometryPendingPoints = [];
-  geometrySelectedPoint = null;
-  geometryDraggedPoint = null;
-  geometryDragSaved = false;
-  geoSuppressClick = false;
-  geoView = { x: 0, y: 0, w: 800, h: 500 };
-  applyGeoViewBox();
-  setGeometryTool("select");
-  renderGeometryBoard();
-  let geoPanStart = null;
-  document.getElementById("geo-home-view")?.addEventListener("click", () => {
-    geoView = { x: 0, y: 0, w: 800, h: 500 };
-    applyGeoViewBox();
-    renderGeometryAxesAndGraphs();
-  });
-  function zoomGeo(factor) {
-    const cx = geoView.x + geoView.w / 2,
-      cy = geoView.y + geoView.h / 2;
-    const nw = Math.max(200, Math.min(2400, geoView.w * factor));
-    const nh = (nw * 500) / 800;
-    geoView = { x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh };
-    applyGeoViewBox();
-    renderGeometryAxesAndGraphs();
+  const ctx = canvas.getContext("2d");
+  const colors = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c", "#0891b2"];
+  let colorIdx = 0;
+  const nextColor = () => colors[colorIdx++ % colors.length];
+
+  let view = { ox: 0, oy: 0, scale: 60 }; // scale = pixels per math unit
+  let showAxes = true;
+  let tool = "select";
+  let pending = [];
+  let dragPointId = null;
+  let panStart = null;
+  let undoStack = [];
+
+  let state = {
+    points: [
+      { id: "A", x: -2, y: 1, color: "#2563eb", visible: true },
+      { id: "B", x: 2, y: 1, color: "#2563eb", visible: true },
+      { id: "C", x: 0, y: 3, color: "#2563eb", visible: true },
+    ],
+    objects: [
+      { id: "s1", type: "segment", a: "A", b: "B", color: "#16a34a", visible: true },
+      { id: "s2", type: "segment", a: "B", b: "C", color: "#16a34a", visible: true },
+      { id: "s3", type: "segment", a: "C", b: "A", color: "#16a34a", visible: true },
+    ],
+    graphs: [],
+    sliders: {},
+  };
+
+  const cloneState = () => JSON.parse(JSON.stringify(state));
+  const pushUndo = () => { undoStack.push(cloneState()); if (undoStack.length > 30) undoStack.shift(); };
+  const getPt = (id) => state.points.find((p) => p.id === id);
+  const nextLabel = () => {
+    const used = new Set(state.points.map((p) => p.id));
+    for (let i = 65; i <= 90; i++) {
+      const ch = String.fromCharCode(i);
+      if (!used.has(ch)) return ch;
+    }
+    return "P" + (state.points.length + 1);
+  };
+
+  function toScreen(mx, my) {
+    const w = canvas.clientWidth || 800;
+    const h = canvas.clientHeight || 500;
+    return { x: w / 2 + view.ox + mx * view.scale, y: h / 2 + view.oy - my * view.scale };
   }
-  document.getElementById("geo-zoom-in")?.addEventListener("click", () => zoomGeo(0.8));
-  document.getElementById("geo-zoom-out")?.addEventListener("click", () => zoomGeo(1.25));
-  canvas.addEventListener(
-    "wheel",
-    (event) => {
-      event.preventDefault();
-      zoomGeo(event.deltaY < 0 ? 0.9 : 1.12);
-    },
-    { passive: false },
-  );
-  document.getElementById("geo-toggle-axes")?.addEventListener("click", () => {
-    geometryState.showAxes = !geometryState.showAxes;
-    renderGeometryBoard();
-    saveGeometryProgress();
-  });
-  document.getElementById("geo-export-svg")?.addEventListener("click", () => {
-    const svg = document.getElementById("geometry-canvas");
-    if (!svg) return;
-    const blob = new Blob([svg.outerHTML], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "madar-geometry.svg";
-    link.click();
-    URL.revokeObjectURL(url);
-    showToast("تصویر رسم هندسی دانلود شد.");
-  });
-  document.getElementById("geo-algebra-form")?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const raw = (document.getElementById("geo-algebra-input")?.value || "").replace(/\s+/g, "").toLowerCase();
-    const match = raw.match(/^y=([+-]?\d*\.?\d*)x\^2([+-]\d*\.?\d*x)?([+-]\d+\.?\d*)?$|^y=([+-]?\d*\.?\d*)x([+-]\d+\.?\d*)?$|^y=([+-]?\d+\.?\d*)$/);
-    if (!match) {
-      showToast("فرمت نمونه: y = 2x + 1 یا y = 0.2x^2 - 3");
+  function toMath(sx, sy) {
+    const w = canvas.clientWidth || 800;
+    const h = canvas.clientHeight || 500;
+    return { x: (sx - w / 2 - view.ox) / view.scale, y: (h / 2 + view.oy - sy) / view.scale };
+  }
+
+  function niceStep() {
+    const targetPx = 80;
+    const raw = targetPx / view.scale;
+    const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / pow;
+    if (norm < 1.5) return 1 * pow;
+    if (norm < 3.5) return 2 * pow;
+    if (norm < 7.5) return 5 * pow;
+    return 10 * pow;
+  }
+
+  function evalExpr(expr, xVal) {
+    try {
+      let s = String(expr || "")
+        .replace(/\s+/g, "")
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/−/g, "-")
+        .replace(/\^/g, "**")
+        .replace(/(\d)([a-zA-Z(])/g, "$1*$2")
+        .replace(/([a-zA-Z)])(\d)/g, "$1*$2")
+        .replace(/\bpi\b/gi, "Math.PI")
+        .replace(/\be\b/g, "Math.E")
+        .replace(/\b(sin|cos|tan|sqrt|abs|log|exp)\b/g, "Math.$1");
+      const scope = { x: xVal, ...state.sliders };
+      const keys = Object.keys(scope);
+      const vals = Object.values(scope);
+      const fn = new Function(...keys, "return (" + s + ");");
+      const res = fn(...vals);
+      return Number.isFinite(res) ? res : NaN;
+    } catch (_) {
+      return NaN;
+    }
+  }
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth || 800;
+    const h = canvas.clientHeight || 500;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+
+    const step = niceStep();
+    const minor = step / 5;
+    const left = toMath(0, 0).x;
+    const right = toMath(w, 0).x;
+    const top = toMath(0, 0).y;
+    const bottom = toMath(0, h).y;
+
+    // Minor grid
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#f1f3f9";
+    ctx.beginPath();
+    for (let x = Math.floor(left / minor) * minor; x <= right; x += minor) {
+      const sx = Math.round(toScreen(x, 0).x) + 0.5;
+      ctx.moveTo(sx, 0); ctx.lineTo(sx, h);
+    }
+    for (let y = Math.floor(bottom / minor) * minor; y <= top; y += minor) {
+      const sy = Math.round(toScreen(0, y).y) + 0.5;
+      ctx.moveTo(0, sy); ctx.lineTo(w, sy);
+    }
+    ctx.stroke();
+
+    // Major grid
+    ctx.strokeStyle = "#d9deec";
+    ctx.beginPath();
+    for (let x = Math.floor(left / step) * step; x <= right; x += step) {
+      const sx = Math.round(toScreen(x, 0).x) + 0.5;
+      ctx.moveTo(sx, 0); ctx.lineTo(sx, h);
+    }
+    for (let y = Math.floor(bottom / step) * step; y <= top; y += step) {
+      const sy = Math.round(toScreen(0, y).y) + 0.5;
+      ctx.moveTo(0, sy); ctx.lineTo(w, sy);
+    }
+    ctx.stroke();
+
+    // Axes
+    if (showAxes) {
+      const origin = toScreen(0, 0);
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, Math.round(origin.y) + 0.5); ctx.lineTo(w, Math.round(origin.y) + 0.5);
+      ctx.moveTo(Math.round(origin.x) + 0.5, 0); ctx.lineTo(Math.round(origin.x) + 0.5, h);
+      ctx.stroke();
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      for (let x = Math.floor(left / step) * step; x <= right; x += step) {
+        if (Math.abs(x) < 1e-9) continue;
+        const sx = toScreen(x, 0).x;
+        const label = Number(x.toFixed(4)).toString();
+        ctx.fillText(label, sx, Math.min(h - 6, Math.max(14, origin.y + 15)));
+      }
+      ctx.textAlign = "left";
+      for (let y = Math.floor(bottom / step) * step; y <= top; y += step) {
+        if (Math.abs(y) < 1e-9) continue;
+        const sy = toScreen(0, y).y;
+        const label = Number(y.toFixed(4)).toString();
+        ctx.fillText(label, Math.min(w - 28, Math.max(6, origin.x + 6)), sy + 4);
+      }
+    }
+
+    // Graphs
+    state.graphs.forEach((g) => {
+      if (!g.visible) return;
+      ctx.strokeStyle = g.color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      let started = false;
+      for (let sx = 0; sx <= w; sx += 2) {
+        const mx = toMath(sx, 0).x;
+        const my = evalExpr(g.expr, mx);
+        if (!Number.isFinite(my) || Math.abs(my) > 1e5) { started = false; continue; }
+        const sy = toScreen(mx, my).y;
+        if (sy < -500 || sy > h + 500) { started = false; continue; }
+        if (!started) { ctx.moveTo(sx, sy); started = true; }
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+    });
+
+    // Geometry objects
+    state.objects.forEach((obj) => {
+      if (!obj.visible) return;
+      ctx.strokeStyle = obj.color;
+      ctx.fillStyle = obj.color;
+      ctx.lineWidth = 2;
+      if (obj.type === "segment" || obj.type === "line" || obj.type === "ray" || obj.type === "vector") {
+        const p1 = getPt(obj.a), p2 = getPt(obj.b);
+        if (!p1 || !p2) return;
+        const s1 = toScreen(p1.x, p1.y), s2 = toScreen(p2.x, p2.y);
+        const dx = s2.x - s1.x, dy = s2.y - s1.y;
+        ctx.beginPath();
+        if (obj.type === "segment" || obj.type === "vector") {
+          ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y);
+        } else if (obj.type === "ray") {
+          ctx.moveTo(s1.x, s1.y); ctx.lineTo(s1.x + dx * 50, s1.y + dy * 50);
+        } else {
+          ctx.moveTo(s1.x - dx * 50, s1.y - dy * 50); ctx.lineTo(s1.x + dx * 50, s1.y + dy * 50);
+        }
+        ctx.stroke();
+        if (obj.type === "vector" && (dx || dy)) {
+          const ang = Math.atan2(dy, dx);
+          ctx.beginPath();
+          ctx.moveTo(s2.x, s2.y);
+          ctx.lineTo(s2.x - 12 * Math.cos(ang - 0.35), s2.y - 12 * Math.sin(ang - 0.35));
+          ctx.lineTo(s2.x - 12 * Math.cos(ang + 0.35), s2.y - 12 * Math.sin(ang + 0.35));
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (obj.type === "circle") {
+        const c = getPt(obj.a), r = getPt(obj.b);
+        if (!c || !r) return;
+        const sc = toScreen(c.x, c.y), sr = toScreen(r.x, r.y);
+        const rad = Math.hypot(sr.x - sc.x, sr.y - sc.y);
+        ctx.beginPath();
+        ctx.arc(sc.x, sc.y, Math.max(2, rad), 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (obj.type === "polygon") {
+        const pts = obj.points.map(getPt).filter(Boolean).map((p) => toScreen(p.x, p.y));
+        if (pts.length >= 3) {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          pts.slice(1).forEach((p) => ctx.lineTo(p.x, p.y));
+          ctx.closePath();
+          ctx.fillStyle = obj.color + "22";
+          ctx.fill();
+          ctx.stroke();
+        }
+      } else if (obj.type === "angle") {
+        const p1 = getPt(obj.a), v = getPt(obj.v), p2 = getPt(obj.b);
+        if (!p1 || !v || !p2) return;
+        const sv = toScreen(v.x, v.y), s1 = toScreen(p1.x, p1.y), s2 = toScreen(p2.x, p2.y);
+        const a1 = Math.atan2(s1.y - sv.y, s1.x - sv.x);
+        const a2 = Math.atan2(s2.y - sv.y, s2.x - sv.x);
+        let deg = Math.abs(((a2 - a1) * 180) / Math.PI);
+        if (deg > 180) deg = 360 - deg;
+        ctx.beginPath();
+        ctx.arc(sv.x, sv.y, 22, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = "bold 12px system-ui, sans-serif";
+        ctx.fillText(deg.toFixed(1) + "°", sv.x + 26, sv.y - 6);
+      }
+    });
+
+    // Points
+    state.points.forEach((p) => {
+      if (!p.visible) return;
+      const sp = toScreen(p.x, p.y);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "bold 12px system-ui, sans-serif";
+      ctx.fillText(p.id, sp.x + 9, sp.y - 8);
+    });
+  }
+
+  function renderAlgebra() {
+    const list = document.getElementById("geo-algebra-list");
+    if (!list) return;
+    list.replaceChildren();
+    const addRow = (color, visible, label, onToggle, onDelete, extra) => {
+      const row = document.createElement("div");
+      row.className = "ggb-alg-item";
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "ggb-vis-dot";
+      dot.style.background = visible ? color : "transparent";
+      dot.style.borderColor = color;
+      dot.onclick = () => { onToggle(); draw(); renderAlgebra(); };
+      const txt = document.createElement("span");
+      txt.className = "ggb-alg-text";
+      txt.textContent = label;
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "ggb-alg-del";
+      del.textContent = "✕";
+      del.onclick = () => { pushUndo(); onDelete(); draw(); renderAlgebra(); };
+      row.append(dot, txt);
+      if (extra) row.append(extra);
+      row.append(del);
+      list.append(row);
+    };
+    Object.entries(state.sliders).forEach(([name, val]) => {
+      const slider = document.createElement("input");
+      slider.type = "range"; slider.min = "-5"; slider.max = "5"; slider.step = "0.1"; slider.value = String(val);
+      slider.oninput = () => { state.sliders[name] = Number(slider.value); draw(); };
+      addRow("#6366f1", true, name + " = " + val, () => {}, () => { delete state.sliders[name]; }, slider);
+    });
+    state.graphs.forEach((g, idx) => {
+      addRow(g.color, g.visible, "f" + (idx + 1) + "(x) = " + g.expr, () => { g.visible = !g.visible; }, () => { state.graphs.splice(idx, 1); });
+    });
+    state.points.forEach((p, idx) => {
+      addRow(p.color, p.visible, p.id + " = (" + p.x.toFixed(2) + ", " + p.y.toFixed(2) + ")", () => { p.visible = !p.visible; }, () => { state.points.splice(idx, 1); });
+    });
+    state.objects.forEach((o, idx) => {
+      addRow(o.color, o.visible, o.type + " (" + (o.a || o.points?.join(",")) + (o.b ? "," + o.b : "") + ")", () => { o.visible = !o.visible; }, () => { state.objects.splice(idx, 1); });
+    });
+  }
+
+  function renderTable() {
+    const tbl = document.getElementById("geo-table-list");
+    if (!tbl) return;
+    if (!state.graphs.length) {
+      tbl.innerHTML = "<p class=\"ggb-alg-empty\">ابتدا در بخش جبر یک تابع مثل y = x^2 بنویس.</p>";
       return;
     }
-    const parseCoef = (s, def = 1) => (!s || s === "+" ? def : s === "-" ? -def : Number(s));
-    let a = 0, b = 0, c = 0;
-    if (match[1] !== undefined) {
-      a = parseCoef(match[1]);
-      if (match[2]) b = parseCoef(match[2].replace("x", ""));
-      if (match[3]) c = Number(match[3]);
-    } else if (match[4] !== undefined) {
-      b = parseCoef(match[4]);
-      if (match[5]) c = Number(match[5]);
-    } else if (match[6] !== undefined) {
-      c = Number(match[6]);
+    const g = state.graphs[state.graphs.length - 1];
+    const rows = [-2, -1, 0, 1, 2].map((x) => "<tr><td>" + x + "</td><td>" + Number(evalExpr(g.expr, x).toFixed(2)) + "</td></tr>").join("");
+    tbl.innerHTML = "<table class=\"ggb-table\"><thead><tr><th>x</th><th>f(x)</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  function findHitPoint(sx, sy) {
+    return state.points.find((p) => {
+      if (!p.visible) return false;
+      const sp = toScreen(p.x, p.y);
+      return Math.hypot(sp.x - sx, sp.y - sy) <= 12;
+    });
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const hit = findHitPoint(sx, sy);
+    if (tool === "select") {
+      if (hit) { pushUndo(); dragPointId = hit.id; }
+      else panStart = { x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy };
+      return;
     }
-    geometryState.showAxes = true;
-    geometryState.graphs = geometryState.graphs || [];
-    geometryState.graphs.push({ a, b, c });
-    renderGeometryBoard();
-    saveGeometryProgress();
+    const m = toMath(sx, sy);
+    const ptId = hit ? hit.id : (() => {
+      pushUndo();
+      const id = nextLabel();
+      state.points.push({ id, x: Number(m.x.toFixed(2)), y: Number(m.y.toFixed(2)), color: "#2563eb", visible: true });
+      return id;
+    })();
+    if (tool === "point") { pending = []; draw(); renderAlgebra(); return; }
+    pending.push(ptId);
+    if ((tool === "segment" || tool === "line" || tool === "ray" || tool === "vector" || tool === "circle") && pending.length === 2) {
+      if (pending[0] !== pending[1]) {
+        pushUndo();
+        state.objects.push({ id: "o" + Date.now(), type: tool, a: pending[0], b: pending[1], color: nextColor(), visible: true });
+      }
+      pending = [];
+    } else if (tool === "midpoint" && pending.length === 2) {
+      const p1 = getPt(pending[0]), p2 = getPt(pending[1]);
+      if (p1 && p2) {
+        pushUndo();
+        state.points.push({ id: nextLabel(), x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2, color: "#9333ea", visible: true });
+      }
+      pending = [];
+    } else if (tool === "angle" && pending.length === 3) {
+      pushUndo();
+      state.objects.push({ id: "o" + Date.now(), type: "angle", a: pending[0], v: pending[1], b: pending[2], color: "#7556e8", visible: true });
+      pending = [];
+    } else if (tool === "polygon" && pending.length >= 3 && pending[0] === ptId && pending.length > 3) {
+      pending.pop();
+      pushUndo();
+      state.objects.push({ id: "o" + Date.now(), type: "polygon", points: [...pending], color: nextColor(), visible: true });
+      pending = [];
+    }
+    draw();
+    renderAlgebra();
   });
-  document.getElementById("geo-clear-graphs")?.addEventListener("click", () => {
-    geometryState.graphs = [];
-    renderGeometryBoard();
-    saveGeometryProgress();
+
+  window.addEventListener("pointermove", (e) => {
+    if (dragPointId) {
+      const rect = canvas.getBoundingClientRect();
+      const m = toMath(e.clientX - rect.left, e.clientY - rect.top);
+      const p = getPt(dragPointId);
+      if (p) { p.x = m.x; p.y = m.y; draw(); renderAlgebra(); }
+    } else if (panStart) {
+      view.ox = panStart.ox + (e.clientX - panStart.x);
+      view.oy = panStart.oy + (e.clientY - panStart.y);
+      draw();
+    }
+  });
+  window.addEventListener("pointerup", () => { dragPointId = null; panStart = null; });
+
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.15 : 0.87;
+    view.scale = Math.max(8, Math.min(400, view.scale * factor));
+    draw();
+  }, { passive: false });
+
+  document.querySelectorAll("[data-geo-tool]").forEach((btn) => {
+    btn.onclick = () => {
+      tool = btn.dataset.geoTool;
+      pending = [];
+      document.querySelectorAll("[data-geo-tool]").forEach((b) => b.classList.toggle("active", b === btn));
+    };
+  });
+  document.getElementById("geo-algebra-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("geo-algebra-input");
+    const raw = (inp?.value || "").trim();
+    if (!raw) return;
+    const ptMatch = raw.match(/^([A-Za-z])\s*=\s*\(\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*\)$/);
+    const sliderMatch = raw.match(/^([a-z])\s*=\s*([+-]?\d*\.?\d+)$/);
+    if (ptMatch) {
+      pushUndo();
+      state.points.push({ id: ptMatch[1].toUpperCase(), x: Number(ptMatch[2]), y: Number(ptMatch[3]), color: "#2563eb", visible: true });
+    } else if (sliderMatch && sliderMatch[1] !== "x" && sliderMatch[1] !== "y") {
+      pushUndo();
+      state.sliders[sliderMatch[1]] = Number(sliderMatch[2]);
+    } else {
+      const expr = raw.replace(/^(y|f\(x\))\s*=\s*/i, "");
+      pushUndo();
+      state.graphs.push({ expr, color: nextColor(), visible: true });
+    }
+    if (inp) inp.value = "";
+    draw();
+    renderAlgebra();
+  });
+  document.getElementById("geo-clear-all")?.addEventListener("click", () => { pushUndo(); state = { points: [], objects: [], graphs: [], sliders: {} }; draw(); renderAlgebra(); });
+  document.getElementById("geo-undo")?.addEventListener("click", () => { if (undoStack.length) { state = undoStack.pop(); draw(); renderAlgebra(); } });
+  document.getElementById("geo-reset")?.addEventListener("click", () => { initGeometryBoard(); });
+  document.getElementById("geo-home-view")?.addEventListener("click", () => { view = { ox: 0, oy: 0, scale: 60 }; draw(); });
+  document.getElementById("geo-zoom-in")?.addEventListener("click", () => { view.scale = Math.min(400, view.scale * 1.25); draw(); });
+  document.getElementById("geo-zoom-out")?.addEventListener("click", () => { view.scale = Math.max(8, view.scale * 0.8); draw(); });
+  document.getElementById("geo-toggle-axes")?.addEventListener("click", () => { showAxes = !showAxes; draw(); });
+  document.getElementById("geo-export-png")?.addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "geogebra-madar.png";
+    a.click();
   });
   document.querySelectorAll("[data-ggb-tab]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.onclick = () => {
       const tab = btn.dataset.ggbTab;
       document.querySelectorAll("[data-ggb-tab]").forEach((b) => b.classList.toggle("active", b === btn));
-      document.querySelectorAll("[data-ggb-pane]").forEach((p) => {
-        const show = p.dataset.ggbPane === tab;
-        p.classList.toggle("active", show);
-        p.hidden = !show;
-      });
-      if (tab === "table") renderGeoTable();
-    });
+      document.querySelectorAll("[data-ggb-pane]").forEach((p) => { const s = p.dataset.ggbPane === tab; p.classList.toggle("active", s); p.hidden = !s; });
+      if (tab === "table") renderTable();
+    };
   });
   document.getElementById("geo-kbd-toggle")?.addEventListener("click", () => {
     const kbd = document.getElementById("geo-math-kbd");
     if (kbd) kbd.hidden = !kbd.hidden;
   });
   document.querySelectorAll("[data-kbd]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.onclick = () => {
       const inp = document.getElementById("geo-algebra-input");
       if (!inp) return;
-      const key = btn.dataset.kbd;
-      if (key === "BACK") inp.value = inp.value.slice(0, -1);
-      else if (key === "ENTER") document.getElementById("geo-algebra-form")?.requestSubmit();
-      else inp.value += key;
+      const k = btn.dataset.kbd;
+      if (k === "BACK") inp.value = inp.value.slice(0, -1);
+      else if (k === "ENTER") document.getElementById("geo-algebra-form")?.requestSubmit();
+      else inp.value += k;
       inp.focus();
-    });
-  });
-  document
-    .querySelectorAll("[data-geo-tool]")
-    .forEach((button) => (button.onclick = () => setGeometryTool(button.dataset.geoTool)));
-  canvas.onclick = handleGeometryCanvasClick;
-  canvas.onpointerdown = (event) => {
-    const point = event.target.closest("[data-point-id]");
-    if (geometryTool === "pan" || (geometryTool === "select" && !point)) {
-      geoPanStart = { cx: event.clientX, cy: event.clientY, vx: geoView.x, vy: geoView.y };
-      return;
-    }
-    if (geometryTool !== "select" || !point) return;
-    geometrySelectedPoint = point.dataset.pointId;
-    geometryDraggedPoint = geometrySelectedPoint;
-    geometryDragSaved = false;
-    geoSuppressClick = false;
-    try {
-      canvas.setPointerCapture(event.pointerId);
-    } catch (_) {
-      /* Pointer capture is optional. */
-    }
-    renderGeometryBoard();
-  };
-  canvas.onpointermove = (event) => {
-    if (geoPanStart) {
-      const rect = canvas.getBoundingClientRect();
-      const dx = ((event.clientX - geoPanStart.cx) / Math.max(1, rect.width)) * geoView.w;
-      const dy = ((event.clientY - geoPanStart.cy) / Math.max(1, rect.height)) * geoView.h;
-      geoView.x = geoPanStart.vx - dx;
-      geoView.y = geoPanStart.vy - dy;
-      applyGeoViewBox();
-      renderGeometryAxesAndGraphs();
-      geoSuppressClick = true;
-      return;
-    }
-    if (!geometryDraggedPoint) return;
-    const point = geoPoint(geometryDraggedPoint);
-    if (!point) return;
-    const position = geometryCoordinate(event);
-    if (point.x === position.x && point.y === position.y) return;
-    geoSuppressClick = true;
-    if (!geometryDragSaved) {
-      saveGeometryUndo();
-      geometryDragSaved = true;
-    }
-    point.x = position.x;
-    point.y = position.y;
-    renderGeometryBoard();
-  };
-  const finishDrag = () => {
-    geoPanStart = null;
-    if (geometryDraggedPoint) {
-      geometryDraggedPoint = null;
-      if (geometryDragSaved) saveGeometryProgress();
-      geometryDragSaved = false;
-    }
-  };
-  canvas.onpointerup = finishDrag;
-  canvas.onpointercancel = finishDrag;
-  document.getElementById("geo-undo").onclick = () => {
-    const previous = geometryUndoStack.pop();
-    if (previous) {
-      geometryState = previous;
-      geometrySelectedPoint = null;
-      geometryPendingPoints = [];
-      renderGeometryBoard();
-      saveGeometryProgress();
-    }
-  };
-  document.getElementById("geo-reset").onclick = () => {
-    saveGeometryUndo();
-    geometryState = defaultGeometryState();
-    geometryState.activeObject = { type: "polygon", index: 0 };
-    geometrySelectedPoint = null;
-    geometryPendingPoints = [];
-    renderGeometryBoard();
-    saveGeometryProgress();
-  };
-  document.getElementById("geo-clear").onclick = () => {
-    saveGeometryUndo();
-    geometryState = { points: [], polygons: [], segments: [], circles: [], activeObject: null };
-    geometrySelectedPoint = null;
-    geometryPendingPoints = [];
-    renderGeometryBoard();
-    saveGeometryProgress();
-  };
-  document.getElementById("geo-delete-point").onclick = () => {
-    if (!geometrySelectedPoint) return;
-    saveGeometryUndo();
-    const id = geometrySelectedPoint;
-    geometryState.points = geometryState.points.filter((point) => point.id !== id);
-    geometryState.polygons = geometryState.polygons.filter((shape) => !shape.points.includes(id));
-    geometryState.segments = geometryState.segments.filter(
-      (segment) => segment.a !== id && segment.b !== id,
-    );
-    geometryState.circles = geometryState.circles.filter(
-      (circle) => circle.center !== id && circle.rim !== id,
-    );
-    geometrySelectedPoint = null;
-    geometryPendingPoints = [];
-    geometryState.activeObject = null;
-    renderGeometryBoard();
-    saveGeometryProgress();
-  };
-  canvas.onkeydown = (event) => {
-    const pointId =
-      event.target.closest("[data-point-id]")?.dataset.pointId || geometrySelectedPoint;
-    if (event.key === "Delete" && geometrySelectedPoint) {
-      document.getElementById("geo-delete-point").click();
-      return;
-    }
-    const shifts = {
-      ArrowLeft: [-20, 0],
-      ArrowRight: [20, 0],
-      ArrowUp: [0, -20],
-      ArrowDown: [0, 20],
     };
-    if (pointId && shifts[event.key]) {
-      event.preventDefault();
-      saveGeometryUndo();
-      const point = geoPoint(pointId);
-      const [dx, dy] = shifts[event.key];
-      point.x = Math.max(20, Math.min(780, point.x + dx));
-      point.y = Math.max(20, Math.min(480, point.y + dy));
-      geometrySelectedPoint = pointId;
-      renderGeometryBoard();
-      saveGeometryProgress();
-    }
-  };
+  });
+  window.addEventListener("resize", draw);
+  draw();
+  renderAlgebra();
 }
-
-let currentGeneratedQuestion = null;
-let selectedGeneratedAnswer = null;
-let generatedQuestionAttempts = 0;
-let generatedQuestionHintIndex = 0;
-let generatedQuestionAnswered = false;
-
-const questionTopicNames = Object.fromEntries(
-  MadarQuestionEngine.topics.map((topic) => [topic.id, topic.shortTitle]),
-);
-
-const probabilityQuestionVariants = [
-  {
-    text: "در پرتاب یک تاس سالم، احتمال آمدن عدد اول چقدر است؟",
-    n: 3,
-    d: 6,
-    reason: "سه عدد اولِ ۲، ۳ و ۵ از شش وجه تاس هستند.",
-  },
-  {
-    text: "در پرتاب یک تاس سالم، احتمال آمدن عددی بزرگ‌تر از ۴ چقدر است؟",
-    n: 2,
-    d: 6,
-    reason: "دو حالت مطلوب، ۵ و ۶، از شش وجه تاس داریم.",
-  },
-  {
-    text: "در پرتاب یک تاس سالم، احتمال نیامدن عدد ۱ چقدر است؟",
-    n: 5,
-    d: 6,
-    reason: "پنج وجه از شش وجه، عددی غیر از ۱ دارند.",
-  },
-  {
-    text: "در پرتاب یک تاس سالم، احتمال آمدن عدد زوج چقدر است؟",
-    n: 3,
-    d: 6,
-    reason: "سه حالت مطلوب، ۲ و ۴ و ۶، از شش حالت هم‌شانس داریم.",
-  },
-  {
-    text: "در پرتاب یک سکهٔ سالم، احتمال آمدن شیر چقدر است؟",
-    n: 1,
-    d: 2,
-    reason: "یک حالت مطلوب از دو حالت هم‌شانس داریم.",
-  },
-  {
-    text: "در پرتاب یک تاس سالم، احتمال آمدن عدد حداکثر ۲ چقدر است؟",
-    n: 2,
-    d: 6,
-    reason: "دو حالت مطلوب، ۱ و ۲، از شش وجه تاس داریم.",
-  },
-];
 
 function greatestCommonDivisor(a, b) {
   return b ? greatestCommonDivisor(b, a % b) : Math.abs(a);
