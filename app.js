@@ -3346,8 +3346,8 @@ function initGeometryBoard() {
         reply = MadarTutorEngine.respond(q, getStudentProgress(), []).text;
       }
     }
-    applyAiDrawCommands(reply);
-    addMsg("bot", reply);
+    const drew = applyAiDrawCommands(reply);
+    addMsg("bot", drew ? `${reply}\n✓ روی صفحه رسم شد.` : reply);
   });
   document.querySelectorAll("[data-kbd]").forEach((btn) => {
     btn.onclick = () => {
