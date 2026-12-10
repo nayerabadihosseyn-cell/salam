@@ -3287,7 +3287,8 @@ function initGeometryBoard() {
     const kbd = document.getElementById("geo-math-kbd");
     if (kbd) kbd.hidden = !kbd.hidden;
   });
-  function applyAiDrawCommands(text) {
+  function applyAiDrawCommands(rawText) {
+    const text = String(rawText || "").replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
     let drew = false;
     const drawMatches = [...text.matchAll(/\[DRAW:\s*([^\]]+)\]/gi)];
     drawMatches.forEach((m) => {
