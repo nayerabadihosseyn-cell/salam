@@ -3075,9 +3075,16 @@ function initGeometryBoard() {
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
     const hit = findHitPoint(sx, sy);
-    if (tool === "select") {
-      if (hit) { pushUndo(); dragPointId = hit.id; }
-      else panStart = { x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy };
+    if (e.button === 1 || e.button === 2 || (tool === "select" && !hit)) {
+      panStart = { x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy };
+      canvas.style.cursor = "grabbing";
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      return;
+    }
+    if (tool === "select" && hit) {
+      pushUndo();
+      dragPointId = hit.id;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       return;
     }
     const m = toMath(sx, sy);
@@ -3152,7 +3159,7 @@ function initGeometryBoard() {
     renderAlgebra();
   });
 
-  window.addEventListener("pointermove", (e) => {
+  canvas.addEventListener("pointermove", (e) => {
     if (dragPointId) {
       const rect = canvas.getBoundingClientRect();
       const m = toMath(e.clientX - rect.left, e.clientY - rect.top);
@@ -3164,7 +3171,14 @@ function initGeometryBoard() {
       draw();
     }
   });
-  window.addEventListener("pointerup", () => { dragPointId = null; panStart = null; });
+  const endPointer = () => {
+    dragPointId = null;
+    panStart = null;
+    canvas.style.cursor = tool === "select" ? "grab" : "crosshair";
+  };
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
