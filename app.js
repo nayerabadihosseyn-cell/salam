@@ -1920,6 +1920,9 @@ async function sendTutorChatMessage(rawMessage) {
     showToast("اتصال آنلاین هنوز راه‌اندازی نشده؛ پاسخ آفلاین نمایش داده شد.");
   }
 
+  if (/\[(DRAW|POINT|SEGMENT|LINE|RAY|VECTOR|CIRCLE|POLYGON):/i.test(reply)) {
+    localStorage.setItem("madar.pendingGeoDraw", reply);
+  }
   const assistantEntry = {
     role: "assistant",
     text: reply,
